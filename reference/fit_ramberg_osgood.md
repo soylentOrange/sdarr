@@ -1,0 +1,291 @@
+# Find Yield Point and Exponent by Ramberg-Osgood Fitting
+
+Fit the Ramberg-Osgood equation in the formulation of Hill to a test
+record to get the yield point and the exponent \\n\\. The slope of the
+linear region is determined by
+[`sdar()`](https://soylentorange.github.io/sdarr/reference/sdar.md)
+beforehand.
+
+## Usage
+
+``` r
+fit_ramberg_osgood(
+  data,
+  x,
+  y,
+  verbose = TRUE,
+  plot = TRUE,
+  offset = 0.002,
+  interval = c(0.8, 1.25),
+  sdar.result = NULL,
+  ...,
+  definition.data = "unspecified",
+  definition.fit = definition.data
+)
+```
+
+## Arguments
+
+- data:
+
+  Data record to analyze. Labels of the data columns will be used as
+  units.
+
+- x, y:
+
+  \<[`tidy-select`](https://dplyr.tidyverse.org/reference/dplyr_tidy_select.html)\>
+  Columns with x and y within data.
+
+- verbose, plot:
+
+  Give a summarizing report / show a plot of the final fit.
+
+- offset:
+
+  Plastic deformation at the yield point. Defaults to 0.002, i.e. 0.2 %
+  strain. Give in units of x.
+
+- interval:
+
+  Range of plastic deformation used for fitting, given as multiples of
+  `offset`.
+
+- sdar.result:
+
+  Result of
+  [`sdar()`](https://soylentorange.github.io/sdarr/reference/sdar.md),
+  [`sdar_downsample()`](https://soylentorange.github.io/sdarr/reference/sdar_downsample.md),
+  or
+  [`sdar_lazy()`](https://soylentorange.github.io/sdarr/reference/sdar_lazy.md)
+  for the same data.
+  [`sdar()`](https://soylentorange.github.io/sdarr/reference/sdar.md)
+  will be run, when not given.
+
+- ...:
+
+  \<[`dynamic-dots`](https://rlang.r-lib.org/reference/dyn-dots.html)\>
+  Pass additional parameters to
+  [`sdar()`](https://soylentorange.github.io/sdarr/reference/sdar.md),
+  e.g. `nu`, `strain.scale`, or `smooth`.
+
+- definition.data:
+
+  Definition of stress and strain in the data. One of `"unspecified"`,
+  `"engineering"`, or `"true"`.
+
+- definition.fit:
+
+  Definition of stress and strain to be used for the analysis. Defaults
+  to the definition of the data.
+
+## Value
+
+A list containing
+
+- `ramberg_osgood`: a data.frame with the yield point (`yield.y`), the
+  exponent (`exponent`), the constant `K` of the original formulation by
+  Ramberg and Osgood, `slope`, `intercept`, `offset`, the yield point by
+  the conventional offset method (`yield.y.offset`, the first
+  intersection of the data with the shifted elastic line, `NA` when
+  there is none), the residual standard deviation of the fit
+  (`residual.sd`, relative to y), the number of points used
+  (`Num.Obs.fit`), and the definition of stress and strain,
+
+- `fun`: the fitted equation as function of y, returning x,
+
+- `plots`: a list containing the crated plot-functions,
+
+- `sdar`: the result of the SDAR-algorithm.
+
+## Details
+
+The Ramberg-Osgood equation in the formulation of Hill is
+
+\$\$\varepsilon = \frac{\sigma}{E} +
+\varepsilon\_{y}\cdot\left(\frac{\sigma}{\sigma\_{y}}\right)^n\$\$
+
+with the slope \\E\\, the yield point \\\sigma\_{y}\\ at a plastic
+deformation of \\\varepsilon\_{y}\\ (parameter `offset`), and the
+exponent \\n\\. Thus, the logarithm of stress is a linear function of
+the logarithm of the plastic deformation:
+
+\$\$\ln(\sigma) = \frac{1}{n}\cdot
+\ln\left(\frac{\varepsilon\_{plastic}}{\varepsilon\_{y}}\right) +
+\ln(\sigma\_{y})\$\$
+
+Slope and intercept are found by a robust linear regression
+([`MASS::rlm()`](https://rdrr.io/pkg/MASS/man/rlm.html)) for all points
+with a plastic deformation within `interval * offset`. Data below the
+fit range of the linear region and beyond the maximum of y is not used.
+Finding the constants by linear regression of logarithmic values was
+already suggested by Ramberg and Osgood, see also Gabauer (2000).
+
+The exponent describes the hardening in the vicinity of the yield point.
+Use a wider `interval`, when the behavior at larger strains is of
+interest.
+
+The intercept of the linear region (e.g. caused by a preload or a toe
+region) is considered by shifting the x-values, i.e. y-values are
+assumed to be correct. If y-values have an offset instead (e.g. as the
+load cell was not tared), subtract it beforehand.
+
+## Tensile and bending tests
+
+For tensile tests, use stress and strain and the default `offset` of
+0.002.
+
+For bending tests, force and displacement can be used. Set `offset` to
+the displacement at yield, e.g. to 0.002 times the center span as given
+in ASTM F382 for four-point bending of metallic bone plates. The results
+then describe the structure and are not parameters of the material:
+stress is not distributed homogeneously and the linear relation of force
+and stress does not hold after the onset of yielding.
+
+## Engineering vs. true stress and strain
+
+The algorithm itself does not depend on the definition of the data, but
+the resulting slope does (see
+[`engineering_to_true()`](https://soylentorange.github.io/sdarr/reference/engineering_to_true.md)).
+By default, data is used as is. Set `definition.data` to the definition
+of your data to have it reported in the results. Set `definition.fit` to
+have the data converted before the analysis, e.g. use
+`definition.data = "engineering"` and `definition.fit = "true"` to get a
+Young's modulus for finite element analysis from a tensile test. Data
+beyond the maximum engineering stress is removed before a conversion.
+
+Do not use the conversion for force-displacement data and bending tests.
+
+## References
+
+Hill, H. N. (1944). Determination of stress-strain relations from
+"offset" yield strength values. Technical Note No. 927, National
+Advisory Committee For Aeronautics, Washington DC.
+
+Ramberg, W., & Osgood, W. R. (1943). Description of stress-strain curves
+by three parameters. Technical Note No. 902, National Advisory Committee
+For Aeronautics, Washington DC.
+
+Gabauer, W. (2000). The determination of uncertainties of Ramberg-Osgood
+parameters (from a tensile test). UNCERT COP 17, Standards Measurement &
+Testing Project No. SMT4-CT97-2165.
+
+Standard Specification and Test Method for Metallic Bone Plates (ASTM
+F382-14). (2014).
+[doi:10.1520/F0382-14](https://doi.org/10.1520/F0382-14)
+
+## See also
+
+[`synthesize_ramberg_osgood()`](https://soylentorange.github.io/sdarr/reference/synthesize_ramberg_osgood.md)
+for creating synthetic data from the parameters of the Ramberg-Osgood
+equation.
+
+## Examples
+
+``` r
+# Synthesize a test record resembling EN AW-6060-T66
+Al_6060_T66 <- synthesize_ramberg_osgood(
+  slope = 69000, yield.y = 160, exponent = 12.35, ultimate.x = 0.08
+)
+
+result <- fit_ramberg_osgood(Al_6060_T66, strain, stress)
+#> Determination of Slope in the Linear Region of a Test Record:
+#> SDAR-algorithm
+#>   Data Quality Metric: Digital Resolution
+#>     x
+#>       Relative x-Resolution:   0.333333333333333
+#>       % at this resolution:    0
+#>       % in zeroth bin:         100
+#>       --> pass
+#>     y
+#>       Relative y-Resolution:   0.333333333333333
+#>       % at this resolution:    0
+#>       % in zeroth bin:         100
+#>       --> pass
+#>   Data Quality Metric: Noise
+#>     x
+#>       Relative x-Noise:        1.12100445301896e-14
+#>       --> pass
+#>     y
+#>       Relative y-Noise:        0.0426982174918504
+#>       --> pass
+#>   Fit Quality Metric: Curvature
+#>     1st Quartile
+#>       Relative Residual Slope: 0.00128227329645432
+#>       Number of Points:        53
+#>       --> pass
+#>     4th Quartile
+#>       Relative Residual Slope: -0.00380557714332621
+#>       Number of Points:        53
+#>       --> pass
+#>   Fit Quality Metric: Fit Range
+#>       relative fit range:      0.694456928838951
+#>       --> pass
+#>   Un-normalized fit
+#>       Final Slope:             68999.0838352101 MPa
+#>       True Intercept:          0.000240403838029829 MPa
+#>       y-Range:                 0 MPa - 70.0796922477015 MPa
+#> Ramberg-Osgood fitting:
+#>       Yield Point:             159.999704104355 MPa
+#>       Exponent n:              12.3484487913002
+#>       Points used for fitting: 201
+#>       Yield Point (offset):    160.000938649112 MPa
+
+
+# predict strain from stress
+result$fun(c(50, 160, 200))
+#> [1] 0.000724645 0.004318914 0.034356378
+
+# four-point bending test (force and displacement) with a center span of 34 mm
+plate <- synthesize_ramberg_osgood(
+  slope = 49, yield.y = 131, exponent = 10.6, ultimate.y = 190,
+  yield.xp = 0.002 * 34, preload = 5,
+  x.name = "displacement", y.name = "force", x.unit = "mm", y.unit = "N"
+)
+fit_ramberg_osgood(plate, displacement, force, offset = 0.002 * 34)$ramberg_osgood
+#> Determination of Slope in the Linear Region of a Test Record:
+#> SDAR-algorithm
+#>   Data Quality Metric: Digital Resolution
+#>     x
+#>       Relative x-Resolution:   0.333333333333333
+#>       % at this resolution:    0
+#>       % in zeroth bin:         100
+#>       --> pass
+#>     y
+#>       Relative y-Resolution:   0.333333333333333
+#>       % at this resolution:    0
+#>       % in zeroth bin:         100
+#>       --> pass
+#>   Data Quality Metric: Noise
+#>     x
+#>       Relative x-Noise:        1.12417774469054e-14
+#>       --> pass
+#>     y
+#>       Relative y-Noise:        0.00695581304361902
+#>       --> pass
+#>   Fit Quality Metric: Curvature
+#>     1st Quartile
+#>       Relative Residual Slope: 0.00107860381368307
+#>       Number of Points:        799
+#>       --> pass
+#>     4th Quartile
+#>       Relative Residual Slope: -0.00674809237350285
+#>       Number of Points:        799
+#>       --> pass
+#>   Fit Quality Metric: Fit Range
+#>       relative fit range:      0.745861148197597
+#>       --> pass
+#>   Un-normalized fit
+#>       Final Slope:             48.9973777347548 N/mm
+#>       True Intercept:          5.00110723678464 N
+#>       y-Range:                 4.99847402795581 N - 74.490020142831 N
+#> Ramberg-Osgood fitting:
+#>       Yield Point:             131.02122444832 N
+#>       Exponent n:              10.6207594349888
+#>       Points used for fitting: 322
+#>       Yield Point (offset):    131.00173241603 N
+
+#>    yield.y exponent            K    slope intercept offset yield.y.offset
+#> 1 131.0212 10.62076 1.975385e-06 48.99738  5.001107  0.068       131.0017
+#>    residual.sd Num.Obs.fit  definition
+#> 1 0.0001526186         322 unspecified
+```
