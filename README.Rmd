@@ -23,7 +23,9 @@ knitr::opts_chunk$set(
 The sdarr-package provides a R implementation of the algorithm for Slope Determination by Analysis of Residuals (SDAR) as standardized in [ASTM E3076-18](https://doi.org/10.1520/E3076-18).  
 It allows for automated and objective linear-fitting of mechanical test-data. See a detailed description of the algorithm in the [NIST Technical Note 2050 by E. Lucon](https://doi.org/10.6028/NIST.TN.2050) or in [Graham & Adler (2011)](https://doi.org/10.1520/JTE103038).  
   
-As the SDAR-algorithm, implemented in `sdar()`, heavily uses linear regressions, a faster version `sdar_lazy()` was implemented, which finds the optimum region for the final linear regression by random sub-sampling within the normalized range of the test-data.
+The standard algorithm is implemented in `sdar()`. For very large test records, `sdar_downsample()` accelerates finding the optimum region for the final linear regression by deterministic sub-sampling. `sdar_lazy()` finds an estimate for the optimum region by random sub-sampling within the normalized range of the test-data.  
+  
+Yield point and hardening of ductile materials can be determined by Ramberg-Osgood fitting. Data can be evaluated in terms of engineering or true stress and strain, e.g. to get material parameters for finite element analysis.
   
 ## Installation
 
@@ -50,16 +52,9 @@ A toe-region and a non-zero intercept are added to make the test data less borin
   
 `sdar()` analyzes the data and will give a small report as a message.
 It should confirm the Young's-modulus of 69 GPa and an intercept of 10 MPa.
-To make use of multi-core processing, configure [furrr](https://furrr.futureverse.org/) to use a multi-session strategy.
 
 ```{r example-sdar}
 library(sdarr)
-
-# setup multisession calculations with a maximum of 8 cores
-# (or however many cores are available...)
-future::plan(future::multisession,
-  workers = min(c(parallelly::availableCores(), 8))
-)
 
 # Synthesize a test record resembling EN AW-6060-T66
 Al_6060_T66 <- synthesize_test_data(
@@ -75,6 +70,50 @@ Al_6060_T66.result <- sdar(Al_6060_T66,
   x = strain, y = stress)
 ```
 
+### Report
+
+`sdar_report()` creates a report with all information required by ASTM E3076-18, which can be printed or written to a file (txt, md, html, pdf, or docx). When the package [report](https://easystats.github.io/report/) is loaded, `report()` can be used as well.
+
+```{r example-report}
+sdar_report(Al_6060_T66.result, specimen = "EN AW-6060-T66 (synthetic)", lab = "My Lab")
+```
+
+### Yield point and Ramberg-Osgood fitting
+
+`fit_ramberg_osgood()` finds the yield point and the exponent of the Ramberg-Osgood equation for tensile and bending tests, see `vignette("ramberg_osgood")`. Use `synthesize_ramberg_osgood()` to create synthetic test data from given parameters.
+
+```{r example-ramberg-osgood}
+Al_6060_T66.ro <- fit_ramberg_osgood(Al_6060_T66,
+  x = strain, y = stress, verbose = FALSE,
+  sdar.result = Al_6060_T66.result)
+
+Al_6060_T66.ro$ramberg_osgood[c("yield.y", "exponent", "slope", "intercept")]
+```
+
+### Engineering vs. true stress and strain
+
+Test data is typically given in engineering values, whereas finite element software requires true values. The conversion is only valid for homogeneous, uniaxial stress, so do not use it for force-displacement data or bending tests.
+
+```{r example-sdar-true}
+Al_6060_T66.result_true <- sdar(Al_6060_T66,
+  x = strain, y = stress, verbose = FALSE, plot = FALSE,
+  definition.data = "engineering", definition.fit = "true")
+
+# Young's modulus in terms of true stress and strain
+Al_6060_T66.result_true$sdar$finalSlope
+```
+
+### Deterministic sub-sampling modification of the SDAR-algorithm
+
+`sdar_downsample()` evaluates windows on an equidistant grid first and refines the best ones to single data points. Each of the linear regressions uses all data within its window.
+
+```{r example-sdar_downsample}
+Al_6060_T66.result_downsample <- sdar_downsample(Al_6060_T66,
+  x = strain, y = stress, verbose = FALSE, plot = FALSE)
+
+Al_6060_T66.result_downsample$sdar$finalSlope
+```
+
 ### Random sub-sampling modification of the SDAR-algorithm
 
 A basic example of `sdar_lazy()`, a random sub-sampling modification of the SDAR-algorithm on a synthetic data set, which is based on the properties of aluminium (EN AW-6060-T66).
@@ -82,9 +121,7 @@ A toe-region and a non-zero intercept are added to make the test data less borin
   
 `sdar_lazy()` analyzes the data for the optimum size of the fitting region via random sub-sampling. It will give a small report as a message after finding the optimum fit.
 It should confirm the Young's-modulus of 69 GPa and an intercept of 10 MPa.
-As the synthetic data set is noise-free (except for quantization-noise), only one random sub-sampling run will do.
-
-To make use of multicore processing, configure [furrr](https://furrr.futureverse.org/) to use a multisession strategy (see above).
+As the synthetic data set is noise-free (except for quantization-noise), only one random sub-sampling run would do.
 
 ```{r example-sdar_lazy}
 # set a random seed
@@ -100,7 +137,7 @@ Al_6060_T66.result_lazy <- sdar_lazy(Al_6060_T66,
 
 `sdar()` and `sdar_lazy()` will create diagnostic plots throughout calculations, which will only be shown when requested (i.e. set `plot = TRUE` for showing a plot of the final fit, or `plot.all = TRUE` for showing all additional diagnostic plots). To have a plot drawn later, you can call the provided plot-function from the results.  
 
-The plot-functions are [crated](https://github.com/r-lib/carrier), so you can easily tap their environment to convert it into e.g. a [ggplot2-graphic](https://ggplot2.tidyverse.org/).
+Use `autoplot()` to get any of these plots as a [ggplot2-graphic](https://ggplot2.tidyverse.org/), e.g. `plotly::ggplotly(autoplot(result))` for an interactive plot. For full control, tap the environment of the plot-functions, which are [crated](https://github.com/r-lib/carrier).
 
 ```{r example-plot-fun}
 # show plot of final fit using the plot function from the result (see above)

@@ -4,7 +4,17 @@
 \alias{sdar}
 \title{SDAR-Algorithm}
 \usage{
-sdar(data, x, y, verbose = TRUE, plot = TRUE, ...)
+sdar(
+  data,
+  x,
+  y,
+  verbose = TRUE,
+  plot = TRUE,
+  ...,
+  definition.data = "unspecified",
+  definition.fit = definition.data,
+  smooth = 0
+)
 }
 \arguments{
 \item{data}{Data record to analyze. Labels of the data columns will be used
@@ -15,32 +25,70 @@ within data.}
 
 \item{verbose, plot}{Give a summarizing report / show a plot of the final fit.}
 
-\item{...}{<\code{\link[rlang:dyn-dots]{dynamic-dots}}> Pass parameters to downstream
-functions: e.g. set \code{verbose.all} or \code{plot.all} to get
-additional diagnostic information during processing data.}
+\item{...}{<\code{\link[rlang:dyn-dots]{dynamic-dots}}> Pass additional parameters:
+\itemize{
+\item \code{verbose.all}, \code{plot.all}: set to \code{TRUE} to get additional diagnostic
+information during processing data.
+\item \code{Nmin_factor}: minimum size of the fit range as fraction of the search
+range. Defaults to 0.2 as given in ASTM E3076-18.
+\item \code{nu}, \code{loading}: see \code{\link[=engineering_to_true]{engineering_to_true()}}.
+\item \code{strain.scale}: factor to get dimensionless strain from x, e.g. 0.01 when
+strain is given in percent. Only used for converting data.
+}}
+
+\item{definition.data}{Definition of stress and strain in the data. One of
+\code{"unspecified"}, \code{"engineering"}, or \code{"true"}.}
+
+\item{definition.fit}{Definition of stress and strain to be used for the
+analysis. Defaults to the definition of the data.}
+
+\item{smooth}{Number of points (odd) for smoothing the data when searching for
+the fit range or \code{"auto"}. Defaults to 0, i.e. no smoothing as given in ASTM
+E3076-18.}
 }
 \value{
 A list containing a data.frame with the results of the final fit,
-lists with the quality- and fit-metrics, and a list containing the crated
-plot-functions.
+lists with the quality- and fit-metrics, a list containing the crated
+plot-functions, and a list with the settings. See \code{\link[=sdar_report]{sdar_report()}} for
+creating a report.
 }
 \description{
-Run the SDAR-algorithm as standardized in "ASTM E3076-18". Will
-use numerous linear regressions (\code{.lm.fit()} from the stats-package) and
-can be painfully slow for test data with high resolution. See the article
-\href{https://soylentorange.github.io/sdarr/articles/speed_improvment.html}{Speed Benchmarking the SDAR-algorithm}
-for further information.
+Run the SDAR-algorithm as standardized in "ASTM E3076-18". All
+possible windows within the search range are evaluated. The linear
+regressions are calculated from cumulated sums, so also test data with high
+resolution can be analyzed in reasonable time.
 }
-\note{
-The function can use parallel processing via the
-\href{https://furrr.futureverse.org/}{furrr-package}. To use this feature, set
-up a plan other than the default sequential strategy beforehand.
+\section{Engineering vs. true stress and strain}{
+
+The algorithm itself does not depend on the definition of the data, but the
+resulting slope does (see \code{\link[=engineering_to_true]{engineering_to_true()}}). By default, data is used
+as is. Set \code{definition.data} to the definition of your data to have it
+reported in the results. Set \code{definition.fit} to have the data converted
+before the analysis, e.g. use \code{definition.data = "engineering"} and
+\code{definition.fit = "true"} to get a Young's modulus for finite element
+analysis from a tensile test. Data beyond the maximum engineering stress is
+removed before a conversion.
+
+Do not use the conversion for force-displacement data and bending tests.
 }
+
+\section{Smoothing}{
+
+For noisy data, the window with the lowest normalized residual tends to be
+too long, as noise hides the beginning of the curvature. Set \code{smooth} to have
+the fit range searched on smoothed data (moving average of x and y). The final
+linear regression and all quality metrics always use the original data. The
+number of points used for smoothing is given in the results. Note that
+smoothing is not part of ASTM E3076-18.
+
+The number of points should be 2 \% to 3 \% of the points in the search range,
+which is used for \code{smooth = "auto"}. Smoothing over too many points increases
+the error of the slope.
+}
+
 \examples{
 # Synthesize a test record resembling EN AW-6060-T66
-# Explicitly set names to "strain" and "stress",
-# set effective number of bits in the x-data to 12
-# to limit the number of data points.
+# Explicitly set names to "strain" and "stress".
 
 Al_6060_T66 <- synthesize_test_data(
   slope = 69000,
@@ -54,29 +102,33 @@ Al_6060_T66 <- synthesize_test_data(
   enob.x = 12
 )
 
-
 # use sdar() to analyze the synthetic test record
 # will print a report and give a plot of the final fit
-\donttest{
 result <- sdar(Al_6060_T66, strain, stress)
-}
+
+# get Young's modulus for true stress and strain (e.g. for FEA)
+result_true <- sdar(Al_6060_T66, strain, stress,
+  verbose = FALSE, plot = FALSE,
+  definition.data = "engineering", definition.fit = "true"
+)
+result_true$sdar$finalSlope
 
 }
 \references{
 Lucon, E. (2019). Use and validation of the slope determination
 by the analysis of residuals (SDAR) algorithm (NIST TN 2050; p. NIST TN
 2050). National Institute of Standards and Technology.
-https://doi.org/10.6028/NIST.TN.2050
+\doi{10.6028/NIST.TN.2050}
 
 Standard Practice for Determination of the Slope in the Linear
-Region of a Test Record (ASTM E3076-18). (2018).
-https://doi.org/10.1520/E3076-18
+Region of a Test Record (ASTM E3076-18). (2018). \doi{10.1520/E3076-18}
 
 Graham, S., & Adler, M. (2011). Determining the Slope and Quality
 of Fit for the Linear Part of a Test Record. Journal of Testing and
-Evaluation - J TEST EVAL, 39. https://doi.org/10.1520/JTE103038
+Evaluation - J TEST EVAL, 39. \doi{10.1520/JTE103038}
 }
 \seealso{
-\code{\link[=sdar_lazy]{sdar_lazy()}} for the random sub-sampling modification of the
+\code{\link[=sdar_downsample]{sdar_downsample()}} for an accelerated variant for very large test
+records and \code{\link[=sdar_lazy]{sdar_lazy()}} for the random sub-sampling modification of the
 SDAR-algorithm.
 }

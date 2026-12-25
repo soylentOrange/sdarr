@@ -1,8 +1,73 @@
-# sdarr current development version
+# sdarr 0.8.0
 
-* include all crated plot-function in the results by default
-* streamlined DESCRIPTION 
-* improve article on validation
+## Breaking changes
+
+* Results may differ from version 0.7.0 for noisy data, data with missing values,
+  and for `sdar_lazy()` in general (see bug fixes).
+* `sdar_lazy()` reports the slope and intercept of the final linear regression on
+  all data within the estimated fit range (as in the printed report) instead of a
+  weighted mean of the sub-samples.
+* `synthesize_test_data()`: noise in x-values is not compensated by y-values
+  anymore and the order of recording is kept, so results differ for
+  `enob.x_noise > 0`. The levels of quantization were corrected.
+* A warning is given for unknown parameters in `...`.
+* Processing on several cores within a single evaluation was removed, as it does not
+  pay off anymore. The package furrr is not required anymore. Evaluate several test
+  records in parallel instead.
+* The benchmark files in the folder rmd were removed.
+* Requires R 4.1.0.
+
+## New features
+
+* `sdar()` uses cumulated sums instead of single linear regressions, which is
+  faster by orders of magnitude. All possible windows are still evaluated.
+* Added `sdar_downsample()`, a deterministic sub-sampling modification for very
+  large test records.
+* Added `fit_ramberg_osgood()` to find yield point and exponent of the
+  Ramberg-Osgood equation for tensile and bending tests, and
+  `synthesize_ramberg_osgood()` to create test data from these parameters.
+* Added `sdar_report()` to create a report as required by ASTM E3076-18. Also
+  available via `report()` of the package report.
+* Added `autoplot()` to create all plots of the results with ggplot2, e.g. for
+  interactive plots using `plotly::ggplotly()`.
+* Added a vignette on Ramberg-Osgood fitting.
+* Added `engineering_to_true()` and `true_to_engineering()`. All variants of the
+  algorithm can convert the data by setting `definition.data` and
+  `definition.fit`. The definition is given in the results.
+* Added the parameter `smooth` to `sdar()` and `sdar_downsample()`. The fit range
+  of noisy data can be searched on smoothed data, while the final linear regression
+  and all quality metrics use the original data. Not part of ASTM E3076-18 and thus
+  switched off by default.
+* `synthesize_test_data()` got the parameters `n.points`,
+  `definition.parameters`, `definition.output`, `nu`, and `preload`.
+* Results contain all plot functions and the settings used. Printing a result shows
+  the summary only.
+* Added tests.
+
+## Bug fixes
+
+* `sdar_lazy()`: the need for raising the offset (6.6.1 in ASTM E3076-18) was
+  never detected. Also not detected by `sdar()`, when points were removed from the
+  search range.
+* `sdar_lazy()`: confidence intervals of the slope were calculated from the
+  standard deviation of the intercept.
+* Missing values led to wrong points being used for confidence intervals and, for
+  `sdar_lazy()`, for the final fit.
+* The tangency point is the global maximum of the slope to the offset point (6.2.4)
+  and not the highest peak with two increasing and decreasing neighbors.
+* The test record is truncated beyond the tangency point only (6.3). Noisy points
+  before the tangency point were removed as well.
+* The percentage in the zeroth bin was not considered in the check of the digital
+  resolution (6.5.6).
+* Random sub-samples might have contained one point less than requested.
+* Warnings on data quality are only given for the final search range.
+* Grouped data, data with perfectly constant increments, and columns without any
+  variation in parts of the data are handled.
+* `synthesize_test_data()`: the initial slope of the toe region is met.
+
+## Deprecated
+
+* `enob.x_FS` and `enob.y_FS` in `synthesize_test_data()` never had any effect.
 
 # sdarr 0.7.0
 

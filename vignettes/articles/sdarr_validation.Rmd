@@ -17,11 +17,6 @@ library(magrittr)
 library(ggplot2)
 library(plotly, include.only = c("ggplotly", "layout", "config"))
 
-# setup multisession calculations with a maximum of 8 cores
-# (or however many cores are available...)
-future::plan(future::multisession,
-  workers = min(c(parallelly::availableCores(), 8))
-)
 ```
 
 Though no exhaustive validation has been conducted, the Reference Data Set *E3076-DS1(2018) File 01* mentioned in [ASTM E3076-18](https://doi.org/10.1520/E3076-18) as *...available for download from ASTM...* has been used to check the results of this implementation. The Reference Data Set *E3076-DS1(2018) File 01* was also analyzed as benchmark in [NIST Technical Note 2050 by E. Lucon](https://doi.org/10.6028/NIST.TN.2050) with minor differences to the expected results listed in the standard.
@@ -36,6 +31,13 @@ A plot of the Reference Data Set (after downloading, unpacking and labeling) for
 get_DS1.data <- function() {
   # satisfy pipe addiction...
   `%>%` <- magrittr::`%>%`
+
+  # use a local copy (csv-file with columns extensometer and force), if available
+  local.copy <- Sys.getenv("SDARR_DS1_CSV")
+  if (nzchar(local.copy) && file.exists(local.copy)) {
+    return(utils::read.csv(local.copy) %>%
+      labelled::set_variable_labels(extensometer = "mm", force = "kN"))
+  }
 
   # download file from the Internet into the temp-folder
   Reference_Data_Set.zip <- tempfile(fileext = ".zip")
@@ -156,12 +158,18 @@ sdar_result %>% {
                           "\n\nFinal Slope: ",
                           round(.$sdar$finalSlope, 2), " kN/mm",
                           "\nTrue Intercept: ",
-                          round(.$sdar$trueIntercept, 5), " MPa","
+                          round(.$sdar$trueIntercept, 5), " kN","
                           \n\nFit Range: ",
                           round(plot.y.lowerBound, 3), " kN - ",
                           round(plot.y.upperBound, 3), " kN"))
 } %>% 
   plot()
+```
+
+The report according to chapter 7 of the standard is created with `sdar_report()`. It corresponds to the example report in appendix X1 of ASTM E3076-18.
+
+```{r sdar_report}
+sdar_report(sdar_result, specimen = "File 01")
 ```
 
 ## Validation Result of the standard SDAR-algorithm (sdar)
@@ -274,7 +282,7 @@ lazy_result %>% {
                           "\n\nFinal Slope: ",
                           round(.$sdar$finalSlope, 2), " kN/mm",
                           "\nTrue Intercept: ",
-                          round(.$sdar$trueIntercept, 5), " MPa","
+                          round(.$sdar$trueIntercept, 5), " kN","
                           \n\nFit Range: ",
                           round(plot.y.lowerBound, 3), " kN - ",
                           round(plot.y.upperBound, 3), " kN"))
@@ -415,9 +423,215 @@ lazy_result.table %>%
   config(displaylogo = FALSE, showSendToCloud = FALSE)
 ```
 
+# Validation of the Deterministic Sub-Sampling Modification of the SDAR-algorithm (sdar_downsample) {#link_to_downsample_sdar}
+
+`sdar_downsample()` evaluates only windows with limits on an equidistant grid of `n.grid` points and refines the best of them to single data points. Each of the regressions uses all points within its window. As the search range of the Reference Data Set contains only 220 points, the grid is set to 50 points here. Otherwise, nearly all of the windows would be evaluated.
+
+```{r sdar_downsample_check}
+# no random seed required, as the algorithm is deterministic
+downsample_result <- E3076_DS1_2018 %>%
+  sdar_downsample(extensometer, force, plot = FALSE, n.grid = 50)
+```
+
+## Validation Result of the Deterministic Sub-Sampling Modification of the SDAR-algorithm (sdar_downsample)
+
+```{r, message=FALSE, warning=FALSE, echo=FALSE}
+summarize_result <- function(result) {
+  data <- result$Data_Quality_Metrics
+  fit <- result$Fit_Quality_Metrics
+  as.character(c(
+    round(data$digitalResolution$x$Relative_resolution, 2),
+    round(data$digitalResolution$y$Relative_resolution, 2),
+    round(data$Noise$x$Relative_noise, 3),
+    round(data$Noise$y$Relative_noise, 3),
+    round(fit$Curvature$first_quartile$relative_residual_slope, 3),
+    round(fit$Curvature$fourth_quartile$relative_residual_slope, 3),
+    round(fit$Fit_range$relative_fit_range, 5),
+    round(as.numeric(result$sdar$finalSlope), 2),
+    round(as.numeric(result$sdar$trueIntercept), 5),
+    round(as.numeric(result$sdar$y.lowerBound), 3),
+    round(as.numeric(result$sdar$y.upperBound), 3)
+  ))
+}
+
+sdar_result.table %>%
+  dplyr::mutate("sdar_downsample" = summarize_result(downsample_result)) %>%
+  kableExtra::kbl(align = c("l", "c", "c", "c", "c"), escape = FALSE,
+                  caption = "Table 3: Result comparison for the deterministic sub-sampling SDAR-algorithm") %>%
+  kableExtra::kable_styling(bootstrap_options = c("striped")) %>%
+  kableExtra::row_spec(0, extra_css = "vertical-align:top;")
+```
+
+The fit range found by `sdar_downsample()` is `r if (identical(as.numeric(downsample_result$sdar$x.lowerBound), as.numeric(sdar_result$sdar$x.lowerBound)) && identical(as.numeric(downsample_result$sdar$x.upperBound), as.numeric(sdar_result$sdar$x.upperBound))) "identical to" else "different from"` the one found by `sdar()`.
+
+# Speed and Accuracy at Higher Resolutions
+
+The Reference Data Set is rather short. To compare speed and accuracy at higher resolutions, the test record is up-sampled by linear interpolation and noise is added. The standard deviation of the noise is the one of the residuals in the final fit of the Reference Data Set. Ten realizations of the noise are used for each of the resolutions. The result of `sdar()`, which evaluates all possible windows, is used as reference for both of the sub-sampling modifications.
+
+```{r upsampled_reference, message=FALSE, warning=FALSE, echo=FALSE}
+# standard deviation of residuals in the final fit
+residual.sd <- E3076_DS1_2018 %>%
+  dplyr::filter(dplyr::between(extensometer,
+    as.numeric(sdar_result$sdar$x.lowerBound),
+    as.numeric(sdar_result$sdar$x.upperBound))) %>%
+  lm(force ~ extensometer, data = .) %>%
+  residuals() %>%
+  sd()
+
+# upsample over the index, limited to the part relevant for the algorithm
+# (maximum force has to be included)
+upsample <- function(factor) {
+  data <- E3076_DS1_2018[seq_len(which.max(E3076_DS1_2018$force)), ]
+  idx <- seq(1, nrow(data), by = 1 / factor)
+  data.frame(
+    extensometer = approx(seq_len(nrow(data)), as.numeric(data$extensometer), idx)$y,
+    force = approx(seq_len(nrow(data)), as.numeric(data$force), idx)$y +
+      rnorm(length(idx), 0, residual.sd)
+  )
+}
+
+evaluate <- function(name, data) {
+  algorithm <- list(
+    "sdar" = sdar, "sdar_downsample" = sdar_downsample,
+    "sdar_lazy" = function(...) sdar_lazy(..., enforce_subsampling = TRUE)
+  )[[name]]
+  time <- system.time(
+    result <- algorithm(data, extensometer, force, plot = FALSE, verbose = FALSE)$sdar
+  )[["elapsed"]]
+  data.frame(
+    "algorithm" = name, "time" = time,
+    "slope" = as.numeric(result$finalSlope),
+    "points" = as.numeric(result$Num.Obs.normalized)
+  )
+}
+
+set.seed(50041180)
+# (first run is not used: just to have all packages loaded)
+invisible(lapply(c("sdar", "sdar_downsample", "sdar_lazy"), evaluate, upsample(1)))
+upsampled <- lapply(c(2, 5, 10, 20), function(factor) {
+  lapply(1:10, function(repetition) {
+    data <- upsample(factor)
+    lapply(c("sdar", "sdar_downsample", "sdar_lazy"), evaluate, data) %>%
+      purrr::list_rbind() %>%
+      dplyr::mutate("factor" = factor, "deviation" = (slope / slope[1] - 1) * 100)
+  }) %>% purrr::list_rbind()
+}) %>% purrr::list_rbind()
+
+upsampled %>%
+  dplyr::summarise(
+    "Points in search range" = round(mean(points)),
+    "Time (in s)" = sprintf("%.3f", mean(time)),
+    "Slope (in kN/mm)" = sprintf("%.2f", mean(slope)),
+    "Max. deviation from sdar() (in %)" = sprintf("%.3f", max(abs(deviation))),
+    "Identical to sdar()" = paste(sum(abs(deviation) < 1e-6), "of", dplyr::n()),
+    .by = c("factor", "algorithm")
+  ) %>%
+  dplyr::rename("Resolution (multiple)" = "factor", "Function" = "algorithm") %>%
+  kableExtra::kbl(align = c("c", "l", "c", "c", "c", "c", "c"),
+                  caption = "Table 4: Speed and accuracy for the up-sampled Reference Data Set (mean of 10 realizations)") %>%
+  kableExtra::kable_styling(bootstrap_options = c("striped"))
+```
+
+The deterministic sub-sampling found the same fit as `sdar()` for `r sum(abs(upsampled$deviation[upsampled$algorithm == "sdar_downsample"]) < 1e-6)` of `r sum(upsampled$algorithm == "sdar_downsample")` test records. Its processing time is nearly independent of the number of points. The random sub-sampling only gives an estimate of the fit range.
+
+# Engineering vs. True Stress and Strain
+
+The algorithm does not depend on the definition of the data, but the slope does. For finite element analysis, material parameters typically have to be given in terms of true stress and strain. Synthetic, noise-free data of aluminium (EN AW-6060-T66) and titanium (grade 1) by the Ramberg-Osgood equation is used to compare both definitions.
+
+```{r true_stress_strain, message=FALSE, warning=FALSE}
+materials <- list(
+  "EN AW-6060-T66" = list(slope = 69000, yield.y = 160, ultimate.y = 215, ultimate.x = 0.08),
+  "Titanium grade 1" = list(slope = 105000, yield.y = 170, ultimate.y = 240, ultimate.x = 0.24)
+)
+
+lapply(names(materials), function(name) {
+  data <- do.call(synthesize_test_data,
+                  c(materials[[name]], list(enob.x = 16, enob.y = 20)))
+  slope <- function(definition) {
+    sdar(data, strain, stress, verbose = FALSE, plot = FALSE,
+         definition.data = "engineering", definition.fit = definition)$sdar$finalSlope
+  }
+  data.frame("Material" = name,
+             "Input" = materials[[name]]$slope,
+             "Engineering" = round(slope("engineering")),
+             "True" = round(slope("true")))
+}) %>%
+  purrr::list_rbind() %>%
+  kableExtra::kbl(caption = "Table 5: Young's modulus (in MPa) in terms of engineering and true values") %>%
+  kableExtra::kable_styling(bootstrap_options = c("striped"))
+```
+
+Note that the conversion is only valid for homogeneous, uniaxial stress up to the onset of necking. It must not be used for force-displacement data or bending tests.
+
+# Smoothing for Noisy Data
+
+ASTM E3076-18 selects the window with the lowest normalized residual. For noisy data, this window tends to be too long, as noise hides the beginning of the curvature. The slope is underestimated in this case. Using the parameter `smooth`, the fit range is searched on smoothed data (moving average of x and y). The final linear regression and all quality metrics always use the original data, so excessive noise is still detected. Smoothing is not part of ASTM E3076-18 and thus is switched off by default.
+
+```{r smoothing, message=FALSE, warning=FALSE, echo=FALSE}
+set.seed(50041180)
+smoothing <- expand.grid(repetition = 1:40, noise = c(2, 4, 5, 6), enob = c(13, 14, 15)) %>%
+  purrr::pmap(\(repetition, noise, enob) {
+    data <- synthesize_test_data(
+      slope = 69000, yield.y = 160, ultimate.y = 215, ultimate.x = 0.08,
+      toe.start.y = 3, toe.end.y = 10, toe.start.slope = 13600,
+      enob.x = enob, enob.y = 14, enob.y_noise = noise
+    )
+    lapply(list(0, "auto"), function(smooth) {
+      result <- sdar(data, strain, stress, verbose = FALSE, plot = FALSE, smooth = smooth)
+      data.frame(
+        "enob" = enob, "bits" = noise,
+        "points" = as.numeric(result$sdar$Num.Obs.normalized),
+        "noise" = result$Data_Quality_Metrics$Noise$y$Relative_noise,
+        "smooth" = as.numeric(result$sdar$smooth), "auto" = smooth == "auto",
+        "deviation" = (as.numeric(result$sdar$finalSlope) / 69000 - 1) * 100
+      )
+    }) %>% purrr::list_rbind()
+  }) %>% purrr::list_rbind()
+
+smoothing %>%
+  dplyr::summarise(
+    "Points in search range" = round(median(points[!auto])),
+    "Relative y-noise" = sprintf("%.2f", median(noise[!auto])),
+    "Points for smoothing" = median(smooth[auto]),
+    "Mean deviation, smooth = 0 (in %)" = sprintf("%.2f", mean(deviation[!auto])),
+    "Mean deviation, smooth = \"auto\" (in %)" = sprintf("%.2f", mean(deviation[auto])),
+    "RMSE, smooth = 0 (in %)" = sprintf("%.2f", sqrt(mean(deviation[!auto]^2))),
+    "RMSE, smooth = \"auto\" (in %)" = sprintf("%.2f", sqrt(mean(deviation[auto]^2))),
+    .by = c("enob", "bits")
+  ) %>%
+  dplyr::select(-c("enob", "bits")) %>%
+  kableExtra::kbl(align = "c", caption = "Table 6: Error of the slope with and without smoothing (synthetic data with a slope of 69 GPa, 40 test records each)") %>%
+  kableExtra::kable_styling(bootstrap_options = c("striped"))
+```
+
+A relative noise above 1 fails the data quality check of ASTM E3076-18, whether smoothing is used or not.
+
+# A Note on Confidence Intervals
+
+The confidence intervals given in the results are the ones of the final linear regression. They assume that the fit range is known and that a line is the correct model within this range. Neither the uncertainty of selecting the fit range nor a systematic deviation from linearity is considered. Hence, the intervals must not be interpreted as the uncertainty of the Young's modulus.
+
+```{r coverage, message=FALSE, warning=FALSE, echo=FALSE}
+set.seed(50041180)
+coverage <- lapply(1:100, function(repetition) {
+  result <- synthesize_test_data(
+    slope = 69000, yield.y = 160, ultimate.y = 215, ultimate.x = 0.08,
+    toe.start.y = 3, toe.end.y = 10, toe.start.slope = 13600,
+    enob.x = 14, enob.y_noise = 4
+  ) %>% sdar(strain, stress, verbose = FALSE, plot = FALSE)
+  data.frame(
+    "covered" = result$sdar$finalSlope.conf.low <= 69000 &
+      result$sdar$finalSlope.conf.high >= 69000,
+    "deviation" = (as.numeric(result$sdar$finalSlope) / 69000 - 1) * 100,
+    "passed" = result$sdar$passed.check
+  )
+}) %>% purrr::list_rbind()
+```
+
+In a simulation with 100 synthetic test records (slope of 69 GPa and noise in y-values), `r sum(coverage$covered)` of the 95% confidence intervals contained the slope. The mean deviation of the slope was `r round(mean(coverage$deviation), 2)` %.
+
 # Conclusions
 
-Even though this is more a benchmarking than a *real* validation, the results of `sdar()` are practically identical to the results listed in [ASTM E3076-18](https://doi.org/10.1520/E3076-18) and in [NIST Technical Note 2050 by E. Lucon](https://doi.org/10.6028/NIST.TN.2050). Considering the 95% confidence intervals of the fitting results, same seems true for the random sub-sampling modification used in `sdar_lazy()`.
+Even though this is more a benchmarking than a *real* validation, the results of `sdar()` are practically identical to the results listed in [ASTM E3076-18](https://doi.org/10.1520/E3076-18) and in [NIST Technical Note 2050 by E. Lucon](https://doi.org/10.6028/NIST.TN.2050). The deterministic sub-sampling modification used in `sdar_downsample()` gives the same results. The random sub-sampling modification used in `sdar_lazy()` gives an estimate, which depends on the random seed.
 
 ## Final Remark
   

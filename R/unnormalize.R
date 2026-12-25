@@ -62,7 +62,7 @@ execute_unnormalize.data <- function(data.normalized,
 #' Refer to chapter 6.9 in ASTM E3076-18
 #'
 #' @description
-#' un-normalize slope of optimum fit to engineering units and assemble report
+#' un-normalize slope of optimum fit to physical units and assemble report
 #'
 #' @noRd
 unnormalize_results <- function(normalized_data,
@@ -80,6 +80,8 @@ unnormalize_results <- function(normalized_data,
       slope.unit <- paste0(y.unit, "/", x.unit)
     } else if (is.null(x.unit) && !is.null(y.unit)) {
       slope.unit <- y.unit
+    } else if (!is.null(x.unit)) {
+      slope.unit <- paste0("1/", x.unit)
     } else {
       slope.unit <- ""
     }
@@ -114,7 +116,7 @@ unnormalize_results <- function(normalized_data,
     message("  Un-normalized fit")
     message(paste0("      Final Slope:             ", finalSlope, " ", slope.unit))
     message(paste0("      True Intercept:          ", trueIntercept, " ", y.unit))
-    if (length(y.unit) > 0) {
+    if (nchar(y.unit) > 0) {
       message(paste0(
         "      y-Range:                 ", y.lowerBound, " ", y.unit,
         " - ", y.upperBound, " ", y.unit, "\n"

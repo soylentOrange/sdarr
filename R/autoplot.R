@@ -1,0 +1,245 @@
+#' @title Plot Results Using ggplot2
+#'
+#' @description Create the plots provided with the results as ggplot2-graphics,
+#'   e.g. to change their appearance or to convert them into interactive plots
+#'   with `plotly::ggplotly()`. The package ggplot2 needs to be installed.
+#'
+#' @details The plots are the same as given by the plot-functions in `plots` of the
+#'   results. For `fit_ramberg_osgood()`, the plots of the SDAR-algorithm are
+#'   available as well. Its `final.fit` is the Ramberg-Osgood fit, use
+#'   `autoplot(result$sdar)` for the final fit of the linear region.
+#'
+#' @param object Result of [sdar()], [sdar_downsample()], [sdar_lazy()], or
+#'   [fit_ramberg_osgood()].
+#'
+#' @param type The plot to show:
+#'   * `"final.fit"`: test record with the final fit (default),
+#'   * `"residuals"`: residuals of the final fit,
+#'   * `"otr"`: original test record,
+#'   * `"normalized"`: shifted, truncated and normalized test record,
+#'   * `"hist.x"` and `"hist.y"`: histograms for the assessment of the digital
+#'     resolution,
+#'   * `"regression"`: linear regression for the Ramberg-Osgood fit (results of
+#'     [fit_ramberg_osgood()] only).
+#'
+#' @param ... Not used.
+#'
+#' @returns A ggplot2-graphic.
+#'
+#' @examplesIf requireNamespace("ggplot2", quietly = TRUE)
+#' library(ggplot2)
+#'
+#' # Synthesize a test record resembling EN AW-6060-T66
+#' Al_6060_T66 <- synthesize_ramberg_osgood(
+#'   slope = 69000, yield.y = 160, exponent = 12.35, ultimate.x = 0.08
+#' )
+#' result <- fit_ramberg_osgood(Al_6060_T66, strain, stress,
+#'   verbose = FALSE, plot = FALSE
+#' )
+#'
+#' # Ramberg-Osgood fit and residuals of the linear region
+#' autoplot(result)
+#' autoplot(result, "residuals")
+#'
+#' # change the appearance
+#' autoplot(result) + labs(title = "EN AW-6060-T66") + theme_classic()
+#'
+#' # use plotly::ggplotly(autoplot(result)) for an interactive plot
+#'
+#' @exportS3Method ggplot2::autoplot
+autoplot.sdarr_result <- function(object, type = "final.fit", ...) {
+  rlang::check_installed("ggplot2", reason = "to use `autoplot()`")
+
+  is.ramberg_osgood <- !is.null(object$ramberg_osgood)
+  types <- c(
+    "final.fit", "residuals", "otr", "normalized", "hist.x", "hist.y",
+    if (is.ramberg_osgood) "regression"
+  )
+  if (!is.character(type) || length(type) != 1 || !(type %in% types)) {
+    stop("type must be one of ", paste0("\"", types, "\"", collapse = ", "), ".",
+      call. = FALSE
+    )
+  }
+
+  # plots of the SDAR-algorithm are found one level below for Ramberg-Osgood fits
+  plot.fun <- object$plots[[type]]
+  if (is.null(plot.fun) && is.ramberg_osgood) {
+    plot.fun <- object$sdar$plots[[type]]
+  }
+  if (is.null(plot.fun)) {
+    stop("The result does not contain the plot \"", type, "\".", call. = FALSE)
+  }
+
+  # tap the environment of the crated plot-function
+  plot.env <- as.list(rlang::fn_env(plot.fun))
+
+  plot.gg <- switch(type,
+    "final.fit" = if (is.ramberg_osgood) {
+      autoplot_ramberg_osgood(plot.env)
+    } else {
+      autoplot_final_fit(plot.env)
+    },
+    "residuals" = autoplot_residuals(plot.env),
+    "regression" = autoplot_regression(plot.env),
+    "hist.x" = autoplot_histogram(plot.env, "x"),
+    "hist.y" = autoplot_histogram(plot.env, "y"),
+    autoplot_record(plot.env)
+  )
+
+  plot.gg + ggplot2::theme_bw()
+}
+
+#' ggplot2-graphics of the results
+#'
+#' @description
+#' Take the environment of the crated plot-function (as list).
+#'
+#' @noRd
+autoplot_final_fit <- function(env) {
+  y.range <- range(env$plot.data$y.data)
+  data.fit <- env$plot.data[
+    env$plot.data$y.fit >= y.range[1] & env$plot.data$y.fit <= y.range[2],
+  ]
+
+  ggplot2::ggplot(env$plot.data, ggplot2::aes(x = .data$x.data, y = .data$y.data)) +
+    ggplot2::geom_hline(
+      yintercept = c(env$y.lowerBound, env$y.upperBound), linetype = "dashed"
+    ) +
+    ggplot2::geom_line(ggplot2::aes(color = "test record")) +
+    ggplot2::geom_line(ggplot2::aes(y = .data$y.fit, color = "fit"), data = data.fit) +
+    ggplot2::annotate("text",
+      x = min(env$plot.data$x.data), y = (env$y.lowerBound + env$y.upperBound) / 2,
+      label = "fit range", angle = 90
+    ) +
+    autoplot_colors(c("test record" = "red", "fit" = "darkgrey")) +
+    autoplot_labels(env)
+}
+
+#' @noRd
+autoplot_record <- function(env) {
+  ggplot2::ggplot(
+    env$plot.data,
+    ggplot2::aes(x = .data[[env$plot.x]], y = .data[[env$plot.y]])
+  ) +
+    ggplot2::geom_line(color = "red") +
+    autoplot_labels(env)
+}
+
+#' @noRd
+autoplot_residuals <- function(env) {
+  quartiles <- c(env$x.end.first_quartile, env$x.start.fourth_quartile)
+  x.range <- range(env$plot.data$x.normalized)
+  y.range <- range(env$plot.data$y.residual)
+
+  ggplot2::ggplot(
+    env$plot.data,
+    ggplot2::aes(x = .data$x.normalized, y = .data$y.residual)
+  ) +
+    ggplot2::geom_point(shape = 1) +
+    ggplot2::geom_vline(xintercept = quartiles, linetype = "dotdash") +
+    ggplot2::annotate("text",
+      x = (c(x.range[1], x.range[2]) + quartiles) / 2,
+      y = y.range[2] + 0.1 * diff(y.range),
+      label = c("1st Quartile", "4th Quartile")
+    ) +
+    autoplot_labels(env)
+}
+
+#' @noRd
+autoplot_histogram <- function(env, direction) {
+  values <- env[[paste0("dd", direction, ".scaled")]]
+  # use the same bins as in the plot-function
+  bins <- graphics::hist(values, breaks = env$breaks, plot = FALSE)
+
+  ggplot2::ggplot(
+    data.frame("bin" = bins$mids, "count" = bins$counts),
+    ggplot2::aes(x = .data$bin, y = .data$count)
+  ) +
+    ggplot2::geom_col(width = 1, fill = "lightgrey", color = "black") +
+    ggplot2::labs(
+      title = env$plot.main, y = "Frequency",
+      x = paste0(
+        "difference of successive ", direction, "-increments (in units of the resolution)"
+      )
+    )
+}
+
+#' @noRd
+autoplot_ramberg_osgood <- function(env) {
+  # elastic line, shifted by the offset
+  y.elastic <- c(0, max(env$plot.data$y.data))
+  data.elastic <- data.frame(
+    "x.data" = (y.elastic - env$intercept) / env$slope + env$offset,
+    "y.data" = y.elastic
+  )
+
+  ggplot2::ggplot(env$plot.data, ggplot2::aes(x = .data$x.data, y = .data$y.data)) +
+    ggplot2::geom_line(ggplot2::aes(color = "test record")) +
+    ggplot2::geom_line(
+      ggplot2::aes(x = .data$x.fit, y = .data$y.fit, color = "Ramberg-Osgood fit"),
+      data = env$data.fit
+    ) +
+    ggplot2::geom_line(ggplot2::aes(color = "shifted elastic line"),
+      data = data.elastic, linetype = "dashed"
+    ) +
+    ggplot2::geom_point(ggplot2::aes(color = "yield point"),
+      data = data.frame("x.data" = env$yield.x, "y.data" = env$yield.y), size = 2
+    ) +
+    autoplot_colors(
+      c(
+        "test record" = "red", "Ramberg-Osgood fit" = "darkgrey",
+        "shifted elastic line" = "black", "yield point" = "blue"
+      ),
+      linetype = c("solid", "solid", "dashed", "blank"), shape = c(NA, NA, NA, 19)
+    ) +
+    autoplot_labels(env)
+}
+
+#' @noRd
+autoplot_regression <- function(env) {
+  # limit all lines to the range shown, as ggplotly ignores clipping
+  inside <- function(data) {
+    data[data$x.log >= env$plot.xlim[1] & data$x.log <= env$plot.xlim[2] &
+      data$y.log >= env$plot.ylim[1] & data$y.log <= env$plot.ylim[2], ]
+  }
+  data.fit <- data.frame("x.log" = env$plot.xlim)
+  data.fit$y.log <- log(env$yield.y) + data.fit$x.log / env$exponent
+
+  ggplot2::ggplot(
+    inside(env$plot.data),
+    ggplot2::aes(x = .data$x.log, y = .data$y.log)
+  ) +
+    ggplot2::geom_line(ggplot2::aes(color = "test record")) +
+    ggplot2::geom_point(ggplot2::aes(color = "used data"), data = env$data.used, size = 1) +
+    ggplot2::geom_line(ggplot2::aes(color = "robust linear regression"), data = data.fit) +
+    ggplot2::geom_point(ggplot2::aes(color = "yield point"),
+      data = data.frame("x.log" = 0, "y.log" = log(env$yield.y)), size = 2
+    ) +
+    autoplot_colors(
+      c(
+        "test record" = "red", "used data" = "darkgrey",
+        "robust linear regression" = "black", "yield point" = "blue"
+      ),
+      linetype = c("solid", "blank", "solid", "blank"), shape = c(NA, 19, NA, 19)
+    ) +
+    autoplot_labels(env)
+}
+
+#' Colors with a legend in the order given
+#'
+#' @description
+#' Set linetype and shape to show either a line or a point in the legend.
+#'
+#' @noRd
+autoplot_colors <- function(colors, ...) {
+  ggplot2::scale_color_manual(
+    name = NULL, values = colors, breaks = names(colors),
+    guide = ggplot2::guide_legend(override.aes = list(...))
+  )
+}
+
+#' Title and axis labels of the plot-function
+#' @noRd
+autoplot_labels <- function(env) {
+  ggplot2::labs(title = env$plot.main, x = env$plot.xlab, y = env$plot.ylab)
+}

@@ -1,44 +1,52 @@
 Type: Package
 Package: sdarr
 Title: Slope Determination by Analysis of Residuals
-Version: 0.7.0
+Version: 0.8.0
 Authors@R: c(
     person("Robert", "Wendlandt", , "robert.wendlandt@uksh.de", role = c("aut", "cre"),
            comment = c(ORCID = "0000-0001-6368-1622")),
     person("UKSH", role = c("cph", "fnd"))
   )
-Description: Slope Determination by Analysis of Residuals (SDAR) for automated 
-    and objective linear-fitting of mechanical test-data as standardized in 
-    "ASTM E3076-18" <doi:10.1520/E3076-18>. A random sub-sampling modification 
-    of the SDAR algorithm is additionally implemented to improve processing 
-    speed.
+Description: Slope Determination by Analysis of Residuals (SDAR) for automated
+    and objective linear-fitting of mechanical test-data as standardized in
+    "ASTM E3076-18", see ASTM International (2018) <doi:10.1520/E3076-18> and
+    Lucon (2019) <doi:10.6028/NIST.TN.2050>. Deterministic and random
+    sub-sampling modifications of the SDAR algorithm are additionally implemented
+    for large test records. Yield point and hardening exponent can be determined
+    by fitting the Ramberg-Osgood equation, see Hill (1944)
+    <https://ntrs.nasa.gov/citations/19930081673>. Test data can be evaluated in
+    terms of engineering or true stress and strain, and synthetic test data can
+    be created.
 License: MIT + file LICENSE
-URL: https://soylentorange.github.io/sdarr/
+URL: https://soylentorange.github.io/sdarr/,
+    https://github.com/soylentOrange/sdarr
 BugReports: https://github.com/soylentOrange/sdarr/issues
+Depends:
+    R (>= 4.1.0)
 Imports:
     carrier,
-    dplyr,
-    furrr,
+    dplyr (>= 1.1.0),
     graphics,
     labelled,
     magrittr,
-    pracma,
-    purrr,
+    MASS,
+    purrr (>= 1.0.0),
     rlang,
     stats,
     stringr,
-    tidyr,
+    tidyr (>= 1.3.0),
+    tools,
     utils
 Suggests:
-    future,
     ggplot2,
     knitr,
-    parallelly,
-    plotly,
-    readr,
     rmarkdown,
+    report,
     spelling,
-    kableExtra
+    testthat (>= 3.0.0)
+Config/testthat/edition: 3
+Config/Needs/website: kableExtra, plotly, readr, tibble
+VignetteBuilder: knitr
 Encoding: UTF-8
 Language: en-US
 Roxygen: list(markdown = TRUE)

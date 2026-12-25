@@ -12,26 +12,9 @@
 check_data_quality.noise <- function(data.normalized,
                                      verbose = FALSE,
                                      warn = TRUE) {
-  # calculate noise for x and y
-  normalized.noise <- data.normalized %>%
-    dplyr::mutate("delta.x" = dplyr::lead(.data$x.normalized) -
-      .data$x.normalized) %>%
-    dplyr::mutate("delta.y" = dplyr::lead(.data$y.normalized) -
-      .data$y.normalized) %>%
-    utils::head(-1) %>%
-    dplyr::mutate("delta.x.r" = .data$delta.x - mean(.data$delta.x)) %>%
-    dplyr::mutate("delta.y.r" = .data$delta.y - mean(.data$delta.y)) %>%
-    {
-      data.frame(
-        "normalized.noise.x" = stats::sd(.$delta.x.r),
-        "normalized.noise.y" = stats::sd(.$delta.y.r)
-      )
-    }
-
-  normalized.noise.x <- normalized.noise[1, "normalized.noise.x"] %>%
-    unlist(TRUE, FALSE)
-  normalized.noise.y <- normalized.noise[1, "normalized.noise.y"] %>%
-    unlist(TRUE, FALSE)
+  # calculate noise for x and y (removing the mean does not affect the sd)
+  normalized.noise.x <- stats::sd(diff(data.normalized$x.normalized))
+  normalized.noise.y <- stats::sd(diff(data.normalized$y.normalized))
   relative.noise.x <- normalized.noise.x / 0.005
   relative.noise.y <- normalized.noise.y / 0.005
   passed.check.noise.x <- ifelse(relative.noise.x <= 1, TRUE, FALSE)
@@ -108,37 +91,24 @@ check_data_quality.resolution <- function(data.normalized,
   delta.optimal <- 2^-12
 
   # calculate resolution for x and y
-  normalized.resolution <- data.normalized %>%
-    dplyr::mutate("delta.x" = dplyr::lead(.data$x.normalized) -
-      .data$x.normalized) %>%
-    dplyr::mutate("delta.y" = dplyr::lead(.data$y.normalized) -
-      .data$y.normalized) %>%
-    utils::head(-1) %>%
-    dplyr::mutate("delta.delta.x" = abs(dplyr::lead(.data$delta.x) -
-      .data$delta.x)) %>%
-    dplyr::mutate("delta.delta.y" = abs(dplyr::lead(.data$delta.y) -
-      .data$delta.y)) %>%
-    utils::head(-1) %>%
-    {
-      data.frame(
-        "delta.delta.x" = .$delta.delta.x,
-        "delta.delta.y" = .$delta.delta.y
-      )
-    }
+  normalized.resolution <- data.frame(
+    "delta.delta.x" = abs(diff(data.normalized$x.normalized, differences = 2)),
+    "delta.delta.y" = abs(diff(data.normalized$y.normalized, differences = 2))
+  )
 
   # number of samples after calculation (N-2)
   samples <- normalized.resolution %>% nrow()
 
   # Analyze x-resolution
   max.delta.delta.x <- normalized.resolution$delta.delta.x %>% max()
-  n_bins.delta.delta.x <- ceiling(max.delta.delta.x / delta.optimal)
+  n_bins.delta.delta.x <- max(1, ceiling(max.delta.delta.x / delta.optimal))
   bin.breaks.x <- seq(-.5, n_bins.delta.delta.x + 1, 1)
 
   sdar.hist.x <- graphics::hist(
     normalized.resolution$delta.delta.x / delta.optimal,
     breaks = bin.breaks.x, plot = plot,
     main = "Histogram for assessment of x-Resolution",
-    xlab = "\u2206\u2206xi (binned by \u03B4)", warn.unused = FALSE
+    xlab = expression(Delta * Delta * x[i] ~ "(binned by " * delta * ")"), warn.unused = FALSE
   )
 
   z.delta.delta.x <- sdar.hist.x[["counts"]] %>%
@@ -155,14 +125,14 @@ check_data_quality.resolution <- function(data.normalized,
 
   # Analyze y-resolution
   max.delta.delta.y <- normalized.resolution$delta.delta.y %>% max()
-  n_bins.delta.delta.y <- ceiling(max.delta.delta.y / delta.optimal)
+  n_bins.delta.delta.y <- max(1, ceiling(max.delta.delta.y / delta.optimal))
   bin.breaks.y <- seq(-.5, n_bins.delta.delta.y + 1, 1)
 
   sdar.hist.y <- graphics::hist(
     normalized.resolution$delta.delta.y / delta.optimal,
     breaks = bin.breaks.y, plot = plot,
     main = "Histogram for assessment of y-Resolution",
-    xlab = "\u2206\u2206yi (binned by \u03B4)", warn.unused = FALSE
+    xlab = expression(Delta * Delta * y[i] ~ "(binned by " * delta * ")"), warn.unused = FALSE
   )
 
   z.delta.delta.y <- sdar.hist.y[["counts"]] %>%
@@ -177,12 +147,13 @@ check_data_quality.resolution <- function(data.normalized,
     (sdar.hist.y[["counts"]][1]) / samples > 0.25, FALSE, TRUE
   )
 
-  # secondary checks. for resolution if first have failed
+  # if z > 3, resolution is insufficient when either the percentage in bin z or
+  # the percentage in the zeroth bin exceeds 25 % (6.5.6)
   if (!passed.check.resolution.x) {
-    passed.check.resolution.x <- passed.check.binz.ratio.x && passed.check.binz.ratio.x
+    passed.check.resolution.x <- passed.check.binz.ratio.x && passed.check.bin0.ratio.x
   }
   if (!passed.check.resolution.y) {
-    passed.check.resolution.y <- passed.check.binz.ratio.y && passed.check.binz.ratio.y
+    passed.check.resolution.y <- passed.check.binz.ratio.y && passed.check.bin0.ratio.y
   }
 
   # print messages
@@ -243,7 +214,7 @@ check_data_quality.resolution <- function(data.normalized,
       breaks = bin.breaks.x,
       ddx.scaled = normalized.resolution$delta.delta.x / delta.optimal,
       plot.main = "Histogram for assessment of x-Resolution",
-      plot.xlab = "\u2206\u2206xi (binned by \u03B4)"
+      plot.xlab = expression(Delta * Delta * x[i] ~ "(binned by " * delta * ")")
     )
 
     hist.y <- carrier::crate(
@@ -258,7 +229,7 @@ check_data_quality.resolution <- function(data.normalized,
       breaks = bin.breaks.y,
       ddy.scaled = normalized.resolution$delta.delta.y / delta.optimal,
       plot.main = "Histogram for assessment of y-Resolution",
-      plot.xlab = "\u2206\u2206yi (binned by \u03B4)"
+      plot.xlab = expression(Delta * Delta * y[i] ~ "(binned by " * delta * ")")
     )
 
     results <- results %>% append(list(
@@ -286,17 +257,20 @@ check_data_quality.resolution <- function(data.normalized,
 check_data_quality <- function(data.normalized,
                                verbose = FALSE,
                                plot = FALSE,
-                               plotFun = FALSE) {
+                               plotFun = FALSE,
+                               warn = TRUE) {
   # get and check data quality metrics
   list(
     "Num.Obs.normalized" = nrow(data.normalized),
     "digitalResolution" = check_data_quality.resolution(data.normalized,
       verbose = verbose,
       plot = plot,
-      plotFun = plotFun
+      plotFun = plotFun,
+      warn = warn
     ),
     "Noise" = check_data_quality.noise(data.normalized,
-      verbose = verbose
+      verbose = verbose,
+      warn = warn
     )
   ) %>%
     {
