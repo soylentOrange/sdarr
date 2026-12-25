@@ -3,62 +3,26 @@
 #' @noRd
 normalize_data.execute <- function(data, otr.info = NULL,
                                    raise_offset_times = 0,
-                                   return_data.normalized = FALSE) {
+                                   return_data.normalized = FALSE,
+                                   otr.idx.tangent = NULL) {
   # find shift for test data
-  shift <- data %>%
-    utils::head(1) %>%
-    magrittr::set_names(c("x.shift", "y.shift"))
+  shift <- list("x.shift" = data$x.data[1], "y.shift" = data$y.data[1])
 
-  # Shift data
+  # Shift data (6.2.1)
   data.offset <- data %>%
     dplyr::mutate("x.data" = .data$x.data - shift$x.shift) %>%
     dplyr::mutate("y.data" = .data$y.data - shift$y.shift)
 
-  # find offset
-  y.max <- max(data.offset$y.data, na.rm = TRUE)
-
-  y.offset <- data.offset %>%
-    dplyr::filter(.data$y.data > 0.05 * y.max) %>%
-    utils::head(1) %>%
-    .$y.data + (0.15 + 0.05 * raise_offset_times) * y.max
-
-  x.offset <- data.offset %>%
-    dplyr::filter(.data$y.data > 0.05 * y.max) %>%
-    utils::head(1) %>%
-    .$x.data
-
-  # compensate offset test data
-  data.trunc <- data.offset %>%
-    dplyr::filter(.data$y.data > y.offset) %>%
-    dplyr::mutate(tangent_slope = (.data$y.data - y.offset) / (.data$x.data - x.offset))
-
-  # try to find tangency point
-  tangent_slope.peak <- pracma::findpeaks(data.trunc$tangent_slope,
-    nups = 2,
-    ndowns = 2,
-    npeaks = 1,
-    sortstr = TRUE
-  )
-
-  # retry with relaxed settings, when no tangency point was found
-  if (is.null(tangent_slope.peak)) {
-    tangent_slope.peak <- pracma::findpeaks(data.trunc$tangent_slope,
-      nups = 1,
-      ndowns = 1,
-      npeaks = 1,
-      sortstr = TRUE
-    )
+  # find the tangency point, if not given
+  idx.tangency <- if (is.null(otr.idx.tangent)) {
+    find_tangency_point(data.offset$x.data, data.offset$y.data, raise_offset_times)
+  } else {
+    which(data.offset$otr.idx == otr.idx.tangent)
   }
 
-  # give an error, when no tangency point was found
-  if (is.null(tangent_slope.peak)) {
-    stop("No Tangency point identified.")
-  }
-
-  # truncate data by tangency point
-  x.tangent <- data.trunc[tangent_slope.peak[1, 2], ]$x.data
-  y.tangent <- data.trunc[tangent_slope.peak[1, 2], ]$y.data
-  otr.idx.tangency <- data.trunc[tangent_slope.peak[1, 2], ]$otr.idx
+  x.tangent <- data.offset$x.data[idx.tangency]
+  y.tangent <- data.offset$y.data[idx.tangency]
+  otr.idx.tangency <- data.offset$otr.idx[idx.tangency]
 
   # assemble results
   results <- list(
@@ -74,10 +38,9 @@ normalize_data.execute <- function(data, otr.info = NULL,
   )
 
   if (return_data.normalized) {
-    # normalize data
+    # truncate all data beyond the tangency point and normalize (6.3)
     data.normalized <- data.offset %>%
-      dplyr::filter(.data$y.data <= y.tangent) %>%
-      dplyr::filter(.data$x.data <= x.tangent) %>%
+      utils::head(idx.tangency) %>%
       dplyr::mutate(x.normalized = .data$x.data / x.tangent) %>%
       dplyr::mutate(y.normalized = .data$y.data / y.tangent) %>%
       dplyr::select(-c("x.data", "y.data"))
@@ -92,11 +55,60 @@ normalize_data.execute <- function(data, otr.info = NULL,
   }
 }
 
+#' Find the tangency point (chapters 6.2.2 to 6.2.4 in ASTM E3076-18)
+#'
+#' @param x.data,y.data shifted data
+#'
+#' @returns position of the tangency point
+#' @noRd
+find_tangency_point <- function(x.data, y.data, raise_offset_times = 0) {
+  # find first point exceeding 5 % of the maximum (6.2.2)
+  y.max <- max(y.data)
+  if (y.max <= 0) {
+    stop("Data is unfit for processing: y-values do not increase from the first point. ",
+      "Use positive values for compression tests.",
+      call. = FALSE
+    )
+  }
+  idx.offset <- which(y.data > 0.05 * y.max)[1]
+  x.offset <- x.data[idx.offset]
+
+  # find offset point (6.2.3), possibly raised (6.6.1)
+  y.offset <- y.data[idx.offset] +
+    (0.15 + 0.05 * raise_offset_times) * y.max
+
+  if (y.offset >= y.max) {
+    stop("Data is unfit for processing: no optimum fit region was found ",
+      "below the last point in the truncated test record.",
+      call. = FALSE
+    )
+  }
+
+  # find tangency point: line to the offset point has the largest slope (6.2.4)
+  tangent_slope <- (y.data - y.offset) /
+    (x.data - x.offset)
+  idx.first <- which(y.data > y.offset)[1]
+  tangent_slope[seq_len(idx.first - 1)] <- -Inf
+  tangent_slope[x.data <= x.offset] <- -Inf
+  idx.tangency <- which.max(tangent_slope)
+
+  # there must be a knee or a local maximum in the test record
+  if (idx.tangency == length(y.data)) {
+    stop("No tangency point identified: the slope of the test record does not ",
+      "decrease after the linear region.",
+      call. = FALSE
+    )
+  }
+
+  idx.tangency
+}
+
 #' 1st step of SDAR-algorithm: offset, truncation, and normalization
 #' @noRd
 normalize_data <- function(data,
                            otr.info = NULL,
                            raise_offset_times = 0,
+                           otr.idx.tangent = NULL,
                            verbose = FALSE,
                            plot = FALSE,
                            plotFun = FALSE) {
@@ -105,7 +117,8 @@ normalize_data <- function(data,
     data = data,
     otr.info = otr.info,
     raise_offset_times = raise_offset_times,
-    return_data.normalized = TRUE
+    return_data.normalized = TRUE,
+    otr.idx.tangent = otr.idx.tangent
   )
 
   # print messages

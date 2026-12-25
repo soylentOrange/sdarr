@@ -17,10 +17,16 @@ test-data. See a detailed description of the algorithm in the [NIST
 Technical Note 2050 by E. Lucon](https://doi.org/10.6028/NIST.TN.2050)
 or in [Graham & Adler (2011)](https://doi.org/10.1520/JTE103038).
 
-As the SDAR-algorithm, implemented in `sdar()`, heavily uses linear
-regressions, a faster version `sdar_lazy()` was implemented, which finds
-the optimum region for the final linear regression by random
-sub-sampling within the normalized range of the test-data.
+The standard algorithm is implemented in `sdar()`. For very large test
+records, `sdar_downsample()` accelerates finding the optimum region for
+the final linear regression by deterministic sub-sampling. `sdar_lazy()`
+finds an estimate for the optimum region by random sub-sampling within
+the normalized range of the test-data.
+
+Yield point and hardening of ductile materials can be determined by
+Ramberg-Osgood fitting. Data can be evaluated in terms of engineering or
+true stress and strain, e.g. to get material parameters for finite
+element analysis.
 
 ## Installation
 
@@ -50,17 +56,9 @@ a non-zero intercept are added to make the test data less boring.
 
 `sdar()` analyzes the data and will give a small report as a message. It
 should confirm the Young’s-modulus of 69 GPa and an intercept of 10 MPa.
-To make use of multi-core processing, configure
-[furrr](https://furrr.futureverse.org/) to use a multi-session strategy.
 
 ``` r
 library(sdarr)
-
-# setup multisession calculations with a maximum of 8 cores
-# (or however many cores are available...)
-future::plan(future::multisession,
-  workers = min(c(parallelly::availableCores(), 8))
-)
 
 # Synthesize a test record resembling EN AW-6060-T66
 Al_6060_T66 <- synthesize_test_data(
@@ -84,35 +82,143 @@ Al_6060_T66.result <- sdar(Al_6060_T66,
 #>       --> pass
 #>     y
 #>       Relative y-Resolution:   0.333333333333333
-#>       % at this resolution:    0.268096514745308
-#>       % in zeroth bin:         99.7319034852547
+#>       % at this resolution:    0.802139037433155
+#>       % in zeroth bin:         99.1978609625668
 #>       --> pass
 #>   Data Quality Metric: Noise
 #>     x
-#>       Relative x-Noise:        1.14246654063749e-14
+#>       Relative x-Noise:        1.10082740397172e-14
 #>       --> pass
 #>     y
-#>       Relative y-Noise:        0.0572451173412188
+#>       Relative y-Noise:        0.0713471822005224
 #>       --> pass
 #>   Fit Quality Metric: Curvature
 #>     1st Quartile
-#>       Relative Residual Slope: 0.00200695921876536
-#>       Number of Points:        44
+#>       Relative Residual Slope: 0.00477988028977647
+#>       Number of Points:        43
 #>       --> pass
 #>     4th Quartile
-#>       Relative Residual Slope: -0.00712826619905767
-#>       Number of Points:        44
+#>       Relative Residual Slope: -0.00592534913613454
+#>       Number of Points:        43
 #>       --> pass
 #>   Fit Quality Metric: Fit Range
-#>       relative fit range:      0.817634510547523
+#>       relative fit range:      0.83355611892141
 #>       --> pass
 #>   Un-normalized fit
-#>       Final Slope:             68995.0585161614 MPa
-#>       True Intercept:          10.002547500777 MPa
-#>       y-Range:                 24.8291015625 MPa - 82.7682495117188 MPa
+#>       Final Slope:             68997.7145046746 MPa
+#>       True Intercept:          10.0009198797024 MPa
+#>       y-Range:                 24.1469816272966 MPa - 81.0892388451444 MPa
 ```
 
 <img src="man/figures/README-example-sdar-1.png" width="100%" />
+
+### Report
+
+`sdar_report()` creates a report with all information required by ASTM
+E3076-18, which can be printed or written to a file (txt, md, html, pdf,
+or docx). When the package [report](https://easystats.github.io/report/)
+is loaded, `report()` can be used as well.
+
+``` r
+sdar_report(Al_6060_T66.result, specimen = "EN AW-6060-T66 (synthetic)", lab = "My Lab")
+#> Slope Determination in the Linear Region of a Test Record (ASTM E3076-18)
+#> 
+#> Lab:      My Lab
+#> Date:     2026-12-25
+#> Specimen: EN AW-6060-T66 (synthetic)
+#> 
+#> Digital Resolution
+#>   Relative x-resolution                 0.33              (<= 1)      PASS
+#>   Bin number z (x)                      1
+#>   % at this resolution (x)              0.0
+#>   % in zeroth bin (x)                   100.0
+#>   Relative y-resolution                 0.33              (<= 1)      PASS
+#>   Bin number z (y)                      1
+#>   % at this resolution (y)              0.8
+#>   % in zeroth bin (y)                   99.2
+#> 
+#> Noise
+#>   Relative x-noise                      0.000             (<= 1)      PASS
+#>   Relative y-noise                      0.071             (<= 1)      PASS
+#> 
+#> Curvature
+#>   1st Quartile relative residual slope  0.005             (-1 to 1)   PASS
+#>   1st Quartile number of points         43                (>= 5)      PASS
+#>   4th Quartile relative residual slope  -0.006            (-1 to 1)   PASS
+#>   4th Quartile number of points         43                (>= 5)      PASS
+#> 
+#> Fit Range
+#>   Relative fit range                    0.834             (<= 1)      PASS
+#> 
+#> Slope Determination Results
+#>   Final slope                           68998 MPa
+#>   True intercept                        10.001 MPa
+#>   Lower y bound of fit range            24.147 MPa
+#>   Upper y bound of fit range            81.089 MPa
+#> 
+#> Remarks
+#> * All quality metrics passed.
+#> * Procedure according to ASTM E3076-18.
+#> * The offset point was set to 15 % of the maximum y-value.
+#> * Analyzed with R-package sdarr, version 0.8.0.
+```
+
+### Yield point and Ramberg-Osgood fitting
+
+`fit_ramberg_osgood()` finds the yield point and the exponent of the
+Ramberg-Osgood equation for tensile and bending tests, see
+`vignette("ramberg_osgood")`. Use `synthesize_ramberg_osgood()` to
+create synthetic test data from given parameters.
+
+``` r
+Al_6060_T66.ro <- fit_ramberg_osgood(Al_6060_T66,
+  x = strain, y = stress, verbose = FALSE,
+  sdar.result = Al_6060_T66.result)
+```
+
+<img src="man/figures/README-example-ramberg-osgood-1.png" width="100%" />
+
+``` r
+
+Al_6060_T66.ro$ramberg_osgood[c("yield.y", "exponent", "slope", "intercept")]
+#>    yield.y exponent    slope intercept
+#> 1 170.0005 13.12663 68997.71  10.00092
+```
+
+### Engineering vs. true stress and strain
+
+Test data is typically given in engineering values, whereas finite
+element software requires true values. The conversion is only valid for
+homogeneous, uniaxial stress, so do not use it for force-displacement
+data or bending tests.
+
+``` r
+Al_6060_T66.result_true <- sdar(Al_6060_T66,
+  x = strain, y = stress, verbose = FALSE, plot = FALSE,
+  definition.data = "engineering", definition.fit = "true")
+
+# Young's modulus in terms of true stress and strain
+Al_6060_T66.result_true$sdar$finalSlope
+#> [1] 69154.1
+#> attr(,"label")
+#> [1] "MPa"
+```
+
+### Deterministic sub-sampling modification of the SDAR-algorithm
+
+`sdar_downsample()` evaluates windows on an equidistant grid first and
+refines the best ones to single data points. Each of the linear
+regressions uses all data within its window.
+
+``` r
+Al_6060_T66.result_downsample <- sdar_downsample(Al_6060_T66,
+  x = strain, y = stress, verbose = FALSE, plot = FALSE)
+
+Al_6060_T66.result_downsample$sdar$finalSlope
+#> [1] 68997.71
+#> attr(,"label")
+#> [1] "MPa"
+```
 
 ### Random sub-sampling modification of the SDAR-algorithm
 
@@ -126,11 +232,7 @@ region via random sub-sampling. It will give a small report as a message
 after finding the optimum fit. It should confirm the Young’s-modulus of
 69 GPa and an intercept of 10 MPa. As the synthetic data set is
 noise-free (except for quantization-noise), only one random sub-sampling
-run will do.
-
-To make use of multicore processing, configure
-[furrr](https://furrr.futureverse.org/) to use a multisession strategy
-(see above).
+run would do.
 
 ``` r
 # set a random seed
@@ -143,9 +245,9 @@ Al_6060_T66.result_lazy <- sdar_lazy(Al_6060_T66,
 #> Determination of Slope in the Linear Region of a Test Record:
 #> Random sub-sampling modification of the SDAR-algorithm
 #>   Random sub-sampling information:
-#>       118 points of 375 points in the normalized range were used.
+#>       50 points of 376 points in the normalized range were used.
 #>       0 % of the sub-samples passed the data quality checks.
-#>       100 % of the sub-samples passed the fit quality checks.
+#>       64 % of the sub-samples passed the fit quality checks.
 #>       0 % of the sub-samples passed all quality checks.
 #> 
 #>   Data Quality Metric: Digital Resolution
@@ -156,32 +258,32 @@ Al_6060_T66.result_lazy <- sdar_lazy(Al_6060_T66,
 #>       --> pass
 #>     y
 #>       Relative y-Resolution:   0.333333333333333
-#>       % at this resolution:    0.268096514745308
-#>       % in zeroth bin:         99.7319034852547
+#>       % at this resolution:    0.802139037433155
+#>       % in zeroth bin:         99.1978609625668
 #>       --> pass
 #>   Data Quality Metric: Noise
 #>     x
-#>       Relative x-Noise:        1.14246654063749e-14
+#>       Relative x-Noise:        1.10082740397172e-14
 #>       --> pass
 #>     y
-#>       Relative y-Noise:        0.0572451173412188
+#>       Relative y-Noise:        0.0713471822005224
 #>       --> pass
 #>   Fit Quality Metric: Curvature
 #>     1st Quartile
-#>       Relative Residual Slope: 0.00287008465272615
+#>       Relative Residual Slope: 0.00346858132036419
 #>       Number of Points:        43
 #>       --> pass
 #>     4th Quartile
-#>       Relative Residual Slope: -0.00734852665893149
+#>       Relative Residual Slope: -0.00888395904508604
 #>       Number of Points:        43
 #>       --> pass
 #>   Fit Quality Metric: Fit Range
-#>       relative fit range:      0.827242206235012
+#>       relative fit range:      0.833748271092669
 #>       --> pass
 #>   Un-normalized fit
-#>       Final Slope:             68995.3087875296 MPa
-#>       True Intercept:          10.0023835307365 MPa
-#>       y-Range:                 25.15869140625 MPa - 82.4249267578125 MPa
+#>       Final Slope:             68995.7451713168 MPa
+#>       True Intercept:          10.001988910893 MPa
+#>       y-Range:                 25.8398950131234 MPa - 82.7690288713911 MPa
 ```
 
 ### Plot Functions

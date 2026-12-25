@@ -8,7 +8,10 @@ sdar_execute <- function(prepared_data,
                          plot = TRUE,
                          plotFun.all = FALSE,
                          plotFun = FALSE,
-                         Nmin_factor = 0.2) {
+                         Nmin_factor = 0.2,
+                         n.grid = NULL,
+                         definition = "unspecified",
+                         smooth = 0) {
   # maybe the offset for step 1 needs to be raised later
   raise_offset_times <- 0
   optimum_fit_is_found <- FALSE
@@ -18,22 +21,24 @@ sdar_execute <- function(prepared_data,
     message("SDAR-algorithm\n")
   }
 
-  # do step 1, check data quality, and get optimum fit
+  # fit range might be searched on smoothed data
+  search_data <- prepared_data
+  if (smooth > 0) {
+    search_data <- smooth_record(prepared_data, smooth)
+    if (verbose) {
+      message("  Fit range is searched on smoothed data (moving average of ", smooth,
+        " points).\n  Note: smoothing is not part of ASTM E3076-18.\n")
+    }
+  }
+
+  # do step 1 and get optimum fit
   # repeat until the upper index is not the last point in the optimum region
   while (!optimum_fit_is_found) {
     # do step 1:
     normalized_data <- normalize_data(
-      data = prepared_data,
+      data = search_data,
       otr.info = otr.info,
       raise_offset_times = raise_offset_times,
-      verbose = verbose.all,
-      plot = plot.all,
-      plotFun = plotFun.all
-    )
-
-    # check data quality
-    data_quality_metrics <- check_data_quality(
-      data.normalized = normalized_data$data.normalized,
       verbose = verbose.all,
       plot = plot.all,
       plotFun = plotFun.all
@@ -43,7 +48,8 @@ sdar_execute <- function(prepared_data,
     optimum_fit <- find_linear_regressions(
       normalized_data = normalized_data,
       verbose = verbose.all,
-      Nmin_factor = Nmin_factor
+      Nmin_factor = Nmin_factor,
+      n.grid = n.grid
     )
 
     # check if the offset needs to be raised
@@ -52,12 +58,25 @@ sdar_execute <- function(prepared_data,
     if (!optimum_fit_is_found) {
       raise_offset_times <- raise_offset_times + 1
     }
-
-    # next offset is out of data range
-    if (raise_offset_times > 17) {
-      stop("Data is unfit for processing: upper index of the optimum fit region is beyond the last point in the truncated test record.")
-    }
   }
+
+  # use original data for the final fit and all of the quality metrics
+  if (smooth > 0) {
+    transferred <- transfer_fit(
+      prepared_data, otr.info, normalized_data, optimum_fit,
+      verbose = verbose.all, plot = plot.all, plotFun = plotFun.all
+    )
+    normalized_data <- transferred$normalized_data
+    optimum_fit <- transferred$fit
+  }
+
+  # check data quality on the final search range
+  data_quality_metrics <- check_data_quality(
+    data.normalized = normalized_data$data.normalized,
+    verbose = verbose.all,
+    plot = plot.all,
+    plotFun = plotFun.all
+  )
 
   # check fit quality
   fit_quality_metrics <- check_fit_quality(
@@ -82,11 +101,7 @@ sdar_execute <- function(prepared_data,
   )
 
   # re-do the final fit to find confidence intervals for slope and intercepts
-  final.fit.confint <- prepared_data[optimum_fit$otr.idx.start:optimum_fit$otr.idx.end, ] %>%
-    {
-      prepared_data.fit.lm <- stats::lm(y.data ~ x.data, data = .)
-    } %>%
-    stats::confint()
+  final.fit <- final_regression(normalized_data, optimum_fit)
 
   results.labels <- list(
     "finalSlope" = assembled_results$Slope_Determination_Results$finalSlope.unit,
@@ -103,25 +118,28 @@ sdar_execute <- function(prepared_data,
     "Num.Obs.normalized" = "(points in normalized data)",
     "passed.check" = "(all checks)",
     "passed.check.data" = "(data quality checks)",
-    "passed.check.fit" = "(fit quality checks)"
+    "passed.check.fit" = "(fit quality checks)",
+    "smooth" = "(points used for smoothing)"
   )
 
   sdar.results <- data.frame(
     "finalSlope" = assembled_results$Slope_Determination_Results$finalSlope,
-    "finalSlope.conf.low" = final.fit.confint["x.data", 1],
-    "finalSlope.conf.high" = final.fit.confint["x.data", 2],
+    "finalSlope.conf.low" = final.fit$confint[2, 1],
+    "finalSlope.conf.high" = final.fit$confint[2, 2],
     "trueIntercept" = assembled_results$Slope_Determination_Results$trueIntercept,
-    "trueIntercept.conf.low" = final.fit.confint["(Intercept)", 1],
-    "trueIntercept.conf.high" = final.fit.confint["(Intercept)", 2],
+    "trueIntercept.conf.low" = final.fit$confint[1, 1],
+    "trueIntercept.conf.high" = final.fit$confint[1, 2],
     "y.lowerBound" = assembled_results$Slope_Determination_Results$y.lowerBound,
     "y.upperBound" = assembled_results$Slope_Determination_Results$y.upperBound,
     "x.lowerBound" = assembled_results$Slope_Determination_Results$x.lowerBound,
     "x.upperBound" = assembled_results$Slope_Determination_Results$x.upperBound,
-    "Num.Obs.fit" = nrow(prepared_data[optimum_fit$otr.idx.start:optimum_fit$otr.idx.end, ]),
+    "Num.Obs.fit" = final.fit$n,
     "Num.Obs.normalized" = assembled_results$Data_Quality_Metrics$Num.Obs.normalized,
     "passed.check" = assembled_results$Slope_Determination_Results$passed.check,
     "passed.check.data" = assembled_results$Data_Quality_Metrics$passed.check,
-    "passed.check.fit" = assembled_results$Fit_Quality_Metrics$passed.check
+    "passed.check.fit" = assembled_results$Fit_Quality_Metrics$passed.check,
+    "definition" = definition,
+    "smooth" = smooth
   ) %>%
     labelled::set_variable_labels(.labels = results.labels)
 
@@ -153,36 +171,64 @@ sdar_execute <- function(prepared_data,
     results$Fit_Quality_Metrics$plots <- NULL
   }
 
+  # append settings
+  results$settings <- list(
+    "Nmin_factor" = Nmin_factor,
+    "raise_offset_times" = raise_offset_times,
+    "definition" = definition,
+    "smooth" = smooth,
+    "n.grid" = n.grid,
+    "lazy" = FALSE,
+    "version" = as.character(utils::packageVersion("sdarr"))
+  )
+
   # return results
-  return(results)
+  structure(results, class = "sdarr_result")
 }
 
 
 #' @title SDAR-Algorithm
 #'
-#' @description Run the SDAR-algorithm as standardized in "ASTM E3076-18". Will
-#'   use numerous linear regressions (`.lm.fit()` from the stats-package) and
-#'   can be painfully slow for test data with high resolution. See the article
-#'   [Speed Benchmarking the
-#'   SDAR-algorithm](https://soylentorange.github.io/sdarr/articles/speed_improvment.html)
-#'   for further information.
+#' @description Run the SDAR-algorithm as standardized in "ASTM E3076-18". All
+#'   possible windows within the search range are evaluated. The linear
+#'   regressions are calculated from cumulated sums, so also test data with high
+#'   resolution can be analyzed in reasonable time.
 #'
-#' @note The function can use parallel processing via the
-#'   [furrr-package](https://furrr.futureverse.org/). To use this feature, set
-#'   up a plan other than the default sequential strategy beforehand.
+#' @section Engineering vs. true stress and strain:
+#'   The algorithm itself does not depend on the definition of the data, but the
+#'   resulting slope does (see [engineering_to_true()]). By default, data is used
+#'   as is. Set `definition.data` to the definition of your data to have it
+#'   reported in the results. Set `definition.fit` to have the data converted
+#'   before the analysis, e.g. use `definition.data = "engineering"` and
+#'   `definition.fit = "true"` to get a Young's modulus for finite element
+#'   analysis from a tensile test. Data beyond the maximum engineering stress is
+#'   removed before a conversion.
+#'
+#'   Do not use the conversion for force-displacement data and bending tests.
+#'
+#' @section Smoothing:
+#'   For noisy data, the window with the lowest normalized residual tends to be
+#'   too long, as noise hides the beginning of the curvature. Set `smooth` to have
+#'   the fit range searched on smoothed data (moving average of x and y). The final
+#'   linear regression and all quality metrics always use the original data. The
+#'   number of points used for smoothing is given in the results. Note that
+#'   smoothing is not part of ASTM E3076-18.
+#'
+#'   The number of points should be 2 % to 3 % of the points in the search range,
+#'   which is used for `smooth = "auto"`. Smoothing over too many points increases
+#'   the error of the slope.
 #'
 #' @references Lucon, E. (2019). Use and validation of the slope determination
 #'   by the analysis of residuals (SDAR) algorithm (NIST TN 2050; p. NIST TN
 #'   2050). National Institute of Standards and Technology.
-#'   https://doi.org/10.6028/NIST.TN.2050
+#'   \doi{10.6028/NIST.TN.2050}
 #'
 #' @references Standard Practice for Determination of the Slope in the Linear
-#'   Region of a Test Record (ASTM E3076-18). (2018).
-#'   https://doi.org/10.1520/E3076-18
+#'   Region of a Test Record (ASTM E3076-18). (2018). \doi{10.1520/E3076-18}
 #'
 #' @references Graham, S., & Adler, M. (2011). Determining the Slope and Quality
 #'   of Fit for the Linear Part of a Test Record. Journal of Testing and
-#'   Evaluation - J TEST EVAL, 39. https://doi.org/10.1520/JTE103038
+#'   Evaluation - J TEST EVAL, 39. \doi{10.1520/JTE103038}
 #'
 #' @param data Data record to analyze. Labels of the data columns will be used
 #'   as units.
@@ -192,18 +238,32 @@ sdar_execute <- function(prepared_data,
 #'
 #' @param verbose,plot Give a summarizing report / show a plot of the final fit.
 #'
-#' @param ... <[`dynamic-dots`][rlang::dyn-dots]> Pass parameters to downstream
-#'   functions: e.g. set `verbose.all` or `plot.all` to get
-#'   additional diagnostic information during processing data.
+#' @param ... <[`dynamic-dots`][rlang::dyn-dots]> Pass additional parameters:
+#'   * `verbose.all`, `plot.all`: set to `TRUE` to get additional diagnostic
+#'     information during processing data.
+#'   * `Nmin_factor`: minimum size of the fit range as fraction of the search
+#'     range. Defaults to 0.2 as given in ASTM E3076-18.
+#'   * `nu`, `loading`: see [engineering_to_true()].
+#'   * `strain.scale`: factor to get dimensionless strain from x, e.g. 0.01 when
+#'     strain is given in percent. Only used for converting data.
 #'
-#' @seealso [sdar_lazy()] for the random sub-sampling modification of the
+#' @param definition.data Definition of stress and strain in the data. One of
+#'   `"unspecified"`, `"engineering"`, or `"true"`.
+#'
+#' @param definition.fit Definition of stress and strain to be used for the
+#'   analysis. Defaults to the definition of the data.
+#'
+#' @param smooth Number of points (odd) for smoothing the data when searching for
+#'   the fit range or `"auto"`. Defaults to 0, i.e. no smoothing as given in ASTM
+#'   E3076-18.
+#'
+#' @seealso [sdar_downsample()] for an accelerated variant for very large test
+#'   records and [sdar_lazy()] for the random sub-sampling modification of the
 #'   SDAR-algorithm.
 #'
 #' @examples
 #' # Synthesize a test record resembling EN AW-6060-T66
-#' # Explicitly set names to "strain" and "stress",
-#' # set effective number of bits in the x-data to 12
-#' # to limit the number of data points.
+#' # Explicitly set names to "strain" and "stress".
 #'
 #' Al_6060_T66 <- synthesize_test_data(
 #'   slope = 69000,
@@ -217,108 +277,47 @@ sdar_execute <- function(prepared_data,
 #'   enob.x = 12
 #' )
 #'
-#'
 #' # use sdar() to analyze the synthetic test record
 #' # will print a report and give a plot of the final fit
-#' \donttest{
 #' result <- sdar(Al_6060_T66, strain, stress)
-#' }
+#'
+#' # get Young's modulus for true stress and strain (e.g. for FEA)
+#' result_true <- sdar(Al_6060_T66, strain, stress,
+#'   verbose = FALSE, plot = FALSE,
+#'   definition.data = "engineering", definition.fit = "true"
+#' )
+#' result_true$sdar$finalSlope
 #'
 #' @returns A list containing a data.frame with the results of the final fit,
-#'   lists with the quality- and fit-metrics, and a list containing the crated
-#'   plot-functions.
+#'   lists with the quality- and fit-metrics, a list containing the crated
+#'   plot-functions, and a list with the settings. See [sdar_report()] for
+#'   creating a report.
 #'
 #' @export
 sdar <- function(data, x, y,
                  verbose = TRUE,
                  plot = TRUE,
-                 ...) {
-  # to be furrr-safe, enquote the tidy arguments here
-  x <- rlang::enquo(x)
-  y <- rlang::enquo(y)
-
-  # take care of dynamic dots
-  additional_parameters <- rlang::list2(...)
-  Nmin_factor <- try({additional_parameters$Nmin_factor}, silent = TRUE)
-  if (!is.numeric(Nmin_factor)) Nmin_factor <- 0.2
-
-  verbose.all <- try({additional_parameters$verbose.all}, silent = TRUE)
-  if (!is.logical(verbose.all)) verbose.all <- FALSE
-
-  plot.all <- try({additional_parameters$plot.all}, silent = TRUE)
-  if (!is.logical(plot.all)) plot.all <- FALSE
-
-  # give messages for report, when verbose.all is set
-  verbose <- verbose || verbose.all
-
-  # show final fit plot, when plot.all is set
-  plot <- plot || plot.all
-
-  # save final fit plot and all other plots
-  plotFun <- TRUE
-  plotFun.all <- TRUE
-
-  # get units for data
-  x.label.unit <- data %>%
-    dplyr::select(!!x) %>%
-    labelled::var_label() %>%
-    {
-      .[[1]]
-    }
-  y.label.unit <- data %>%
-    dplyr::select(!!y) %>%
-    labelled::var_label() %>%
-    {
-      .[[1]]
-    }
-
-  # get names of data
-  x.name <- data %>%
-    dplyr::select(!!x) %>%
-    names() %>% {
-      .[[1]]
-    }
-  y.name <- data %>%
-    dplyr::select(!!y) %>%
-    names() %>% {
-      .[[1]]
-    }
-
-  # prepare data, add an index and remove NA from data
-  prepared_data <- data.frame(
-    x.data = data %>% dplyr::select(!!x) %>% unlist(TRUE, FALSE),
-    y.data = data %>% dplyr::select(!!y) %>% unlist(TRUE, FALSE)) %>%
-    dplyr::mutate("otr.idx" = as.numeric(rownames(.))) %>%
-    tidyr::drop_na()
-
-  # assemble information of the original test record
-  otr.info <- list(
-    "x" = list(
-      "name" = x.name,
-      "unit" = x.label.unit
-    ),
-    "y" = list(
-      "name" = y.name,
-      "unit" = y.label.unit
-    )
+                 ...,
+                 definition.data = "unspecified",
+                 definition.fit = definition.data,
+                 smooth = 0) {
+  input <- prepare_input(
+    data, rlang::enquo(x), rlang::enquo(y), rlang::list2(...),
+    definition.data, definition.fit, verbose, plot
   )
 
-  # Give a welcome message
-  if (verbose) {
-    message("Determination of Slope in the Linear Region of a Test Record:")
-  }
-
   # execute the SDAR-algorithm
-  result <- sdar_execute(
-    prepared_data = prepared_data,
-    otr.info = otr.info,
-    verbose.all = verbose.all,
-    verbose = verbose,
-    plot.all = plot.all,
-    plot = plot,
-    plotFun.all = plotFun.all,
-    plotFun = plotFun,
-    Nmin_factor = Nmin_factor
-  ) %>%
-    return()
+  sdar_execute(
+    prepared_data = input$prepared_data,
+    otr.info = input$otr.info,
+    verbose.all = input$parameters$verbose.all,
+    verbose = input$verbose,
+    plot.all = input$parameters$plot.all,
+    plot = input$plot,
+    plotFun.all = TRUE,
+    plotFun = TRUE,
+    Nmin_factor = input$parameters$Nmin_factor,
+    definition = input$definition,
+    smooth = check_smooth(smooth, input$prepared_data)
+  )
 }

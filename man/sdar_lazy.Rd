@@ -12,7 +12,9 @@ sdar_lazy(
   plot = TRUE,
   n.fit = 5,
   cutoff_probability = 0.5,
-  ...
+  ...,
+  definition.data = "unspecified",
+  definition.fit = definition.data
 )
 }
 \arguments{
@@ -25,41 +27,67 @@ within data.}
 \item{verbose, plot}{Give a summarizing report / show a plot of the final fit.}
 
 \item{n.fit}{Repetitions of drawing a random sub-sample from the data in the
-normalized and finding a fitting range to find an estimate for the final
-fitting range.}
+normalized range and finding a fitting range to find an estimate for the
+final fitting range.}
 
 \item{cutoff_probability}{Cut-off probability for estimating optimum size of
 sub-sampled data range via logistic regression, which is predicting if
-sub-sampled data will pass the quality checks.}
+sub-sampled data will pass the quality checks. Given relative to the maximum
+of the predicted probability.}
 
-\item{...}{<\code{\link[rlang:dyn-dots]{dynamic-dots}}> Pass parameters to downstream
-functions: e.g. set \code{verbose.all} or \code{plot.all} to \code{TRUE} to get
-additional diagnostic information during processing data. Set
-\code{enforce_subsampling} to \code{TRUE} to run the random sub-sampling algorithm
-even though it might be slower than the standard SDAR-algorithm.}
+\item{...}{<\code{\link[rlang:dyn-dots]{dynamic-dots}}> Pass additional parameters. In
+addition to the ones given in \code{\link[=sdar]{sdar()}}:
+\itemize{
+\item \code{enforce_subsampling}: set to \code{TRUE} to run the random sub-sampling
+algorithm even though it requires more fits than the standard
+SDAR-algorithm.
+\item \code{n.candidates}: number of fits used from each of the sub-samples.
+Defaults to 5.
+\item \code{quality_penalty}: factor to down-weight fits with inferior data- and
+fit-quality metrics. Defaults to 0.1.
+}}
+
+\item{definition.data}{Definition of stress and strain in the data. One of
+\code{"unspecified"}, \code{"engineering"}, or \code{"true"}.}
+
+\item{definition.fit}{Definition of stress and strain to be used for the
+analysis. Defaults to the definition of the data.}
 }
 \value{
 A list containing a data.frame with the results of the final fit,
-lists with the quality- and fit-metrics, and a list containing the crated
-plot-functions.
+lists with the quality- and fit-metrics, a list containing the crated
+plot-functions, and a list with the settings.
 }
 \description{
 Run a random sub-sampling modification of the SDAR algorithm as
-standardized in "ASTM E3076-18". As the original version uses numerous
-linear regressions (\code{.lm.fit()} from the stats-package), it can be
-painfully slow for test data with high resolution. The lazy variant of the
-algorithm will use several random sub-samples of the data to find an
-estimate for the fit-range within the data and thus can improve processing
-speed. See the article \href{https://soylentorange.github.io/sdarr/articles/speed_improvment.html}{Speed Benchmarking the SDAR-algorithm}
-for further information.
+standardized in "ASTM E3076-18". The lazy variant of the algorithm will use
+several random sub-samples of the data to find an estimate for the fit-range
+within the data. The final fit uses all data points within this range.
+}
+\details{
+The variant was introduced, when \code{\link[=sdar]{sdar()}} was slow for test data with
+high resolution. This is not the case anymore, so prefer \code{\link[=sdar]{sdar()}}, which
+always finds the optimum fit range, or \code{\link[=sdar_downsample]{sdar_downsample()}} for very large
+test records.
 }
 \note{
-The function can use parallel processing via the
-\href{https://furrr.futureverse.org/}{furrr-package}. To use this feature, set
-up a plan other than the default sequential strategy beforehand. Also, as
-random values are drawn, set a \code{\link[base:Random]{random seed}} beforehand to get
-reproducible results.
+As random values are drawn, set a \code{\link[base:Random]{random seed}} beforehand to
+get reproducible results.
 }
+\section{Engineering vs. true stress and strain}{
+
+The algorithm itself does not depend on the definition of the data, but the
+resulting slope does (see \code{\link[=engineering_to_true]{engineering_to_true()}}). By default, data is used
+as is. Set \code{definition.data} to the definition of your data to have it
+reported in the results. Set \code{definition.fit} to have the data converted
+before the analysis, e.g. use \code{definition.data = "engineering"} and
+\code{definition.fit = "true"} to get a Young's modulus for finite element
+analysis from a tensile test. Data beyond the maximum engineering stress is
+removed before a conversion.
+
+Do not use the conversion for force-displacement data and bending tests.
+}
+
 \examples{
 # Synthesize a test record resembling EN AW-6060-T66.
 # Explicitly set names to "strain" and "stress".
@@ -78,24 +106,22 @@ Al_6060_T66 <- synthesize_test_data(
 
 # use sdar_lazy() to analyze the (noise-free) synthetic test record
 # will print a report and give a plot of the final fit
-\donttest{
+set.seed(50041180)
 result <- sdar_lazy(Al_6060_T66, strain, stress)
-}
 
 }
 \references{
 Lucon, E. (2019). Use and validation of the slope determination
 by the analysis of residuals (SDAR) algorithm (NIST TN 2050; p. NIST TN
 2050). National Institute of Standards and Technology.
-https://doi.org/10.6028/NIST.TN.2050
+\doi{10.6028/NIST.TN.2050}
 
 Standard Practice for Determination of the Slope in the Linear
-Region of a Test Record (ASTM E3076-18). (2018).
-https://doi.org/10.1520/E3076-18
+Region of a Test Record (ASTM E3076-18). (2018). \doi{10.1520/E3076-18}
 
 Graham, S., & Adler, M. (2011). Determining the Slope and Quality
 of Fit for the Linear Part of a Test Record. Journal of Testing and
-Evaluation - J TEST EVAL, 39. https://doi.org/10.1520/JTE103038
+Evaluation - J TEST EVAL, 39. \doi{10.1520/JTE103038}
 }
 \seealso{
 \code{\link[=sdar]{sdar()}} for the standard SDAR-algorithm.

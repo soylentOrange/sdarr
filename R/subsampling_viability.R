@@ -10,11 +10,11 @@ subsampling_viability <- function(rangeSize.original,
                                   n.fit,
                                   verbose = FALSE,
                                   Nmin_factor = 0.2) {
-  Nmin.plain <- max(floor(rangeSize.original * 0.2), 10)
+  Nmin.plain <- minimum_window(rangeSize.original, Nmin_factor)
   Nfits.plain <- 0.5 * ((rangeSize.original - Nmin.plain + 1)^2 +
     (rangeSize.original - Nmin.plain + 1))
 
-  Nmin.optimum <- max(floor(rangeSize.optimum * Nmin_factor), 10)
+  Nmin.optimum <- minimum_window(rangeSize.optimum, Nmin_factor)
   Nfits.subsampling <- n.fit * 0.5 * ((rangeSize.optimum - Nmin.optimum + 1)^2 +
     (rangeSize.optimum - Nmin.optimum + 1))
 
@@ -66,7 +66,7 @@ optimum_size_for_subsampling <- function(data.normalized,
         c(
           otr.idx[1],
           otr.idx[length(otr.idx)],
-          sample(otr.idx[2:length(otr.idx) - 1], size = value[1, 1] %>%
+          sample(otr.idx[2:(length(otr.idx) - 1)], size = value[1, 1] %>%
             as.numeric() - 2)
         ) %>%
           sort() %>%
@@ -77,7 +77,7 @@ optimum_size_for_subsampling <- function(data.normalized,
       otr.idx = data.normalized$otr.idx %>%
         unlist(TRUE, FALSE)
     ))) %>%
-    dplyr::mutate("data.quality.passed" = furrr::future_map(
+    dplyr::mutate("data.quality.passed" = purrr::map(
       .$otr.idcs, carrier::crate(
         function(value) {
           # satisfy pipe addiction...
@@ -96,8 +96,7 @@ optimum_size_for_subsampling <- function(data.normalized,
         },
         data.normalized = data.normalized,
         check_data_quality.lazy = check_data_quality.lazy
-      ),
-      .options = furrr::furrr_options(globals = FALSE)
+      )
     )) %>%
     dplyr::select(c("idx", "range.size", "data.quality.passed")) %>%
     tidyr::unnest(cols = c("range.size", "data.quality.passed")) %>%

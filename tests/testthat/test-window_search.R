@@ -1,0 +1,62 @@
+test_that("closed-form residuals match linear regressions", {
+  set.seed(1)
+  x <- sort(runif(60))
+  y <- 2 * x + rnorm(60, 0, 0.05) + 100
+  windows <- expand.grid(start = c(1, 7, 30), end = c(42, 50, 60))
+  expected <- mapply(function(start, end) {
+    1 - summary(lm(y[start:end] ~ x[start:end]))$r.squared
+  }, windows$start, windows$end)
+  expect_equal(
+    window_residuals(window_sums(x, y), windows$start, windows$end),
+    expected,
+    tolerance = 1e-10
+  )
+})
+
+test_that("exact search finds the global optimum of all windows", {
+  set.seed(2)
+  x <- seq(0, 1, length.out = 45)
+  y <- x - 0.3 * x^4 + rnorm(45, 0, 0.004)
+  Nmin <- 10
+  brute <- do.call(rbind, lapply(1:(45 - Nmin + 1), function(start) {
+    do.call(rbind, lapply((start + Nmin - 1):45, function(end) {
+      residual <- 1 - summary(lm(y[start:end] ~ x[start:end]))$r.squared
+      data.frame(start, end, residual)
+    }))
+  }))
+  # number of fits as given in ASTM E3076-18, eq. 2
+  expect_equal(nrow(brute), 0.5 * ((45 - Nmin + 1)^2 + (45 - Nmin + 1)))
+
+  brute <- brute[order(brute$residual), ]
+  found <- search_windows.exact(x, y, Nmin, candidates = 5)
+  expect_equal(found$start, brute$start[1:5])
+  expect_equal(found$end, brute$end[1:5])
+  expect_equal(found$residual, brute$residual[1:5], tolerance = 1e-9)
+})
+
+test_that("minimum size of windows follows ASTM E3076-18", {
+  expect_equal(minimum_window(30), 10)
+  expect_equal(minimum_window(220), 44)
+  expect_equal(minimum_window(100, 0.5), 50)
+})
+
+test_that("windows without variation are never selected", {
+  # e.g. preload is held at the start of the test
+  set.seed(4)
+  x <- c(rep(0.1, 15), seq(0.1, 1, length.out = 30))
+  y <- c(rep(0.3, 15), seq(0.3, 1, length.out = 30) + rnorm(30, 0, 1e-3))
+  expect_equal(window_residuals(window_sums(x, y), 1:6, 10:15), rep(Inf, 6))
+  found <- search_windows.exact(x, y, 10)
+  expect_true(is.finite(found$residual))
+  expect_gt(found$end, 15)
+})
+
+test_that("search on a grid respects limits and minimum size", {
+  set.seed(3)
+  x <- seq(0, 1, length.out = 3000)
+  y <- x - 0.2 * x^6 + rnorm(3000, 0, 1e-3)
+  found <- search_windows.grid(x, y, Nmin = 600, n.grid = 50)
+  expect_gte(found$start, 1)
+  expect_lte(found$end, 3000)
+  expect_gte(found$end - found$start + 1, 600)
+})

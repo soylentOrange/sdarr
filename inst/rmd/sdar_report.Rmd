@@ -1,0 +1,118 @@
+---
+title: "Slope Determination in the Linear Region of a Test Record"
+subtitle: "Report according to ASTM E3076-18"
+params:
+  report: NULL
+output:
+  html_document:
+    theme: spacelab
+geometry: margin=1.8cm
+header-includes:
+  - |
+    ```{=latex}
+    \usepackage{float}
+    \floatplacement{figure}{H}
+    ```
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  echo = FALSE, message = FALSE, warning = FALSE,
+  fig.width = 7, fig.height = 2.5, dpi = 150
+)
+
+# reduce margins of the plots
+knitr::knit_hooks$set(small.margins = function(before, options, envir) {
+  if (before) graphics::par(mar = c(4, 4, 2, 1), cex = 0.7)
+})
+knitr::opts_chunk$set(small.margins = TRUE)
+report <- params$report
+table <- report$table
+
+# format limits
+limit <- table$limit
+if (knitr::is_latex_output()) {
+  limit <- gsub("<= ", "$\\\\leq$ ", limit)
+  limit <- gsub(">= ", "$\\\\geq$ ", limit)
+} else {
+  limit <- gsub("<= ", "\u2264 ", limit)
+  limit <- gsub(">= ", "\u2265 ", limit)
+}
+table$limit <- limit
+table$check <- ifelse(is.na(table$check), "", ifelse(table$check, "PASS", "**FAIL**"))
+table$parameter <- gsub("%", "\\\\%", table$parameter)
+table$value <- trimws(paste(trimws(table$text), table$unit))
+results <- c("Slope Determination Results", "Ramberg-Osgood Fitting")
+is_markdown <- identical(knitr::opts_knit$get("rmarkdown.pandoc.to"), "gfm")
+
+# print a table, column widths are only needed for Word
+print_table <- function(x, align, col.names, widths) {
+  lines <- as.character(knitr::kable(x,
+    format = "pipe", row.names = FALSE, align = align, col.names = col.names
+  ))
+  if (identical(knitr::opts_knit$get("rmarkdown.pandoc.to"), "docx")) {
+    left <- ifelse(align == "r", "-", ":")
+    right <- ifelse(align == "l", "-", ":")
+    lines[2] <- paste0("|", paste0(left, strrep("-", widths), right, collapse = "|"), "|")
+  }
+  knitr::asis_output(paste(c("", lines, ""), collapse = "\n"))
+}
+```
+
+|           |                      |
+|:----------|:---------------------|
+| Lab:      | `r report$lab`       |
+| Date:     | `r report$date`      |
+| Specimen: | `r report$specimen`  |
+
+# Results of All Quality Metrics
+
+```{r metrics}
+metrics <- table[!table$section %in% results, ]
+metrics$section[duplicated(metrics$section)] <- ""
+print_table(metrics[c("section", "parameter", "value", "limit", "check")],
+  align = c("l", "l", "r", "c", "c"),
+  col.names = c("Metric", "Parameter", "Value", "Limit", "Check"),
+  widths = c(24, 42, 14, 12, 12)
+)
+```
+
+# Slope Determination Results
+
+```{r slope}
+print_table(table[table$section == results[1], c("parameter", "value")],
+  align = c("l", "r"), col.names = c("Parameter", "Value"), widths = c(60, 40)
+)
+```
+
+```{r ramberg-osgood-title, results = "asis", eval = results[2] %in% table$section}
+cat("# Ramberg-Osgood Fitting\n\n")
+```
+
+```{r ramberg-osgood, eval = results[2] %in% table$section}
+print_table(table[table$section == results[2], c("parameter", "value")],
+  align = c("l", "r"), col.names = c("Parameter", "Value"), widths = c(60, 40)
+)
+```
+
+# Remarks
+
+```{r remarks, results = "asis"}
+cat(paste("*", gsub("%", "\\\\%", report$remarks)), sep = "\n")
+```
+
+```{r plots-title, results = "asis", eval = !is_markdown}
+cat("# Plots\n\n")
+```
+
+```{r plot-final-fit, eval = !is_markdown}
+report$plots$final.fit()
+```
+
+```{r plot-residuals, eval = !is_markdown}
+report$plots$residuals()
+```
+
+```{r plot-ramberg-osgood, eval = !is_markdown && is.function(report$plots$ramberg_osgood)}
+report$plots$ramberg_osgood()
+```

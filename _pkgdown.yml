@@ -1,4 +1,33 @@
 url: https://soylentorange.github.io/sdarr/
 template:
   bootstrap: 5
+  math-rendering: mathjax
 
+reference:
+- title: SDAR-algorithm
+  desc: Determine the slope in the linear region of a test record.
+  contents:
+  - sdar
+  - sdar_downsample
+  - sdar_lazy
+- title: Report
+  contents:
+  - sdar_report
+- title: Yield point and hardening
+  contents:
+  - fit_ramberg_osgood
+- title: Synthetic test data
+  contents:
+  - synthesize_test_data
+  - synthesize_ramberg_osgood
+- title: Definition of stress and strain
+  contents:
+  - engineering_to_true
+
+articles:
+- title: Articles
+  navbar: ~
+  contents:
+  - ramberg_osgood
+  - articles/sdarr_validation
+  - articles/speed_improvment
