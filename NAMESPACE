@@ -2,6 +2,7 @@
 
 S3method(as.data.frame,sdar_report)
 S3method(format,sdar_report)
+S3method(ggplot2::autoplot,sdarr_result)
 S3method(print,sdar_report)
 S3method(print,sdarr_result)
 S3method(report::report,sdarr_result)

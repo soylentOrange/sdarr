@@ -294,9 +294,11 @@ calculations, which will only be shown when requested (i.e. set
 for showing all additional diagnostic plots). To have a plot drawn
 later, you can call the provided plot-function from the results.
 
-The plot-functions are [crated](https://github.com/r-lib/carrier), so
-you can easily tap their environment to convert it into e.g. a
-[ggplot2-graphic](https://ggplot2.tidyverse.org/).
+Use `autoplot()` to get any of these plots as a
+[ggplot2-graphic](https://ggplot2.tidyverse.org/),
+e.g. `plotly::ggplotly(autoplot(result))` for an interactive plot. For full
+control, tap the environment of the plot-functions, which are
+[crated](https://github.com/r-lib/carrier).
 
 ``` r
 # show plot of final fit using the plot function from the result (see above)

@@ -75,11 +75,11 @@ $$\varepsilon_{plastic} = \varepsilon - \frac{\sigma}{E} = 0.002\cdot\left(\frac
 
 $$\ln(\sigma) = \frac{1}{n}\cdot\ln\left(\frac{\varepsilon_{plastic}}{0.002}\right) + \ln(\sigma_y) \tag{5}$$
 
-So a linear regression of $\ln(\sigma)$ over $\ln(\varepsilon_{plastic}/0.002)$ provides both parameters: the exponent $n$ is the inverse of the slope, and the yield point is found from the intercept ($\sigma_y=e^{intercept}$).
+So a linear regression of $\ln(\sigma)$ over $\ln(\varepsilon_{plastic}/0.002)$ provides both parameters: the exponent $n$ is the inverse of the slope, and the yield point is found from the intercept ($\sigma_y=e^{intercept}$). Ramberg and Osgood already suggested to find the constants from the straight line in a log-log plot [[1](#references)]. A comparable regression is used in the UNCERT code of practice on the uncertainties of Ramberg-Osgood parameters [[3](#references)]. Alternatively, the stress at a given plastic strain can be found directly by nonlinear regression [[4](#references)].
 
-`fit_ramberg_osgood()` uses a robust linear regression and limits the data to the vicinity of the yield point. By default, these are the points with a plastic strain of 80% to 125% of the offset strain.
+`fit_ramberg_osgood()` uses a robust linear regression and limits the data to the vicinity of the yield point. By default, these are the points with a plastic strain of 80% to 125% of the offset strain (parameter `interval`). The range of data used has an influence on the results: when fitting a power law to test records without Lüders strain, Hyun et al. recommend to use only data shortly after the onset of yielding for the yield strength, but the whole curve for the exponent [[5](#references)]. Consequently, the exponent provided by `fit_ramberg_osgood()` describes the hardening in the vicinity of the yield point. Use a wider `interval` and check the resulting curve, when the behavior at larger strains is of interest.
 
-> **Sidenote:** The conventional offset method looks for the intersection between the measured data and the elastic line, which is shifted by the offset strain. It depends on few data points only, whereas Ramberg-Osgood fitting uses all points in the vicinity of the yield point. The result of the offset method is provided for comparison (`yield.y.offset`).
+> **Sidenote:** The conventional offset method looks for the intersection between the measured data and the elastic line, which is shifted by the offset strain. It depends on few data points only and is sensitive to noise, e.g. the agreed yield strength for a synthetic test record with 1% noise is about 3% above the value without noise [[6](#references)]. Ramberg-Osgood fitting uses all points in the vicinity of the yield point. The result of the offset method is provided for comparison (`yield.y.offset`).
 
 # Tensile Test
 
@@ -119,7 +119,7 @@ data.frame(
   knitr::kable(align = c("l", "r", "r"), caption = "Table 1: Results for the synthetic tensile test")
 ```
 
-The plot functions provided with the results are [crated](https://github.com/r-lib/carrier), so you can call them directly (e.g. `result$plots$final.fit()`) or tap their environment to create a graphic with ggplot2, see Fig. 1 for the linear regression according to [eq. (5)](#eq-5) and Fig. 2 for the resulting curve.
+The plot functions provided with the results are [crated](https://github.com/r-lib/carrier), so you can call them directly (e.g. `result$plots$final.fit()`), get them as ggplot2-graphics using `autoplot()`, or tap their environment to create your own graphic with ggplot2, see Fig. 1 for the linear regression according to [eq. (5)](#eq-5) and Fig. 2 for the resulting curve.
 
 ```{r tensile-regression, fig.cap = "Fig. 1: Yield point estimation by Ramberg-Osgood fitting"}
 plot.env <- rlang::fn_env(Al_6060_T66.result$plots$regression)
@@ -204,7 +204,7 @@ data.frame("plastic" = sprintf("%.5f", pmax(material$plastic.strain, 0)),
 
 Force and displacement of a bending test can be used as well. As there is no homogeneous distribution of stress, the results describe the behavior of the tested *structure* and are not parameters of the material. For the same reason, there is no conversion between engineering and true values.
 
-According to ASTM F382 for metallic bone plates [[3](#references)], the analogue for the 0.2% offset strain is the offset displacement
+According to ASTM F382 for metallic bone plates [[7](#references)], the analogue for the 0.2% offset strain is the offset displacement
 
 $$q = 0.002 \cdot a \tag{8}$$
 
@@ -304,7 +304,7 @@ A relative noise above 1 indicates excessive noise according to ASTM E3076-18.
 
 # Report
 
-`sdar_report()` creates a report with all information required by ASTM E3076-18 [[4](#references)]. The results of the Ramberg-Osgood fitting are added, when available. Use the parameter `file` to write the report to a file (txt, md, html, pdf, or docx).
+`sdar_report()` creates a report with all information required by ASTM E3076-18 [[8](#references)]. The results of the Ramberg-Osgood fitting are added, when available. Use the parameter `file` to write the report to a file (txt, md, html, pdf, or docx).
 
 ```{r report}
 sdar_report(plate.result, specimen = "Plate 1", lab = "My Lab")
@@ -326,5 +326,9 @@ sdar_report(plate.result, specimen = "Plate 1", lab = "My Lab")
 
 1. Ramberg, W., & Osgood, W. R. (1943). Description of stress-strain curves by three parameters. Technical Note No. 902, National Advisory Committee For Aeronautics, Washington DC. [ntrs.nasa.gov](https://ntrs.nasa.gov/citations/19930081614)
 2. Hill, H. N. (1944). Determination of stress-strain relations from "offset" yield strength values. Technical Note No. 927, National Advisory Committee For Aeronautics, Washington DC. [ntrs.nasa.gov](https://ntrs.nasa.gov/citations/19930081673)
-3. Standard Specification and Test Method for Metallic Bone Plates (ASTM F382-14). (2014). [doi: 10.1520/F0382-14](https://doi.org/10.1520/F0382-14)
-4. Standard Practice for Determination of the Slope in the Linear Region of a Test Record (ASTM E3076-18). (2018). [doi: 10.1520/E3076-18](https://doi.org/10.1520/E3076-18)
+3. Gabauer, W. (2000). The determination of uncertainties of Ramberg-Osgood parameters (from a tensile test). UNCERT COP 17, Standards Measurement & Testing Project No. SMT4-CT97-2165. [npl.co.uk](https://www.npl.co.uk/getmedia/26e6ebc1-24b0-478d-80c5-4328d2a6b202/cop17.pdf)
+4. Brondino, G., & Vicario, G. (2006). An empirical comparison of estimating methods for the Ramberg-Osgood EIV model. Communications in Statistics - Simulation and Computation, 35(2), 407-417. [doi: 10.1080/03610910600591347](https://doi.org/10.1080/03610910600591347)
+5. Hyun, H. C., Lee, J. H., & Lee, H. (2008). Mathematical expressions for stress-strain curve of metallic material. Transactions of the Korean Society of Mechanical Engineers A, 32(1), 21-28. [doi: 10.3795/KSME-A.2008.32.1.021](https://doi.org/10.3795/KSME-A.2008.32.1.021)
+6. Matusevich, A. E., Massa, J. C., & Mancini, R. A. (2013). Computation and uncertainty evaluation of offset yield strength. Journal of Testing and Evaluation, 41(2), 217-230. [doi: 10.1520/JTE20120100](https://doi.org/10.1520/JTE20120100)
+7. Standard Specification and Test Method for Metallic Bone Plates (ASTM F382-14). (2014). [doi: 10.1520/F0382-14](https://doi.org/10.1520/F0382-14)
+8. Standard Practice for Determination of the Slope in the Linear Region of a Test Record (ASTM E3076-18). (2018). [doi: 10.1520/E3076-18](https://doi.org/10.1520/E3076-18)

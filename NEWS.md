@@ -28,6 +28,8 @@
   `synthesize_ramberg_osgood()` to create test data from these parameters.
 * Added `sdar_report()` to create a report as required by ASTM E3076-18. Also
   available via `report()` of the package report.
+* Added `autoplot()` to create all plots of the results with ggplot2, e.g. for
+  interactive plots using `plotly::ggplotly()`.
 * Added a vignette on Ramberg-Osgood fitting.
 * Added `engineering_to_true()` and `true_to_engineering()`. All variants of the
   algorithm can convert the data by setting `definition.data` and

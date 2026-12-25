@@ -10,9 +10,10 @@ reference:
   - sdar
   - sdar_downsample
   - sdar_lazy
-- title: Report
+- title: Report and plots
   contents:
   - sdar_report
+  - autoplot.sdarr_result
 - title: Yield point and hardening
   contents:
   - fit_ramberg_osgood

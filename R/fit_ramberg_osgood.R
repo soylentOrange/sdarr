@@ -22,7 +22,11 @@
 #'   Slope and intercept are found by a robust linear regression ([MASS::rlm()])
 #'   for all points with a plastic deformation within `interval * offset`. Data
 #'   below the fit range of the linear region and beyond the maximum of y is not
-#'   used.
+#'   used. Finding the constants by linear regression of logarithmic values was
+#'   already suggested by Ramberg and Osgood, see also Gabauer (2000).
+#'
+#'   The exponent describes the hardening in the vicinity of the yield point. Use a
+#'   wider `interval`, when the behavior at larger strains is of interest.
 #'
 #'   The intercept of the linear region (e.g. caused by a preload or a toe region)
 #'   is considered by shifting the x-values, i.e. y-values are assumed to be
@@ -48,6 +52,10 @@
 #' @references Ramberg, W., & Osgood, W. R. (1943). Description of stress-strain
 #'   curves by three parameters. Technical Note No. 902, National Advisory
 #'   Committee For Aeronautics, Washington DC.
+#'
+#' @references Gabauer, W. (2000). The determination of uncertainties of
+#'   Ramberg-Osgood parameters (from a tensile test). UNCERT COP 17, Standards
+#'   Measurement & Testing Project No. SMT4-CT97-2165.
 #'
 #' @references Standard Specification and Test Method for Metallic Bone Plates
 #'   (ASTM F382-14). (2014). \doi{10.1520/F0382-14}
