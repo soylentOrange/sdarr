@@ -77,7 +77,7 @@ $$\ln(\sigma) = \frac{1}{n}\cdot\ln\left(\frac{\varepsilon_{plastic}}{0.002}\rig
 
 So a linear regression of $\ln(\sigma)$ over $\ln(\varepsilon_{plastic}/0.002)$ provides both parameters: the exponent $n$ is the inverse of the slope, and the yield point is found from the intercept ($\sigma_y=e^{intercept}$). Ramberg and Osgood already suggested to find the constants from the straight line in a log-log plot [[1](#references)]. A comparable regression is used in the UNCERT code of practice on the uncertainties of Ramberg-Osgood parameters [[3](#references)]. Alternatively, the stress at a given plastic strain can be found directly by nonlinear regression [[4](#references)].
 
-`fit_ramberg_osgood()` uses a robust linear regression and limits the data to the vicinity of the yield point. By default, these are the points with a plastic strain of 80% to 125% of the offset strain (parameter `interval`). The range of data used has an influence on the results: when fitting a power law to test records without Lüders strain, Hyun et al. recommend to use only data shortly after the onset of yielding for the yield strength, but the whole curve for the exponent [[5](#references)]. Consequently, the exponent provided by `fit_ramberg_osgood()` describes the hardening in the vicinity of the yield point. Use a wider `interval` and check the resulting curve, when the behavior at larger strains is of interest.
+`fit_ramberg_osgood()` uses a robust linear regression and limits the data to the vicinity of the yield point. By default, these are the points with a plastic strain of 80% to 125% of the offset strain (parameter `interval`). The range of data used has an influence on the results: when fitting a power law to test records without Lüders strain, Hyun et al. recommend to use only data shortly after the onset of yielding for the yield strength, but the whole curve for the exponent [[5](#references)]. Consequently, the exponent provided by `fit_ramberg_osgood()` describes the hardening in the vicinity of the yield point. When the behavior at larger strains is of interest, use `interval.exponent` to set a wider range for the exponent only and check the resulting curve. The yield point is then still found in its vicinity and the exponent is given by a robust linear regression through this yield point. See the article on the [validation with the TENSTAND datafiles](https://soylentorange.github.io/sdarr/articles/tenstand_validation.html) for the influence of the range on the results of real tensile tests.
 
 > **Sidenote:** The conventional offset method looks for the intersection between the measured data and the elastic line, which is shifted by the offset strain. It depends on few data points only and is sensitive to noise, e.g. the agreed yield strength for a synthetic test record with 1% noise is about 3% above the value without noise [[6](#references)]. Ramberg-Osgood fitting uses all points in the vicinity of the yield point. The result of the offset method is provided for comparison (`yield.y.offset`).
 
@@ -301,6 +301,42 @@ knitr::kable(accuracy, align = c("c", "c", "r", "r", "r"),
 ```
 
 A relative noise above 1 indicates excessive noise according to ASTM E3076-18.
+
+The default `interval` contains few data points only, so the exponent is sensitive to noise. Table 4 shows the effect of a wider range for the highest level of noise. As the synthetic test records follow the Ramberg-Osgood equation exactly, there is no drawback in using a wide range here. For real materials, the yield point may be affected by a wide `interval`, as the equation is an approximation only.
+
+```{r accuracy-range, echo = FALSE}
+records <- lapply(1:20, function(repetition) {
+  synthesize_ramberg_osgood(slope = 69000, yield.y = 160, exponent = 12.35,
+                            ultimate.x = 0.08, enob.x = 13, enob.y_noise = 5)
+})
+linear <- lapply(records, sdar, strain, stress, verbose = FALSE, plot = FALSE, smooth = "auto")
+ranges <- list(
+  list("interval" = c(0.8, 1.25)),
+  list("interval" = c(0.5, 2)),
+  list("interval" = c(0.8, 1.25), "interval.exponent" = c(0.5, 10))
+)
+accuracy <- lapply(ranges, function(range) {
+  results <- mapply(function(data, sdar.result) {
+    fit <- do.call(fit_ramberg_osgood, c(
+      list(quote(data), quote(strain), quote(stress), verbose = FALSE, plot = FALSE,
+           sdar.result = sdar.result), range
+    ))$ramberg_osgood
+    c("yield" = as.numeric(fit$yield.y) / 160, "exponent" = as.numeric(fit$exponent) / 12.35)
+  }, records, linear)
+  deviation <- function(value) {
+    value <- (value - 1) * 100
+    sprintf("%.2f (%.2f)", round(mean(value), 2) + 0, sd(value))
+  }
+  data.frame(
+    "range" = paste(names(range), "=", sapply(range, deparse), collapse = ", "),
+    "yield" = deviation(results["yield", ]), "exponent" = deviation(results["exponent", ])
+  )
+}) |> do.call(what = rbind)
+
+knitr::kable(accuracy, align = c("l", "r", "r"),
+             col.names = c("Range of plastic deformation", "Yield Point (in %)", "Exponent (in %)"),
+             caption = "Table 4: Deviation from the input parameters for noisy data, mean (SD)")
+```
 
 # Report
 

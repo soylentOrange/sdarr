@@ -12,6 +12,7 @@ fit_ramberg_osgood(
   plot = TRUE,
   offset = 0.002,
   interval = c(0.8, 1.25),
+  interval.exponent = interval,
   sdar.result = NULL,
   ...,
   definition.data = "unspecified",
@@ -33,6 +34,10 @@ within data.}
 \item{interval}{Range of plastic deformation used for fitting, given as
 multiples of \code{offset}.}
 
+\item{interval.exponent}{Range of plastic deformation used for finding the
+exponent, given as multiples of \code{offset}. Defaults to \code{interval}, i.e. yield
+point and exponent are found by the same linear regression.}
+
 \item{sdar.result}{Result of \code{\link[=sdar]{sdar()}}, \code{\link[=sdar_downsample]{sdar_downsample()}}, or \code{\link[=sdar_lazy]{sdar_lazy()}}
 for the same data. \code{\link[=sdar]{sdar()}} will be run, when not given.}
 
@@ -53,8 +58,9 @@ exponent (\code{exponent}), the constant \code{K} of the original formulation by
 Ramberg and Osgood, \code{slope}, \code{intercept}, \code{offset}, the yield point by the
 conventional offset method (\code{yield.y.offset}, the first intersection of the
 data with the shifted elastic line, \code{NA} when there is none), the residual
-standard deviation of the fit (\code{residual.sd}, relative to y), the number of
-points used (\code{Num.Obs.fit}), and the definition of stress and strain,
+standard deviation of the fit for the yield point (\code{residual.sd}, relative to
+y), the number of points used for the yield point (\code{Num.Obs.fit}) and for the
+exponent (\code{Num.Obs.exponent}), and the definition of stress and strain,
 \item \code{fun}: the fitted equation as function of y, returning x,
 \item \code{plots}: a list containing the crated plot-functions,
 \item \code{sdar}: the result of the SDAR-algorithm.
@@ -87,8 +93,19 @@ below the fit range of the linear region and beyond the maximum of y is not
 used. Finding the constants by linear regression of logarithmic values was
 already suggested by Ramberg and Osgood, see also Gabauer (2000).
 
-The exponent describes the hardening in the vicinity of the yield point. Use a
-wider \code{interval}, when the behavior at larger strains is of interest.
+The exponent describes the hardening in the vicinity of the yield point and
+depends on the range used for fitting, as the Ramberg-Osgood equation is an
+approximation. It is also sensitive to noise, when the range is narrow. Use a
+wider \code{interval}, e.g. \code{c(0.5, 2)}, for noisy data. When the behavior at larger
+strains is of interest, set \code{interval.exponent} only: The yield point is found
+within \code{interval} as before. The exponent is then found by a robust linear
+regression through this yield point for all points with a plastic deformation
+within \code{interval.exponent * offset}.
+
+A warning is given, when the exponent can not be determined, i.e. when no
+hardening is found or when there are less than five points within the range. The
+exponent is \code{NA} in this case. With less than five points within \code{interval},
+only the yield point by the conventional offset method is available.
 
 The intercept of the linear region (e.g. caused by a preload or a toe region)
 is considered by shifting the x-values, i.e. y-values are assumed to be
@@ -131,6 +148,11 @@ result <- fit_ramberg_osgood(Al_6060_T66, strain, stress)
 
 # predict strain from stress
 result$fun(c(50, 160, 200))
+
+# use a wider range for the exponent only
+fit_ramberg_osgood(Al_6060_T66, strain, stress,
+  interval.exponent = c(0.5, 10), plot = FALSE
+)$ramberg_osgood
 
 # four-point bending test (force and displacement) with a center span of 34 mm
 plate <- synthesize_ramberg_osgood(

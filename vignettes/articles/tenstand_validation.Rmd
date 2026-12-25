@@ -1,0 +1,236 @@
+---
+title: "Validation with the TENSTAND Datafiles"
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  out.width = "100%",
+  fig.width = 7,
+  fig.height = 4
+)
+
+# The datafiles are not provided with this package. Set the environment variable to
+# the folder with the datafiles to update the results.
+datafiles <- Sys.getenv("SDARR_TENSTAND")
+results.file <- "tenstand_results.csv"
+```
+
+```{r setup, message = FALSE, warning = FALSE}
+library(sdarr)
+library(ggplot2)
+```
+
+The EU-funded project TENSTAND provides test records of tensile tests for the validation of software [[1](#references)]. The *Premium Quality ASCII Datafiles* cover steels, a nickel alloy, aluminum alloys, and a synthetic curve with different levels of noise. Several laboratories agreed on the values of Young's modulus and proof strength for these files. The values were determined without smoothing and are mostly given as a range.
+
+The datafiles are available for download from the [National Physical Laboratory (NPL)](https://www.npl.co.uk/products-services/advanced-materials/tensile-testing). As no license is stated, they are not part of this package and this article shows the results only.
+
+# Reading the Datafiles
+
+A datafile consists of a header with name, value, and unit, followed by time, crosshead displacement, extension, and force. Stress and strain are calculated from the original cross-sectional area (`So`) and the gauge length of the extensometer (`Le`) and are thus engineering values.
+
+```{r read}
+read_tenstand <- function(file) {
+  lines <- readLines(file, encoding = "latin1", warn = FALSE)
+  first <- grep('^"?time"?;', lines, ignore.case = TRUE)[1]
+
+  header <- read.table(
+    text = lines[seq_len(first - 1)], sep = ";", fill = TRUE,
+    comment.char = "", col.names = c("name", "value", "unit")
+  )
+  value <- function(x) as.numeric(header$value[header$name == x][1])
+
+  data <- read.table(
+    text = lines[-seq_len(first + 1)], sep = ";",
+    col.names = c("time", "crosshead", "extension", "force")
+  )
+  data$strain <- data$extension / value("Le")    # mm/mm
+  data$stress <- data$force * 1000 / value("So") # kN -> MPa
+  data
+}
+```
+
+# Evaluation
+
+The slope is determined by `sdar()`. The yield point (0.2% proof strength) is determined by `fit_ramberg_osgood()` using
+
+* the default range of plastic strain (`interval = c(0.8, 1.25)`, i.e. 0.16% to 0.25%),
+* a wider range (`interval = c(0.5, 2)`, i.e. 0.1% to 0.4%), and
+* the default range for the yield point and a wide range for the exponent only (`interval.exponent = c(0.25, 4)`, i.e. 0.05% to 0.8%).
+
+The yield point by the conventional offset method is given for comparison. Files 13 and 53 show an upper and lower yield point. As there is no agreed proof strength, only the slope is compared.
+
+```{r evaluate, eval = nzchar(datafiles), warning = FALSE}
+evaluate <- function(file) {
+  data <- read_tenstand(file)
+  linear <- sdar(data, strain, stress,
+    verbose = FALSE, plot = FALSE, definition.data = "engineering"
+  )
+  fit <- function(...) {
+    fit_ramberg_osgood(data, strain, stress, ...,
+      sdar.result = linear, verbose = FALSE, plot = FALSE,
+      definition.data = "engineering"
+    )$ramberg_osgood
+  }
+  default <- fit()
+  wide <- fit(interval = c(0.5, 2))
+  exponent <- fit(interval.exponent = c(0.25, 4))
+
+  data.frame(
+    "file" = sub(".txt", "", basename(file)),
+    "passed" = as.logical(linear$sdar$passed.check),
+    "slope" = as.numeric(linear$sdar$finalSlope) / 1000,
+    "offset.method" = as.numeric(default$yield.y.offset),
+    "yield" = as.numeric(default$yield.y),
+    "yield.wide" = as.numeric(wide$yield.y),
+    "n" = as.numeric(default$exponent),
+    "n.wide" = as.numeric(wide$exponent),
+    "n.separate" = as.numeric(exponent$exponent)
+  )
+}
+
+files <- list.files(datafiles, pattern = "^[0-9]+\\.txt$", full.names = TRUE)
+results <- do.call(rbind, lapply(files, evaluate))
+```
+
+```{r store, include = FALSE, eval = nzchar(datafiles)}
+results[c("slope", "offset.method", "yield", "yield.wide", "n", "n.wide", "n.separate")] <-
+  lapply(results[c("slope", "offset.method", "yield", "yield.wide", "n", "n.wide", "n.separate")], signif, 6)
+write.csv(results, results.file, row.names = FALSE)
+```
+
+```{r load, include = FALSE}
+results <- read.csv(results.file, colClasses = c("file" = "character"))
+
+# agreed values: NPL Report DEPC MPE 015, Table 9 (slope in GPa, proof strength in MPa)
+agreed <- read.table(header = TRUE, sep = ";", strip.white = TRUE,
+  colClasses = c("file" = "character"), text = "
+file; material; slope.low; slope.high; yield.low; yield.high
+01; Nimonic 75, CRM 661; 200.8; 216.5; 309.6; 310.1
+06; Nimonic 75, CRM 661; 182.7; 195.8; 308.0; 308.6
+10; 13% Mn steel; 180.6; 184.0; 337.1; 337.2
+13; S355 structural steel; 221.0; 228.8; NA; NA
+17; 316L stainless steel; 189.8; 202.3; 261.0; 261.2
+22; Tin coated packaging steel; 198.7; 207.3; 562.5; 564.6
+30; Sheet steel DX56; 195.0; 207.4; 162.7; 162.9
+38; Aluminum sheet AA5182, hard; 68.1; 69.3; 396.4; 397.1
+42; Aluminum sheet AA1050, soft; 68.7; 72.0; 30.01; 30.05
+46; Aluminum sheet AA5182, soft; 68.7; 70.0; 134.5; 134.8
+50; Sheet steel DX56; 162.2; 165.3; 163.9; 164.0
+53; Sheet steel ZStE; 198.7; 208.9; NA; NA
+57; Synthetic, no noise; 207.5; 208.0; 434.3; 434.3
+61; Synthetic, 0.5% noise; 201.6; 211.5; 438.1; 441.6
+63; Synthetic, 1% noise; 203.0; 211.6; 446.5; 448.2")
+results <- merge(agreed, results, by = "file")
+stopifnot(nrow(results) == 15)
+synthetic <- results$file %in% c("57", "61", "63")
+true.yield <- 434.3
+
+# deviation from the agreed range in percent, zero within the range
+deviation <- function(value, low, high) {
+  100 * (pmin(value - low, 0) + pmax(value - high, 0)) / ((low + high) / 2)
+}
+slope.deviation <- deviation(results$slope, results$slope.low, results$slope.high)
+
+number <- function(x, digits = 1) ifelse(is.na(x), "-", formatC(x, digits = digits, format = "f"))
+span <- function(low, high, digits = 1) {
+  ifelse(is.na(low), "-", ifelse(low == high, number(low, digits),
+    paste(number(low, digits), "-", number(high, digits))))
+}
+digits <- ifelse(results$file == "42", 2, 1)
+number_file <- function(x) mapply(number, x, digits)
+```
+
+# Results
+
+## Slope
+
+The slope is within the agreed range for `r sum(slope.deviation == 0)` of `r nrow(results)` files, see table 1. The largest deviation from the agreed range is `r number(max(abs(slope.deviation)), 2)`%.
+
+```{r slope-table, echo = FALSE}
+data.frame(
+  results$file, results$material, span(results$slope.low, results$slope.high),
+  number(results$slope), ifelse(results$passed, "passed", "failed")
+) |>
+  knitr::kable(
+    align = c("l", "l", "r", "r", "l"),
+    col.names = c("File", "Material", "Agreed (in GPa)", "Slope (in GPa)", "Quality checks"),
+    caption = "Table 1: Slope of the linear region"
+  )
+```
+
+The quality checks of ASTM E3076-18 fail for `r sum(!results$passed)` of `r nrow(results)` files, i.e. the test records do not fulfill the requirements of this standard for the determination of the slope. The agreed ranges are wide, as the results of the laboratories differed as well.
+
+## Yield Point
+
+```{r yield-values, include = FALSE}
+real <- !synthetic & !is.na(results$yield.low)
+methods <- c("offset.method", "yield", "yield.wide")
+yield.deviation <- sapply(methods, function(method) {
+  ifelse(synthetic, 100 * (results[[method]] / true.yield - 1),
+    deviation(results[[method]], results$yield.low, results$yield.high))
+})
+largest <- function(method, rows) number(max(abs(yield.deviation[rows, method])), 2)
+```
+
+The results are given in table 2. For the `r sum(real)` files of real tensile tests, the yield point deviates from the agreed range by up to `r largest("offset.method", real)`% using the offset method, `r largest("yield", real)`% using Ramberg-Osgood fitting with the default range, and `r largest("yield.wide", real)`% with the wider range.
+
+```{r yield-table, echo = FALSE}
+data.frame(
+  results$file, results$material,
+  mapply(span, results$yield.low, results$yield.high, digits),
+  number_file(results$offset.method), number_file(results$yield), number_file(results$yield.wide)
+)[!is.na(results$yield.low), ] |>
+  knitr::kable(
+    align = c("l", "l", "r", "r", "r", "r"), row.names = FALSE,
+    col.names = c("File", "Material", "Agreed", "Offset method", "Ramberg-Osgood",
+                  "Ramberg-Osgood, wider range"),
+    caption = "Table 2: 0.2% proof strength (in MPa)"
+  )
+```
+
+Files 57, 61, and 63 are based on the same synthetic curve with an agreed value of `r true.yield` MPa. The agreed values for the files with noise are higher. The offset method, i.e. the first intersection of the test record with the shifted elastic line, gives similar values: a single data point above the curve is sufficient for an intersection. Hence, the value of the curve without noise is used for comparison in Fig. 1. Ramberg-Osgood fitting uses all points within a range and is less affected by noise.
+
+```{r yield-plot, echo = FALSE, fig.cap = "Fig. 1: Deviation of the yield point from the agreed range (files 57, 61, and 63: from the value of the synthetic curve without noise)"}
+labels <- c("offset method", "Ramberg-Osgood", "Ramberg-Osgood, wider range")
+rows <- !is.na(results$yield.low)
+plot.data <- data.frame(
+  "file" = rep(results$file[rows], times = 3),
+  "deviation" = as.vector(yield.deviation[rows, ]),
+  "method" = factor(rep(labels, each = sum(rows)), levels = labels)
+)
+ggplot(plot.data, aes(x = file, y = deviation, color = method, shape = method)) +
+  geom_hline(yintercept = 0) +
+  geom_point(size = 2.5, position = position_dodge(width = 0.6)) +
+  scale_color_manual(values = c("black", "#D55E00", "#0072B2")) +
+  theme_bw() +
+  theme(legend.position = "bottom") +
+  labs(x = "file", y = "deviation (in %)", color = NULL, shape = NULL)
+```
+
+> **Sidenote:** There is only one datafile for each level of noise, so the deviations for files 61 and 63 are examples and not an estimate of the accuracy to be expected.
+
+## Exponent
+
+There are no agreed values for the exponent. Table 3 shows its dependency on the range used for fitting. As the Ramberg-Osgood equation is an approximation, the exponent of real materials may change considerably with the range. Thus, state the range together with the exponent.
+
+```{r exponent-table, echo = FALSE}
+data.frame(
+  results$file, results$material, number(results$n), number(results$n.wide),
+  number(results$n.separate)
+)[!is.na(results$yield.low), ] |>
+  knitr::kable(
+    align = c("l", "l", "r", "r", "r"), row.names = FALSE,
+    col.names = c("File", "Material", "interval = c(0.8, 1.25)", "interval = c(0.5, 2)",
+                  "interval.exponent = c(0.25, 4)"),
+    caption = "Table 3: Exponent n for different ranges of plastic strain"
+  )
+```
+
+The exponent can not be determined for file 61 using the default range, as there are only a few points and the noise exceeds the hardening within this range. `fit_ramberg_osgood()` gives a warning in this case.
+
+# References
+
+1. Lord, J., Loveday, M., Rides, M., & McEnteggart, I. (2005). TENSTAND WP2 Final Report: Digital Tensile Software Evaluation. NPL Report DEPC MPE 015, National Physical Laboratory, Teddington. [npl.co.uk](https://www.npl.co.uk/products-services/advanced-materials/tensile-testing)
+2. Standard Practice for Determination of the Slope in the Linear Region of a Test Record (ASTM E3076-18). (2018). [doi: 10.1520/E3076-18](https://doi.org/10.1520/E3076-18)

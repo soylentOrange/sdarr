@@ -72,7 +72,87 @@ test_that("arguments and unfit data are checked", {
   data <- aluminium()
   expect_error(fit_ramberg_osgood(data, strain, stress, offset = 0), "offset")
   expect_error(fit_ramberg_osgood(data, strain, stress, interval = c(2, 1)), "interval")
+  expect_error(fit_ramberg_osgood(data, strain, stress, interval.exponent = 1), "interval.exponent")
   expect_error(quiet(fit_ramberg_osgood(data, strain, stress, offset = 0.5)), "only 0 points")
+})
+
+test_that("exponent can be found within a separate range", {
+  data <- ramberg_osgood(69000, 160, 215, 0.08, n = 2000)
+  default <- quiet(fit_ramberg_osgood(data, strain, stress, plot = FALSE))
+  same <- quiet(fit_ramberg_osgood(data, strain, stress, plot = FALSE,
+    interval.exponent = c(0.8, 1.25)))
+  expect_equal(same$ramberg_osgood, default$ramberg_osgood)
+
+  # both ranges give the parameters of an exact curve
+  wide <- values(fit_ramberg_osgood(data, strain, stress, plot = FALSE,
+    interval.exponent = c(0.5, 10)))
+  expect_equal(wide$yield.y, 160, tolerance = 1e-6)
+  expect_equal(wide$exponent, default$ramberg_osgood$exponent[1], tolerance = 1e-5, ignore_attr = TRUE)
+  expect_gt(wide$Num.Obs.exponent, wide$Num.Obs.fit)
+
+  # hardening changes at a plastic strain of 0.4 %: yield point is not affected
+  stress <- seq(1, 200, length.out = 4000)
+  change <- 160 * 2^(1 / 10)
+  plastic <- ifelse(stress < change, 0.002 * (stress / 160)^10, 0.004 * (stress / change)^30)
+  data <- data.frame(strain = stress / 69000 + plastic, stress = stress)
+  data <- data[data$strain < 0.05, ]
+  narrow <- values(fit_ramberg_osgood(data, strain, stress, plot = FALSE))
+  separate <- values(fit_ramberg_osgood(data, strain, stress, plot = FALSE,
+    interval.exponent = c(1, 15)))
+  common <- values(fit_ramberg_osgood(data, strain, stress, plot = FALSE,
+    interval = c(1, 15)))
+  expect_equal(narrow$exponent, 10, tolerance = 1e-3)
+  expect_identical(separate$yield.y, narrow$yield.y)
+  expect_gt(separate$exponent, 15)
+  expect_lt(separate$exponent, 30)
+  expect_gt(abs(common$yield.y - 160), 10 * abs(separate$yield.y - 160))
+})
+
+test_that("a warning is given, when the exponent can not be determined", {
+  grDevices::pdf(NULL)
+  on.exit(grDevices::dev.off())
+
+  # no hardening beyond the yield point, but a peak at the end of the record
+  strain <- seq(0, 0.03, length.out = 3000)
+  data <- data.frame(strain = strain, stress = pmin(69000 * strain, 160 - 200 * strain))
+  data$stress[3000] <- 170
+  linear <- suppressWarnings(quiet(sdar(data, strain, stress, plot = FALSE)))
+  expect_warning(
+    result <- suppressMessages(fit_ramberg_osgood(data, strain, stress,
+      plot = FALSE, sdar.result = linear)),
+    "exponent can not be determined"
+  )
+  fit <- unlabel(result$ramberg_osgood)
+  expect_equal(fit$yield.y, fit$yield.y.offset, tolerance = 1e-3)
+  expect_true(is.na(fit$exponent))
+  expect_true(is.na(fit$K))
+  expect_named(result$plots, c("final.fit", "regression"))
+  for (plot.fun in result$plots) expect_no_error(plot.fun())
+  expect_no_error(capture.output(print(sdar_report(result))))
+
+  # the exponent is missing only, when its range is not covered
+  expect_warning(
+    result <- suppressMessages(fit_ramberg_osgood(aluminium(), strain, stress,
+      plot = FALSE, interval.exponent = c(100, 200))),
+    "only 0 points"
+  )
+  expect_equal(as.numeric(result$ramberg_osgood$yield.y), 160, tolerance = 0.01)
+})
+
+test_that("yield point by the offset method is given for few points", {
+  grDevices::pdf(NULL)
+  on.exit(grDevices::dev.off())
+  data <- aluminium()
+  expect_warning(
+    result <- suppressMessages(fit_ramberg_osgood(data, strain, stress,
+      plot = TRUE, interval = c(1, 1.0001))),
+    "offset method only"
+  )
+  fit <- unlabel(result$ramberg_osgood)
+  expect_true(is.na(fit$yield.y))
+  expect_equal(fit$yield.y.offset, 160, tolerance = 0.01)
+  expect_named(result$plots, "final.fit")
+  expect_no_error(capture.output(print(sdar_report(result))))
 })
 
 test_that("plots of the fit can be drawn", {

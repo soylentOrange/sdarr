@@ -1,3 +1,18 @@
+# sdarr 0.9.0
+
+## New features
+
+* Added the parameter `interval.exponent` to `fit_ramberg_osgood()` to find the
+  exponent within another range of plastic deformation than the yield point. By
+  default, both are found within `interval` as before.
+* `fit_ramberg_osgood()` gives a warning instead of an error, when the exponent can
+  not be determined, e.g. for noisy data. The yield point is still given. An error is
+  only given, when the yield point can not be determined by the offset method either.
+* The number of points used for the exponent is given in the results of
+  `fit_ramberg_osgood()` (`Num.Obs.exponent`).
+* Added an article on the validation with the TENSTAND datafiles of the National
+  Physical Laboratory (NPL).
+
 # sdarr 0.8.0
 
 ## Breaking changes

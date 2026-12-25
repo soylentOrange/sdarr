@@ -53,3 +53,23 @@ test_that("the histograms of autoplot() contain all points", {
   expected <- length(rlang::fn_env(result$plots$hist.y)$ddy.scaled)
   expect_equal(sum(ggplot2::autoplot(result, "hist.y")$data$count), expected)
 })
+
+test_that("autoplot() handles results without an exponent", {
+  skip_if_not_installed("ggplot2")
+  data <- synthesize_ramberg_osgood(
+    slope = 69000, yield.y = 160, exponent = 12.35, ultimate.x = 0.03
+  )
+  fit <- function(...) {
+    suppressWarnings(fit_ramberg_osgood(data, strain, stress, verbose = FALSE, plot = FALSE, ...))
+  }
+  # yield point only
+  result <- fit(interval.exponent = c(100, 200))
+  for (type in c("final.fit", "regression")) {
+    expect_no_warning(built <- ggplot2::ggplot_build(ggplot2::autoplot(result, type)))
+    expect_equal(built$data[[length(built$data)]]$x[1], if (type == "regression") 0 else 160 / 69000 + 0.002, tolerance = 0.01)
+  }
+  # offset method only
+  result <- fit(interval = c(1, 1.0001))
+  expect_no_warning(ggplot2::ggplot_build(ggplot2::autoplot(result)))
+  expect_error(ggplot2::autoplot(result, "regression"), "does not contain")
+})
