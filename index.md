@@ -378,6 +378,20 @@ Al_6060_T66.result_lazy %>% {
 
 ![](reference/figures/README-example-plot-fun-gg-1.png)
 
+# Citation
+
+Please cite sdarr when you use it for a publication:
+
+> Wendlandt, R. (2026). sdarr: Slope Determination by Analysis of
+> Residuals \[Computer software\]. Zenodo.
+> <https://doi.org/10.5281/zenodo.25650815>
+
+This DOI represents all versions and resolves to the latest one. Every
+version also has its own DOI. Use it to refer to the version used for an
+analysis,
+e.g. [10.5281/zenodo.25650816](https://doi.org/10.5281/zenodo.25650816)
+for version 0.9.0.
+
 # Acknowledgements
 
 The sdarr-package was created for the analysis of mechanical test data
