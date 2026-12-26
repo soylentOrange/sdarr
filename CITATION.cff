@@ -1,0 +1,29 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+type: software
+title: "sdarr: Slope Determination by Analysis of Residuals"
+version: 0.9.0
+date-released: "2026-12-26"
+authors:
+  - family-names: Wendlandt
+    given-names: Robert
+    orcid: "https://orcid.org/0000-0001-6368-1622"
+    affiliation: "Department of Orthopedic and Trauma Surgery, University of Luebeck, Luebeck, Germany"
+abstract: >-
+  R package for Slope Determination by Analysis of Residuals (SDAR), an algorithm
+  for automated and objective linear-fitting of mechanical test data as
+  standardized in ASTM E3076-18. Yield point and hardening exponent can be
+  determined by fitting the Ramberg-Osgood equation. Test data can be evaluated
+  in terms of engineering or true stress and strain.
+keywords:
+  - R package
+  - mechanical testing
+  - tensile test
+  - bending test
+  - Young's modulus
+  - yield point
+  - Ramberg-Osgood
+  - ASTM E3076
+license: MIT
+repository-code: "https://github.com/soylentOrange/sdarr"
+url: "https://soylentorange.github.io/sdarr/"
