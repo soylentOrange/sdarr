@@ -4,6 +4,14 @@ type: software
 title: "sdarr: Slope Determination by Analysis of Residuals"
 version: 0.9.0
 date-released: "2026-12-26"
+doi: 10.5281/zenodo.25650815
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.25650815
+    description: "All versions, resolves to the latest one"
+  - type: doi
+    value: 10.5281/zenodo.25650816
+    description: "Version 0.9.0"
 authors:
   - family-names: Wendlandt
     given-names: Robert

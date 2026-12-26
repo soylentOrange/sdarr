@@ -2,6 +2,7 @@
 <!-- badges: start -->
 
 [![R-CMD-check](https://github.com/soylentOrange/sdarr/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/soylentOrange/sdarr/actions/workflows/R-CMD-check.yaml)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25650815.svg)](https://doi.org/10.5281/zenodo.25650815)
 <!-- [![CRAN](http://www.r-pkg.org/badges/version/sdarr)](https://cran.r-project.org/package=sdarr) -->
 <!-- badges: end -->
 
@@ -357,6 +358,20 @@ Al_6060_T66.result_lazy %>% {
 ```
 
 <img src="man/figures/README-example-plot-fun-gg-1.png" width="100%" />
+
+# Citation
+
+Please cite sdarr when you use it for a publication:
+
+> Wendlandt, R. (2026). sdarr: Slope Determination by Analysis of
+> Residuals \[Computer software\]. Zenodo.
+> <https://doi.org/10.5281/zenodo.25650815>
+
+This DOI represents all versions and resolves to the latest one. Every
+version also has its own DOI. Use it to refer to the version used for an
+analysis,
+e.g. [10.5281/zenodo.25650816](https://doi.org/10.5281/zenodo.25650816)
+for version 0.9.0.
 
 # Acknowledgements
 
