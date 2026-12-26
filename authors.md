@@ -10,7 +10,7 @@
 ## Citation
 
 Source:
-[`DESCRIPTION`](https://github.com/soylentOrange/sdarr/blob/main/DESCRIPTION)
+[`DESCRIPTION`](https://github.com/soylentOrange/sdarr/blob/v0.9.0/DESCRIPTION)
 
 Wendlandt R (2026). *sdarr: Slope Determination by Analysis of
 Residuals*. R package version 0.9.0,
