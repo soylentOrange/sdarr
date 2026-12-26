@@ -45,7 +45,7 @@ if (identical(Sys.getenv("IN_PKGDOWN"), "true")) {
 }
 ```
 
-```{r setup}
+```{r setup, include = FALSE}
 library(sdarr)
 library(ggplot2)
 
