@@ -1,14 +1,5 @@
 # Yield Point and Ramberg-Osgood Fitting
 
-``` r
-
-library(sdarr)
-library(ggplot2)
-
-# set a random seed
-set.seed(50041180)
-```
-
 ## Introduction
 
 The SDAR-algorithm finds the slope of the linear region in a test

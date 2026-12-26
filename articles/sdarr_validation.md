@@ -340,18 +340,18 @@ the sub-sampling modifications.
 
 | Resolution (multiple) | Function | Points in search range | Time (in s) | Slope (in kN/mm) | Max. deviation from sdar() (in %) | Identical to sdar() |
 |:--:|:---|:--:|:--:|:--:|:--:|:--:|
-| 2 | sdar | 442 | 0.032 | 331.10 | 0.000 | 10 of 10 |
-| 2 | sdar_downsample | 442 | 0.023 | 331.10 | 0.000 | 10 of 10 |
-| 2 | sdar_lazy | 442 | 0.317 | 330.87 | 1.039 | 0 of 10 |
-| 5 | sdar | 1102 | 0.070 | 331.59 | 0.000 | 10 of 10 |
-| 5 | sdar_downsample | 1102 | 0.024 | 331.59 | 0.000 | 10 of 10 |
+| 2 | sdar | 442 | 0.028 | 331.10 | 0.000 | 10 of 10 |
+| 2 | sdar_downsample | 442 | 0.022 | 331.10 | 0.000 | 10 of 10 |
+| 2 | sdar_lazy | 442 | 0.315 | 330.87 | 1.039 | 0 of 10 |
+| 5 | sdar | 1102 | 0.061 | 331.59 | 0.000 | 10 of 10 |
+| 5 | sdar_downsample | 1102 | 0.023 | 331.59 | 0.000 | 10 of 10 |
 | 5 | sdar_lazy | 1102 | 0.318 | 330.64 | 0.628 | 0 of 10 |
-| 10 | sdar | 2198 | 0.168 | 331.59 | 0.000 | 10 of 10 |
-| 10 | sdar_downsample | 2198 | 0.025 | 331.59 | 0.000 | 10 of 10 |
-| 10 | sdar_lazy | 2198 | 0.357 | 330.89 | 0.346 | 0 of 10 |
-| 20 | sdar | 4417 | 0.544 | 331.62 | 0.000 | 10 of 10 |
-| 20 | sdar_downsample | 4417 | 0.028 | 331.62 | 0.000 | 10 of 10 |
-| 20 | sdar_lazy | 4417 | 0.385 | 330.68 | 0.690 | 0 of 10 |
+| 10 | sdar | 2198 | 0.142 | 331.59 | 0.000 | 10 of 10 |
+| 10 | sdar_downsample | 2198 | 0.024 | 331.59 | 0.000 | 10 of 10 |
+| 10 | sdar_lazy | 2198 | 0.355 | 330.89 | 0.346 | 0 of 10 |
+| 20 | sdar | 4417 | 0.459 | 331.62 | 0.000 | 10 of 10 |
+| 20 | sdar_downsample | 4417 | 0.027 | 331.62 | 0.000 | 10 of 10 |
+| 20 | sdar_lazy | 4417 | 0.377 | 330.68 | 0.690 | 0 of 10 |
 
 Table 4: Speed and accuracy for the up-sampled Reference Data Set (mean
 of 10 realizations) {.table .table .table-striped

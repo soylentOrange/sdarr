@@ -56,9 +56,10 @@ For very large test records, the number of windows can be reduced:
   all points for each of the regressions.
 - [`sdar_lazy()`](https://soylentorange.github.io/sdarr/reference/sdar_lazy.md)
   was the first approach to accelerate the algorithm. It estimates the
-  fit range from several random sub-samples of the data. As
+  fit range from several random sub-samples of the data. As a
+  significant speed improvement of
   [`sdar()`](https://soylentorange.github.io/sdarr/reference/sdar.md) is
-  not slow anymore, it is kept for compatibility only.
+  implemented now, it is kept for compatibility only.
 
 ## Benchmark
 
@@ -70,18 +71,18 @@ and in table 1.
 
 | Points in search range | Number of windows | Function | Time (in s) | Slope (in GPa) | Deviation from sdar() (in %) |
 |:--:|---:|:---|:--:|:--:|:--:|
-| 95 | 3,003 | sdar() | 0.018 | 68.999 | 0.0000 |
-| 95 | 3,003 | sdar_downsample() | 0.018 | 68.999 | 0.0000 |
-| 95 | 3,003 | sdar_lazy() | 0.165 | 68.999 | 0.0000 |
-| 377 | 46,056 | sdar() | 0.030 | 68.998 | 0.0000 |
-| 377 | 46,056 | sdar_downsample() | 0.022 | 68.998 | 0.0000 |
+| 95 | 3,003 | sdar() | 0.017 | 68.999 | 0.0000 |
+| 95 | 3,003 | sdar_downsample() | 0.017 | 68.999 | 0.0000 |
+| 95 | 3,003 | sdar_lazy() | 0.167 | 68.999 | 0.0000 |
+| 377 | 46,056 | sdar() | 0.027 | 68.998 | 0.0000 |
+| 377 | 46,056 | sdar_downsample() | 0.021 | 68.998 | 0.0000 |
 | 377 | 46,056 | sdar_lazy() | 0.303 | 68.997 | -0.0010 |
-| 1501 | 723,003 | sdar() | 0.105 | 68.998 | 0.0000 |
-| 1501 | 723,003 | sdar_downsample() | 0.027 | 68.998 | 0.0000 |
-| 1501 | 723,003 | sdar_lazy() | 0.329 | 68.999 | 0.0008 |
-| 5992 | 11,498,410 | sdar() | 0.778 | 68.998 | 0.0000 |
-| 5992 | 11,498,410 | sdar_downsample() | 0.044 | 68.998 | 0.0000 |
-| 5992 | 11,498,410 | sdar_lazy() | 0.387 | 68.999 | 0.0012 |
+| 1501 | 723,003 | sdar() | 0.093 | 68.998 | 0.0000 |
+| 1501 | 723,003 | sdar_downsample() | 0.026 | 68.998 | 0.0000 |
+| 1501 | 723,003 | sdar_lazy() | 0.327 | 68.999 | 0.0008 |
+| 5992 | 11,498,410 | sdar() | 0.702 | 68.998 | 0.0000 |
+| 5992 | 11,498,410 | sdar_downsample() | 0.049 | 68.998 | 0.0000 |
+| 5992 | 11,498,410 | sdar_lazy() | 0.389 | 68.999 | 0.0012 |
 
 Table 1: Processing time and resulting slope {.table .table
 .table-striped style="margin-left: auto; margin-right: auto;"}

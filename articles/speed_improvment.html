@@ -130,8 +130,8 @@ regressions.</li>
 <li>
 <code><a href="../reference/sdar_lazy.html">sdar_lazy()</a></code> was the first approach to accelerate the
 algorithm. It estimates the fit range from several random sub-samples of
-the data. As <code><a href="../reference/sdar.html">sdar()</a></code> is not slow anymore, it is kept for
-compatibility only.</li>
+the data. As a significant speed improvement of <code><a href="../reference/sdar.html">sdar()</a></code> is
+implemented now, it is kept for compatibility only.</li>
 </ul>
 </div>
 <div class="section level2">
@@ -143,7 +143,7 @@ are created in different resolutions. The benchmark is run when creating
 this article, using one core. The processing time is given in the plot
 and in table 1.</p>
 <div class="plotly html-widget html-fill-item" id="htmlwidget-ac96cb3ee4656e2e9ec3" style="width:100%;height:384px;"></div>
-<script type="application/json" data-for="htmlwidget-ac96cb3ee4656e2e9ec3">{"x":{"data":[{"x":[1.9777236052888478,2.1271047983648077,2.2764618041732443,2.4232458739368079,2.576341350205793,2.7242758696007892,2.8750612633917001,3.0273496077747564,3.1763806922432702,3.327563260187278,3.4766867429456449,3.6283889300503116,3.77757180469141],"y":[-1.7447274948966882,-1.6989700043360183,-1.6575773191777889,-1.6777807052660827,-1.6575773191778065,-1.6382721639824129,-1.6382721639823963,-1.6197887582883936,-1.5686362358410104,-1.5376020021010453,-1.468521082957736,-1.420216403383187,-1.3565473235138077],"text":["points:   95<br />time: 0.018<br />algorithm: sdar_downsample()","points:  134<br />time: 0.020<br />algorithm: sdar_downsample()","points:  189<br />time: 0.022<br />algorithm: sdar_downsample()","points:  265<br />time: 0.021<br />algorithm: sdar_downsample()","points:  377<br />time: 0.022<br />algorithm: sdar_downsample()","points:  530<br />time: 0.023<br />algorithm: sdar_downsample()","points:  750<br />time: 0.023<br />algorithm: sdar_downsample()","points: 1065<br />time: 0.024<br />algorithm: sdar_downsample()","points: 1501<br />time: 0.027<br />algorithm: sdar_downsample()","points: 2126<br />time: 0.029<br />algorithm: sdar_downsample()","points: 2997<br />time: 0.034<br />algorithm: sdar_downsample()","points: 4250<br />time: 0.038<br />algorithm: sdar_downsample()","points: 5992<br />time: 0.044<br />algorithm: sdar_downsample()"],"type":"scatter","mode":"lines+markers","line":{"width":1.8897637795275593,"color":"rgba(248,118,109,1)","dash":"solid"},"hoveron":"points","name":"sdar_downsample()","legendgroup":"sdar_downsample()","showlegend":true,"xaxis":"x","yaxis":"y","hoverinfo":"text","marker":{"autocolorscale":false,"color":"rgba(248,118,109,1)","opacity":1,"size":5.6692913385826778,"symbol":"circle","line":{"width":1.8897637795275593,"color":"rgba(248,118,109,1)"}},"frame":null},{"x":[1.9777236052888478,2.1271047983648077,2.2764618041732443,2.4232458739368079,2.576341350205793,2.7242758696007892,2.8750612633917001,3.0273496077747564,3.1763806922432702,3.327563260187278,3.4766867429456449,3.6283889300503116,3.77757180469141],"y":[-0.78251605578609362,-0.78251605578609362,-0.77211329538632634,-0.50031291738159633,-0.5185573714976951,-0.52287874528033651,-0.52287874528033651,-0.50445566245355189,-0.48280410205002489,-0.46597389394386429,-0.45099673797421314,-0.44490555142168087,-0.4122890349810881],"text":["points:   95<br />time: 0.165<br />algorithm: sdar_lazy()","points:  134<br />time: 0.165<br />algorithm: sdar_lazy()","points:  189<br />time: 0.169<br />algorithm: sdar_lazy()","points:  265<br />time: 0.316<br />algorithm: sdar_lazy()","points:  377<br />time: 0.303<br />algorithm: sdar_lazy()","points:  530<br />time: 0.300<br />algorithm: sdar_lazy()","points:  750<br />time: 0.300<br />algorithm: sdar_lazy()","points: 1065<br />time: 0.313<br />algorithm: sdar_lazy()","points: 1501<br />time: 0.329<br />algorithm: sdar_lazy()","points: 2126<br />time: 0.342<br />algorithm: sdar_lazy()","points: 2997<br />time: 0.354<br />algorithm: sdar_lazy()","points: 4250<br />time: 0.359<br />algorithm: sdar_lazy()","points: 5992<br />time: 0.387<br />algorithm: sdar_lazy()"],"type":"scatter","mode":"lines+markers","line":{"width":1.8897637795275593,"color":"rgba(0,186,56,1)","dash":"solid"},"hoveron":"points","name":"sdar_lazy()","legendgroup":"sdar_lazy()","showlegend":true,"xaxis":"x","yaxis":"y","hoverinfo":"text","marker":{"autocolorscale":false,"color":"rgba(0,186,56,1)","opacity":1,"size":5.6692913385826778,"symbol":"circle","line":{"width":1.8897637795275593,"color":"rgba(0,186,56,1)"}},"frame":null},{"x":[1.9777236052888478,2.1271047983648077,2.2764618041732443,2.4232458739368079,2.576341350205793,2.7242758696007892,2.8750612633917001,3.0273496077747564,3.1763806922432702,3.327563260187278,3.4766867429456449,3.6283889300503116,3.77757180469141],"y":[-1.7447274948966935,-1.721246399047168,-1.6575773191777978,-1.6020599913279563,-1.5228787452803341,-1.420216403383187,-1.2924298239020624,-1.1426675035687313,-0.97881070093006384,-0.7798919119599439,-0.56066730616973681,-0.25258819211357725,-0.10902040301031081],"text":["points:   95<br />time: 0.018<br />algorithm: sdar()","points:  134<br />time: 0.019<br />algorithm: sdar()","points:  189<br />time: 0.022<br />algorithm: sdar()","points:  265<br />time: 0.025<br />algorithm: sdar()","points:  377<br />time: 0.030<br />algorithm: sdar()","points:  530<br />time: 0.038<br />algorithm: sdar()","points:  750<br />time: 0.051<br />algorithm: sdar()","points: 1065<br />time: 0.072<br />algorithm: sdar()","points: 1501<br />time: 0.105<br />algorithm: sdar()","points: 2126<br />time: 0.166<br />algorithm: sdar()","points: 2997<br />time: 0.275<br />algorithm: sdar()","points: 4250<br />time: 0.559<br />algorithm: sdar()","points: 5992<br />time: 0.778<br />algorithm: sdar()"],"type":"scatter","mode":"lines+markers","line":{"width":1.8897637795275593,"color":"rgba(97,156,255,1)","dash":"solid"},"hoveron":"points","name":"sdar()","legendgroup":"sdar()","showlegend":true,"xaxis":"x","yaxis":"y","hoverinfo":"text","marker":{"autocolorscale":false,"color":"rgba(97,156,255,1)","opacity":1,"size":5.6692913385826778,"symbol":"circle","line":{"width":1.8897637795275593,"color":"rgba(97,156,255,1)"}},"frame":null}],"layout":{"margin":{"t":40.840182648401829,"r":7.3059360730593621,"b":37.260273972602747,"l":48.949771689497723},"plot_bgcolor":"rgba(255,255,255,1)","paper_bgcolor":"rgba(255,255,255,1)","font":{"color":"rgba(0,0,0,1)","family":"var(--bs-body-font-family)","size":14.611872146118724},"title":{"text":"Processing Time over Number of Points in Search Range","font":{"color":"rgba(0,0,0,1)","family":"var(--bs-body-font-family)","size":17.534246575342465},"x":0,"xref":"paper"},"xaxis":{"domain":[0,1],"automargin":true,"type":"linear","autorange":false,"range":[1.8877311953187197,3.8675642146615381],"tickmode":"array","ticktext":["100","300","1000","3000"],"tickvals":[2,2.4771212547196626,3,3.4771212547196626],"categoryorder":"array","categoryarray":["100","300","1000","3000"],"nticks":null,"ticks":"outside","tickcolor":"rgba(51,51,51,1)","ticklen":3.6529680365296811,"tickwidth":0.66417600664176002,"showticklabels":true,"tickfont":{"color":"rgba(77,77,77,1)","family":"var(--bs-body-font-family)","size":11.689497716894984},"tickangle":-0,"showline":false,"linecolor":null,"linewidth":0,"showgrid":true,"gridcolor":"rgba(235,235,235,1)","gridwidth":0.66417600664176002,"zeroline":false,"anchor":"y","title":{"text":"Points in search range","font":{"color":"rgba(0,0,0,1)","family":"var(--bs-body-font-family)","size":14.611872146118724}},"hoverformat":".2f"},"yaxis":{"domain":[0,1],"automargin":true,"type":"linear","autorange":false,"range":[-1.8265128494910128,-0.027235048415991669],"tickmode":"array","ticktext":["0.03","0.10","0.30"],"tickvals":[-1.5228787452803376,-1,-0.5228787452803374],"categoryorder":"array","categoryarray":["0.03","0.10","0.30"],"nticks":null,"ticks":"outside","tickcolor":"rgba(51,51,51,1)","ticklen":3.6529680365296811,"tickwidth":0.66417600664176002,"showticklabels":true,"tickfont":{"color":"rgba(77,77,77,1)","family":"var(--bs-body-font-family)","size":11.68949771689498},"tickangle":-0,"showline":false,"linecolor":null,"linewidth":0,"showgrid":true,"gridcolor":"rgba(235,235,235,1)","gridwidth":0.66417600664176002,"zeroline":false,"anchor":"x","title":{"text":"Time (in seconds)","font":{"color":"rgba(0,0,0,1)","family":"var(--bs-body-font-family)","size":14.611872146118724}},"hoverformat":".2f"},"shapes":[{"type":"rect","fillcolor":"rgba(255,255,255,1)","line":{"color":"rgba(51,51,51,1)","width":0.66417600664176002,"linetype":"solid"},"yref":"paper","xref":"paper","layer":"below","x0":0,"x1":1,"y0":0,"y1":1}],"showlegend":true,"legend":{"bgcolor":"rgba(255,255,255,1)","bordercolor":"transparent","borderwidth":1.8897637795275593,"font":{"color":"rgba(0,0,0,1)","family":"var(--bs-body-font-family)","size":11.689497716894984},"title":{"text":"algorithm","font":{"color":"rgba(0,0,0,1)","family":"var(--bs-body-font-family)","size":14.611872146118724}}},"hovermode":"closest","barmode":"relative"},"config":{"doubleClick":"reset","modeBarButtonsToAdd":["hoverclosest","hovercompare"],"showSendToCloud":false,"displaylogo":false},"source":"A","attrs":{"1ab31e50319c":{"x":{},"y":{},"colour":{},"type":"scatter"},"1ab34326f546":{"x":{},"y":{},"colour":{}}},"cur_data":"1ab31e50319c","visdat":{"1ab31e50319c":["function (y) ","x"],"1ab34326f546":["function (y) ","x"]},"highlight":{"on":"plotly_click","persistent":false,"dynamic":false,"selectize":false,"opacityDim":0.20000000000000001,"selected":{"opacity":1},"debounce":0},"shinyEvents":["plotly_hover","plotly_click","plotly_selected","plotly_relayout","plotly_brushed","plotly_brushing","plotly_clickannotation","plotly_doubleclick","plotly_deselect","plotly_afterplot","plotly_sunburstclick"],"base_url":"https://plot.ly"},"evals":[],"jsHooks":[]}</script><table class="table table table-striped" style="margin-left: auto; margin-right: auto;">
+<script type="application/json" data-for="htmlwidget-ac96cb3ee4656e2e9ec3">{"x":{"data":[{"x":[1.9777236052888478,2.1271047983648077,2.2764618041732443,2.4232458739368079,2.576341350205793,2.7242758696007892,2.8750612633917001,3.0273496077747564,3.1763806922432702,3.327563260187278,3.4766867429456449,3.6283889300503116,3.77757180469141],"y":[-1.7695510786217286,-1.7447274948966882,-1.6989700043360183,-1.6777807052660827,-1.6777807052660734,-1.6575773191777889,-1.6575773191777889,-1.6382721639823963,-1.5850266520291705,-1.5376020021010453,-1.4317982759330059,-1.408935392973504,-1.3098039199714908],"text":["points:   95<br />time: 0.017<br />algorithm: sdar_downsample()","points:  134<br />time: 0.018<br />algorithm: sdar_downsample()","points:  189<br />time: 0.020<br />algorithm: sdar_downsample()","points:  265<br />time: 0.021<br />algorithm: sdar_downsample()","points:  377<br />time: 0.021<br />algorithm: sdar_downsample()","points:  530<br />time: 0.022<br />algorithm: sdar_downsample()","points:  750<br />time: 0.022<br />algorithm: sdar_downsample()","points: 1065<br />time: 0.023<br />algorithm: sdar_downsample()","points: 1501<br />time: 0.026<br />algorithm: sdar_downsample()","points: 2126<br />time: 0.029<br />algorithm: sdar_downsample()","points: 2997<br />time: 0.037<br />algorithm: sdar_downsample()","points: 4250<br />time: 0.039<br />algorithm: sdar_downsample()","points: 5992<br />time: 0.049<br />algorithm: sdar_downsample()"],"type":"scatter","mode":"lines+markers","line":{"width":1.8897637795275593,"color":"rgba(248,118,109,1)","dash":"solid"},"hoveron":"points","name":"sdar_downsample()","legendgroup":"sdar_downsample()","showlegend":true,"xaxis":"x","yaxis":"y","hoverinfo":"text","marker":{"autocolorscale":false,"color":"rgba(248,118,109,1)","opacity":1,"size":5.6692913385826778,"symbol":"circle","line":{"width":1.8897637795275593,"color":"rgba(248,118,109,1)"}},"frame":null},{"x":[1.9777236052888478,2.1271047983648077,2.2764618041732443,2.4232458739368079,2.576341350205793,2.7242758696007892,2.8750612633917001,3.0273496077747564,3.1763806922432702,3.327563260187278,3.4766867429456449,3.6283889300503116,3.77757180469141],"y":[-0.77728352885241658,-0.77989191195994512,-0.76955107862172623,-0.4989407377822489,-0.51855737149769443,-0.5185573714976951,-0.52578373592374472,-0.51004152057516516,-0.48545224733971398,-0.46597389394386429,-0.45717457304081988,-0.45222529461217775,-0.41005039867429099],"text":["points:   95<br />time: 0.167<br />algorithm: sdar_lazy()","points:  134<br />time: 0.166<br />algorithm: sdar_lazy()","points:  189<br />time: 0.170<br />algorithm: sdar_lazy()","points:  265<br />time: 0.317<br />algorithm: sdar_lazy()","points:  377<br />time: 0.303<br />algorithm: sdar_lazy()","points:  530<br />time: 0.303<br />algorithm: sdar_lazy()","points:  750<br />time: 0.298<br />algorithm: sdar_lazy()","points: 1065<br />time: 0.309<br />algorithm: sdar_lazy()","points: 1501<br />time: 0.327<br />algorithm: sdar_lazy()","points: 2126<br />time: 0.342<br />algorithm: sdar_lazy()","points: 2997<br />time: 0.349<br />algorithm: sdar_lazy()","points: 4250<br />time: 0.353<br />algorithm: sdar_lazy()","points: 5992<br />time: 0.389<br />algorithm: sdar_lazy()"],"type":"scatter","mode":"lines+markers","line":{"width":1.8897637795275593,"color":"rgba(0,186,56,1)","dash":"solid"},"hoveron":"points","name":"sdar_lazy()","legendgroup":"sdar_lazy()","showlegend":true,"xaxis":"x","yaxis":"y","hoverinfo":"text","marker":{"autocolorscale":false,"color":"rgba(0,186,56,1)","opacity":1,"size":5.6692913385826778,"symbol":"circle","line":{"width":1.8897637795275593,"color":"rgba(0,186,56,1)"}},"frame":null},{"x":[1.9777236052888478,2.1271047983648077,2.2764618041732443,2.4232458739368079,2.576341350205793,2.7242758696007892,2.8750612633917001,3.0273496077747564,3.1763806922432702,3.327563260187278,3.4766867429456449,3.6283889300503116,3.77757180469141],"y":[-1.7695510786217286,-1.721246399047168,-1.6777807052660827,-1.6382721639824047,-1.5686362358410104,-1.4814860601221196,-1.3467874862246569,-1.2076083105017441,-1.031517051446065,-0.84466396253493881,-0.61798295742513221,-0.3071530807227697,-0.15366288787019475],"text":["points:   95<br />time: 0.017<br />algorithm: sdar()","points:  134<br />time: 0.019<br />algorithm: sdar()","points:  189<br />time: 0.021<br />algorithm: sdar()","points:  265<br />time: 0.023<br />algorithm: sdar()","points:  377<br />time: 0.027<br />algorithm: sdar()","points:  530<br />time: 0.033<br />algorithm: sdar()","points:  750<br />time: 0.045<br />algorithm: sdar()","points: 1065<br />time: 0.062<br />algorithm: sdar()","points: 1501<br />time: 0.093<br />algorithm: sdar()","points: 2126<br />time: 0.143<br />algorithm: sdar()","points: 2997<br />time: 0.241<br />algorithm: sdar()","points: 4250<br />time: 0.493<br />algorithm: sdar()","points: 5992<br />time: 0.702<br />algorithm: sdar()"],"type":"scatter","mode":"lines+markers","line":{"width":1.8897637795275593,"color":"rgba(97,156,255,1)","dash":"solid"},"hoveron":"points","name":"sdar()","legendgroup":"sdar()","showlegend":true,"xaxis":"x","yaxis":"y","hoverinfo":"text","marker":{"autocolorscale":false,"color":"rgba(97,156,255,1)","opacity":1,"size":5.6692913385826778,"symbol":"circle","line":{"width":1.8897637795275593,"color":"rgba(97,156,255,1)"}},"frame":null}],"layout":{"margin":{"t":40.840182648401829,"r":7.3059360730593621,"b":37.260273972602747,"l":48.949771689497723},"plot_bgcolor":"rgba(255,255,255,1)","paper_bgcolor":"rgba(255,255,255,1)","font":{"color":"rgba(0,0,0,1)","family":"var(--bs-body-font-family)","size":14.611872146118724},"title":{"text":"Processing Time over Number of Points in Search Range","font":{"color":"rgba(0,0,0,1)","family":"var(--bs-body-font-family)","size":17.534246575342465},"x":0,"xref":"paper"},"xaxis":{"domain":[0,1],"automargin":true,"type":"linear","autorange":false,"range":[1.8877311953187197,3.8675642146615381],"tickmode":"array","ticktext":["100","300","1000","3000"],"tickvals":[2,2.4771212547196626,3,3.4771212547196626],"categoryorder":"array","categoryarray":["100","300","1000","3000"],"nticks":null,"ticks":"outside","tickcolor":"rgba(51,51,51,1)","ticklen":3.6529680365296811,"tickwidth":0.66417600664176002,"showticklabels":true,"tickfont":{"color":"rgba(77,77,77,1)","family":"var(--bs-body-font-family)","size":11.689497716894984},"tickangle":-0,"showline":false,"linecolor":null,"linewidth":0,"showgrid":true,"gridcolor":"rgba(235,235,235,1)","gridwidth":0.66417600664176002,"zeroline":false,"anchor":"y","title":{"text":"Points in search range","font":{"color":"rgba(0,0,0,1)","family":"var(--bs-body-font-family)","size":14.611872146118724}},"hoverformat":".2f"},"yaxis":{"domain":[0,1],"automargin":true,"type":"linear","autorange":false,"range":[-1.8503454881593053,-0.072868478332618045],"tickmode":"array","ticktext":["0.03","0.10","0.30"],"tickvals":[-1.5228787452803376,-1,-0.5228787452803374],"categoryorder":"array","categoryarray":["0.03","0.10","0.30"],"nticks":null,"ticks":"outside","tickcolor":"rgba(51,51,51,1)","ticklen":3.6529680365296811,"tickwidth":0.66417600664176002,"showticklabels":true,"tickfont":{"color":"rgba(77,77,77,1)","family":"var(--bs-body-font-family)","size":11.68949771689498},"tickangle":-0,"showline":false,"linecolor":null,"linewidth":0,"showgrid":true,"gridcolor":"rgba(235,235,235,1)","gridwidth":0.66417600664176002,"zeroline":false,"anchor":"x","title":{"text":"Time (in seconds)","font":{"color":"rgba(0,0,0,1)","family":"var(--bs-body-font-family)","size":14.611872146118724}},"hoverformat":".2f"},"shapes":[{"type":"rect","fillcolor":"rgba(255,255,255,1)","line":{"color":"rgba(51,51,51,1)","width":0.66417600664176002,"linetype":"solid"},"yref":"paper","xref":"paper","layer":"below","x0":0,"x1":1,"y0":0,"y1":1}],"showlegend":true,"legend":{"bgcolor":"rgba(255,255,255,1)","bordercolor":"transparent","borderwidth":1.8897637795275593,"font":{"color":"rgba(0,0,0,1)","family":"var(--bs-body-font-family)","size":11.689497716894984},"title":{"text":"algorithm","font":{"color":"rgba(0,0,0,1)","family":"var(--bs-body-font-family)","size":14.611872146118724}}},"hovermode":"closest","barmode":"relative"},"config":{"doubleClick":"reset","modeBarButtonsToAdd":["hoverclosest","hovercompare"],"showSendToCloud":false,"displaylogo":false},"source":"A","attrs":{"1b6f72631587":{"x":{},"y":{},"colour":{},"type":"scatter"},"1b6f1d08d15c":{"x":{},"y":{},"colour":{}}},"cur_data":"1b6f72631587","visdat":{"1b6f72631587":["function (y) ","x"],"1b6f1d08d15c":["function (y) ","x"]},"highlight":{"on":"plotly_click","persistent":false,"dynamic":false,"selectize":false,"opacityDim":0.20000000000000001,"selected":{"opacity":1},"debounce":0},"shinyEvents":["plotly_hover","plotly_click","plotly_selected","plotly_relayout","plotly_brushed","plotly_brushing","plotly_clickannotation","plotly_doubleclick","plotly_deselect","plotly_afterplot","plotly_sunburstclick"],"base_url":"https://plot.ly"},"evals":[],"jsHooks":[]}</script><table class="table table table-striped" style="margin-left: auto; margin-right: auto;">
 <caption>
 Table 1: Processing time and resulting slope
 </caption>
@@ -179,7 +179,7 @@ Deviation from sdar() (in %)
 sdar()
 </td>
 <td style="text-align:center;">
-0.018
+0.017
 </td>
 <td style="text-align:center;">
 68.999
@@ -199,7 +199,7 @@ sdar()
 sdar_downsample()
 </td>
 <td style="text-align:center;">
-0.018
+0.017
 </td>
 <td style="text-align:center;">
 68.999
@@ -219,7 +219,7 @@ sdar_downsample()
 sdar_lazy()
 </td>
 <td style="text-align:center;">
-0.165
+0.167
 </td>
 <td style="text-align:center;">
 68.999
@@ -239,7 +239,7 @@ sdar_lazy()
 sdar()
 </td>
 <td style="text-align:center;">
-0.030
+0.027
 </td>
 <td style="text-align:center;">
 68.998
@@ -259,7 +259,7 @@ sdar()
 sdar_downsample()
 </td>
 <td style="text-align:center;">
-0.022
+0.021
 </td>
 <td style="text-align:center;">
 68.998
@@ -299,7 +299,7 @@ sdar_lazy()
 sdar()
 </td>
 <td style="text-align:center;">
-0.105
+0.093
 </td>
 <td style="text-align:center;">
 68.998
@@ -319,7 +319,7 @@ sdar()
 sdar_downsample()
 </td>
 <td style="text-align:center;">
-0.027
+0.026
 </td>
 <td style="text-align:center;">
 68.998
@@ -339,7 +339,7 @@ sdar_downsample()
 sdar_lazy()
 </td>
 <td style="text-align:center;">
-0.329
+0.327
 </td>
 <td style="text-align:center;">
 68.999
@@ -359,7 +359,7 @@ sdar_lazy()
 sdar()
 </td>
 <td style="text-align:center;">
-0.778
+0.702
 </td>
 <td style="text-align:center;">
 68.998
@@ -379,7 +379,7 @@ sdar()
 sdar_downsample()
 </td>
 <td style="text-align:center;">
-0.044
+0.049
 </td>
 <td style="text-align:center;">
 68.998
@@ -399,7 +399,7 @@ sdar_downsample()
 sdar_lazy()
 </td>
 <td style="text-align:center;">
-0.387
+0.389
 </td>
 <td style="text-align:center;">
 68.999
