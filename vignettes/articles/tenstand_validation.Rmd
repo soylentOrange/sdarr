@@ -6,9 +6,7 @@ title: "Validation with the TENSTAND Datafiles"
 knitr::opts_chunk$set(
   collapse = TRUE,
   comment = "#>",
-  out.width = "100%",
-  fig.width = 7,
-  fig.height = 4
+  out.width = "100%"
 )
 
 # The datafiles are not provided with this package. Set the environment variable to
@@ -17,9 +15,14 @@ datafiles <- Sys.getenv("SDARR_TENSTAND")
 results.file <- "tenstand_results.csv"
 ```
 
-```{r setup, message = FALSE, warning = FALSE}
+```{r setup, message = FALSE, warning = FALSE, include = FALSE}
+# attach required packages
 library(sdarr)
+library(magrittr)
 library(ggplot2)
+
+# common appearance of plots and tables
+source("style.R")
 ```
 
 The EU-funded project TENSTAND provides test records of tensile tests for the validation of software [[1](#references)]. The *Premium Quality ASCII Datafiles* cover steels, a nickel alloy, aluminum alloys, and a synthetic curve with different levels of noise. Several laboratories agreed on the values of Young's modulus and proof strength for these files. The values were determined without smoothing and are mostly given as a range.
@@ -133,10 +136,10 @@ deviation <- function(value, low, high) {
 }
 slope.deviation <- deviation(results$slope, results$slope.low, results$slope.high)
 
-number <- function(x, digits = 1) ifelse(is.na(x), "-", formatC(x, digits = digits, format = "f"))
+number <- function(x, digits = 1) ifelse(is.na(x), "n/a", formatC(x, digits = digits, format = "f"))
 span <- function(low, high, digits = 1) {
-  ifelse(is.na(low), "-", ifelse(low == high, number(low, digits),
-    paste(number(low, digits), "-", number(high, digits))))
+  ifelse(is.na(low), "n/a", ifelse(low == high, number(low, digits),
+    paste(number(low, digits), "-", number(high, digits), sep = "\u00a0")))
 }
 digits <- ifelse(results$file == "42", 2, 1)
 number_file <- function(x) mapply(number, x, digits)
@@ -152,8 +155,8 @@ The slope is within the agreed range for `r sum(slope.deviation == 0)` of `r nro
 data.frame(
   results$file, results$material, span(results$slope.low, results$slope.high),
   number(results$slope), ifelse(results$passed, "passed", "failed")
-) |>
-  knitr::kable(
+) %>%
+  show_table(
     align = c("l", "l", "r", "r", "l"),
     col.names = c("File", "Material", "Agreed (in GPa)", "Slope (in GPa)", "Quality checks"),
     caption = "Table 1: Slope of the linear region"
@@ -181,8 +184,8 @@ data.frame(
   results$file, results$material,
   mapply(span, results$yield.low, results$yield.high, digits),
   number_file(results$offset.method), number_file(results$yield), number_file(results$yield.wide)
-)[!is.na(results$yield.low), ] |>
-  knitr::kable(
+)[!is.na(results$yield.low), ] %>%
+  show_table(
     align = c("l", "l", "r", "r", "r", "r"), row.names = FALSE,
     col.names = c("File", "Material", "Agreed", "Offset method", "Ramberg-Osgood",
                   "Ramberg-Osgood, wider range"),
@@ -190,9 +193,9 @@ data.frame(
   )
 ```
 
-Files 57, 61, and 63 are based on the same synthetic curve with an agreed value of `r true.yield` MPa. The agreed values for the files with noise are higher. The offset method, i.e. the first intersection of the test record with the shifted elastic line, gives similar values: a single data point above the curve is sufficient for an intersection. Hence, the value of the curve without noise is used for comparison in Fig. 1. Ramberg-Osgood fitting uses all points within a range and is less affected by noise.
+Files 57, 61, and 63 are based on the same synthetic curve with an agreed value of `r true.yield` MPa. The agreed values for the files with noise are higher. The offset method, i.e. the first intersection of the test record with the shifted elastic line, gives similar values: a single data point above the curve is sufficient for an intersection. Hence, the value of the curve without noise is used for comparison in the plot below. Ramberg-Osgood fitting uses all points within a range and is less affected by noise.
 
-```{r yield-plot, echo = FALSE, fig.cap = "Fig. 1: Deviation of the yield point from the agreed range (files 57, 61, and 63: from the value of the synthetic curve without noise)"}
+```{r yield-plot, echo = FALSE, message = FALSE, warning = FALSE, fig.height = 4, fig.width = 6}
 labels <- c("offset method", "Ramberg-Osgood", "Ramberg-Osgood, wider range")
 rows <- !is.na(results$yield.low)
 plot.data <- data.frame(
@@ -200,13 +203,15 @@ plot.data <- data.frame(
   "deviation" = as.vector(yield.deviation[rows, ]),
   "method" = factor(rep(labels, each = sum(rows)), levels = labels)
 )
-ggplot(plot.data, aes(x = file, y = deviation, color = method, shape = method)) +
-  geom_hline(yintercept = 0) +
-  geom_point(size = 2.5, position = position_dodge(width = 0.6)) +
-  scale_color_manual(values = c("black", "#D55E00", "#0072B2")) +
-  theme_bw() +
-  theme(legend.position = "bottom") +
-  labs(x = "file", y = "deviation (in %)", color = NULL, shape = NULL)
+{
+  ggplot(plot.data, aes(x = file, y = deviation, color = method)) +
+    geom_hline(yintercept = 0) +
+    geom_point(position = position_dodge(width = 0.6)) +
+    theme_bw() +
+    labs(title = "Deviation of the Yield Point",
+         x = "file", y = "deviation (in %)")
+} %>%
+  show_plot(dynamicTicks = FALSE)
 ```
 
 > **Sidenote:** There is only one datafile for each level of noise, so the deviations for files 61 and 63 are examples and not an estimate of the accuracy to be expected.
@@ -219,8 +224,8 @@ There are no agreed values for the exponent. Table 3 shows its dependency on the
 data.frame(
   results$file, results$material, number(results$n), number(results$n.wide),
   number(results$n.separate)
-)[!is.na(results$yield.low), ] |>
-  knitr::kable(
+)[!is.na(results$yield.low), ] %>%
+  show_table(
     align = c("l", "l", "r", "r", "r"), row.names = FALSE,
     col.names = c("File", "Material", "interval = c(0.8, 1.25)", "interval = c(0.5, 2)",
                   "interval.exponent = c(0.25, 4)"),

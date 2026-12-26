@@ -4,13 +4,13 @@ output:
   rmarkdown::html_vignette:
     toc: true
     toc_depth: 2
-    fig_width: 7
-    fig_height: 4.5
+    fig_width: 6
+    fig_height: 4
   pdf_document:
     toc: true
     toc_depth: 2
-    fig_width: 7
-    fig_height: 4.5
+    fig_width: 6
+    fig_height: 4
 header-includes:
   - |
     ```{=latex}
@@ -33,6 +33,16 @@ knitr::opts_chunk$set(
   warning = FALSE,
   out.width = "100%"
 )
+
+# show interactive plots and striped tables on the website as in the articles
+show_table <- knitr::kable
+if (identical(Sys.getenv("IN_PKGDOWN"), "true")) {
+  library(magrittr)
+  source("articles/style.R")
+  registerS3method("knit_print", "ggplot", function(x, ...) {
+    knitr::knit_print(show_plot(x), ...)
+  }, envir = asNamespace("knitr"))
+}
 ```
 
 ```{r setup}
@@ -116,47 +126,53 @@ data.frame(
   "Result" = c(sprintf("%.0f", result$slope), sprintf("%.2f", result$yield.y),
                sprintf("%.2f", result$exponent), sprintf("%.2f", result$yield.y.offset))
 ) |>
-  knitr::kable(align = c("l", "r", "r"), caption = "Table 1: Results for the synthetic tensile test")
+  show_table(align = c("l", "r", "r"), caption = "Table 1: Results for the synthetic tensile test")
 ```
 
-The plot functions provided with the results are [crated](https://github.com/r-lib/carrier), so you can call them directly (e.g. `result$plots$final.fit()`), get them as ggplot2-graphics using `autoplot()`, or tap their environment to create your own graphic with ggplot2, see Fig. 1 for the linear regression according to [eq. (5)](#eq-5) and Fig. 2 for the resulting curve.
+The plot functions provided with the results are [crated](https://github.com/r-lib/carrier), so you can call them directly (e.g. `result$plots$final.fit()`), get them as ggplot2-graphics using `autoplot()`, or tap their environment to create your own graphic with ggplot2, see the plots below for the linear regression according to [eq. (5)](#eq-5) and for the resulting curve.
 
-```{r tensile-regression, fig.cap = "Fig. 1: Yield point estimation by Ramberg-Osgood fitting"}
+```{r tensile-regression}
 plot.env <- rlang::fn_env(Al_6060_T66.result$plots$regression)
 
-ggplot(plot.env$plot.data, aes(x = x.log, y = y.log, color = "test record")) +
-  geom_line(linewidth = 1.5) +
+# line from the results of the linear regression
+plot.fit <- data.frame(x.log = c(-2, 2))
+plot.fit$y.log <- log(plot.env$yield.y) + plot.fit$x.log / plot.env$exponent
+
+# show the range next to the yield point only
+plot.data <- subset(plot.env$plot.data, abs(x.log) <= 2)
+
+ggplot(plot.data, aes(x = x.log, y = y.log, color = "test record")) +
+  geom_line() +
   geom_point(data = plot.env$data.used, aes(color = "used data")) +
-  geom_abline(aes(color = "robust linear regression",
-                  slope = 1 / plot.env$exponent,
-                  intercept = log(plot.env$yield.y)), key_glyph = "path") +
+  geom_line(data = plot.fit, aes(color = "robust linear regression")) +
   geom_point(data = data.frame(x.log = 0, y.log = log(plot.env$yield.y)),
-             aes(color = "yield point"), size = 3) +
-  coord_cartesian(xlim = plot.env$plot.xlim, ylim = plot.env$plot.ylim) +
-  guides(color = guide_legend(override.aes = list(
-    shape = c(NA, NA, 19, 19), linetype = c("solid", "solid", "blank", "blank")))) +
+             aes(color = "yield point")) +
   theme_bw() +
-  labs(x = expression(ln(epsilon[plastic] / 0.002)), y = expression(ln(sigma)),
-       color = NULL)
+  labs(title = "Yield Point Estimation by Ramberg-Osgood Fitting",
+       x = "ln(plastic strain / 0.002)", y = "ln(stress)")
 ```
 
-```{r tensile-curve, fig.cap = "Fig. 2: Ramberg-Osgood fit and yield point for the synthetic tensile test"}
+```{r tensile-curve}
 plot.env <- rlang::fn_env(Al_6060_T66.result$plots$final.fit)
 
-ggplot(plot.env$plot.data, aes(x = x.data, y = y.data, color = "test record")) +
-  geom_line(linewidth = 1.5) +
-  geom_line(data = plot.env$data.fit,
-            aes(x = x.fit, y = y.fit, color = "Ramberg-Osgood fit")) +
-  geom_abline(aes(color = "shifted elastic line", slope = plot.env$slope,
-                  intercept = plot.env$intercept - plot.env$slope * plot.env$offset),
-              linetype = "dashed", key_glyph = "path") +
+# show the beginning of the test record only
+plot.data <- subset(plot.env$plot.data, x.data <= 0.02)
+plot.fit <- subset(plot.env$data.fit, x.fit <= 0.02)
+
+# elastic line, shifted by the offset
+plot.elastic <- data.frame(y.data = c(0, max(plot.data$y.data)))
+plot.elastic$x.data <- (plot.elastic$y.data - plot.env$intercept) / plot.env$slope +
+  plot.env$offset
+
+ggplot(plot.data, aes(x = x.data, y = y.data, color = "test record")) +
+  geom_line() +
+  geom_line(data = plot.fit, aes(x = x.fit, y = y.fit, color = "Ramberg-Osgood fit")) +
+  geom_line(data = plot.elastic, aes(color = "shifted elastic line"), linetype = "dashed") +
   geom_point(data = data.frame(x.data = plot.env$yield.x, y.data = plot.env$yield.y),
-             aes(color = "yield point"), size = 3) +
-  coord_cartesian(xlim = c(0, 0.02), ylim = c(0, 200)) +
-  guides(color = guide_legend(override.aes = list(
-    shape = c(NA, NA, NA, 19), linetype = c("solid", "dashed", "solid", "blank")))) +
+             aes(color = "yield point")) +
   theme_bw() +
-  labs(x = "strain", y = "stress (in MPa)", color = NULL)
+  labs(title = "Ramberg-Osgood Fit for the Synthetic Tensile Test",
+       x = "strain", y = "stress (in MPa)")
 ```
 
 ## Material Parameters for Finite Element Analysis
@@ -194,7 +210,7 @@ material$plastic.strain <- material$strain - material$stress / E.true
 ```{r tensile-fea-table, echo = FALSE}
 data.frame("plastic" = sprintf("%.5f", pmax(material$plastic.strain, 0)),
            "stress" = sprintf("%.1f", material$stress)) |>
-  knitr::kable(align = c("r", "r"), col.names = c("Plastic strain", "True stress (in MPa)"),
+  show_table(align = c("r", "r"), col.names = c("Plastic strain", "True stress (in MPa)"),
                caption = "Table 2: Tabular data for multilinear isotropic hardening")
 ```
 
@@ -244,23 +260,27 @@ strength <- as.numeric(plate.result$ramberg_osgood$yield.y) * loading_span / 2 /
 
 As the recording starts at a preload, the displacement does not start at zero force. This is considered by the intercept of the linear region (`r sprintf("%.1f", plate.result$ramberg_osgood$intercept)` N) when calculating the plastic displacement. If the *force* has a constant error instead, e.g. as the load cell was not tared, it has to be corrected beforehand.
 
-```{r bending-curve, echo = FALSE, fig.cap = "Fig. 3: Ramberg-Osgood fit and yield point for the synthetic bending test"}
+```{r bending-curve, echo = FALSE}
 plot.env <- rlang::fn_env(plate.result$plots$final.fit)
 
-ggplot(plot.env$plot.data, aes(x = x.data, y = y.data, color = "test record")) +
-  geom_line(linewidth = 1.5) +
-  geom_line(data = plot.env$data.fit,
-            aes(x = x.fit, y = y.fit, color = "Ramberg-Osgood fit")) +
-  geom_abline(aes(color = "shifted elastic line", slope = plot.env$slope,
-                  intercept = plot.env$intercept - plot.env$slope * plot.env$offset),
-              linetype = "dashed", key_glyph = "path") +
+# show the beginning of the test record only
+plot.data <- subset(plot.env$plot.data, x.data <= 5)
+plot.fit <- subset(plot.env$data.fit, x.fit <= 5)
+
+# elastic line, shifted by the offset
+plot.elastic <- data.frame(y.data = c(0, max(plot.data$y.data)))
+plot.elastic$x.data <- (plot.elastic$y.data - plot.env$intercept) / plot.env$slope +
+  plot.env$offset
+
+ggplot(plot.data, aes(x = x.data, y = y.data, color = "test record")) +
+  geom_line() +
+  geom_line(data = plot.fit, aes(x = x.fit, y = y.fit, color = "Ramberg-Osgood fit")) +
+  geom_line(data = plot.elastic, aes(color = "shifted elastic line"), linetype = "dashed") +
   geom_point(data = data.frame(x.data = plot.env$yield.x, y.data = plot.env$yield.y),
-             aes(color = "yield point"), size = 3) +
-  coord_cartesian(xlim = c(0, 5), ylim = c(0, 190)) +
-  guides(color = guide_legend(override.aes = list(
-    shape = c(NA, NA, NA, 19), linetype = c("solid", "dashed", "solid", "blank")))) +
+             aes(color = "yield point")) +
   theme_bw() +
-  labs(x = "displacement (in mm)", y = "force (in N)", color = NULL)
+  labs(title = "Ramberg-Osgood Fit for the Synthetic Bending Test",
+       x = "displacement (in mm)", y = "force (in N)")
 ```
 
 # Accuracy for Noisy Data
@@ -294,7 +314,7 @@ accuracy <- lapply(c(0, 3, 5), function(noise) {
   }) |> lapply(setNames, c("noise", "smooth", "slope", "yield", "exponent")) |> do.call(what = rbind)
 }) |> do.call(what = rbind)
 
-knitr::kable(accuracy, align = c("c", "c", "r", "r", "r"),
+show_table(accuracy, align = c("c", "c", "r", "r", "r"),
              col.names = c("Relative y-noise", "smooth", "Slope (in %)",
                            "Yield Point (in %)", "Exponent (in %)"),
              caption = "Table 3: Deviation from the input parameters, mean (SD)")
@@ -333,7 +353,7 @@ accuracy <- lapply(ranges, function(range) {
   )
 }) |> do.call(what = rbind)
 
-knitr::kable(accuracy, align = c("l", "r", "r"),
+show_table(accuracy, align = c("l", "r", "r"),
              col.names = c("Range of plastic deformation", "Yield Point (in %)", "Exponent (in %)"),
              caption = "Table 4: Deviation from the input parameters for noisy data, mean (SD)")
 ```
