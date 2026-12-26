@@ -13,7 +13,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">sdarr</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -26,6 +26,7 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/ramberg_osgood.html">Yield Point and Ramberg-Osgood Fitting</a></li>
     <li><a class="dropdown-item" href="../articles/sdarr_validation.html">Validation against Reference Data Set</a></li>
+    <li><a class="dropdown-item" href="../articles/tenstand_validation.html">Validation with the TENSTAND Datafiles</a></li>
     <li><a class="dropdown-item" href="../articles/speed_improvment.html">Speed Benchmarking the SDAR-algorithm</a></li>
   </ul></li>
 <li class="active nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -44,6 +45,22 @@
       <small>Source: <a href="https://github.com/soylentOrange/sdarr/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.9.0" id="sdarr-090">sdarr 0.9.0<a class="anchor" aria-label="anchor" href="#sdarr-090"></a></h2>
+<div class="section level3">
+<h3 id="new-features-0-9-0">New features<a class="anchor" aria-label="anchor" href="#new-features-0-9-0"></a></h3>
+<ul><li>Added the parameter <code>interval.exponent</code> to <code><a href="../reference/fit_ramberg_osgood.html">fit_ramberg_osgood()</a></code> to find the exponent within another range of plastic deformation than the yield point. By default, both are found within <code>interval</code> as before.</li>
+<li>
+<code><a href="../reference/fit_ramberg_osgood.html">fit_ramberg_osgood()</a></code> gives a warning instead of an error, when the exponent can not be determined, e.g. for noisy data. The yield point is still given. An error is only given, when the yield point can not be determined by the offset method either.</li>
+<li>The number of points used for the exponent is given in the results of <code><a href="../reference/fit_ramberg_osgood.html">fit_ramberg_osgood()</a></code> (<code>Num.Obs.exponent</code>).</li>
+<li>Added an article on the validation with the TENSTAND datafiles of the National Physical Laboratory (NPL).</li>
+</ul></div>
+<div class="section level3">
+<h3 id="other-changes-0-9-0">Other changes<a class="anchor" aria-label="anchor" href="#other-changes-0-9-0"></a></h3>
+<ul><li>Confidence intervals were removed from the results of <code><a href="../reference/sdar.html">sdar()</a></code>, <code><a href="../reference/sdar_downsample.html">sdar_downsample()</a></code>, and <code><a href="../reference/sdar_lazy.html">sdar_lazy()</a></code> (all columns ending with <code>.conf.low</code> and <code>.conf.high</code>). They are not required by ASTM E3076-18 and did not consider the uncertainty of the fit range, so they were far too narrow to describe the uncertainty of the slope.</li>
+<li>The package stringr is not required anymore.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.8.0" id="sdarr-080">sdarr 0.8.0<a class="anchor" aria-label="anchor" href="#sdarr-080"></a></h2>
 <div class="section level3">

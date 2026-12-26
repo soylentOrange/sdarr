@@ -60,6 +60,9 @@ the plots of the SDAR-algorithm are available as well. Its `final.fit`
 is the Ramberg-Osgood fit, use `autoplot(result$sdar)` for the final fit
 of the linear region.
 
+There is no `"regression"`, when the yield point is only available by
+the offset method.
+
 ## Examples
 
 ``` r

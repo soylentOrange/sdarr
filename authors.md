@@ -13,13 +13,13 @@ Source:
 [`DESCRIPTION`](https://github.com/soylentOrange/sdarr/blob/main/DESCRIPTION)
 
 Wendlandt R (2026). *sdarr: Slope Determination by Analysis of
-Residuals*. R package version 0.8.0,
+Residuals*. R package version 0.9.0,
 <https://soylentorange.github.io/sdarr/>.
 
     @Manual{,
       title = {sdarr: Slope Determination by Analysis of Residuals},
       author = {Robert Wendlandt},
       year = {2026},
-      note = {R package version 0.8.0},
+      note = {R package version 0.9.0},
       url = {https://soylentorange.github.io/sdarr/},
     }

@@ -1,5 +1,38 @@
 # Changelog
 
+## sdarr 0.9.0
+
+### New features
+
+- Added the parameter `interval.exponent` to
+  [`fit_ramberg_osgood()`](https://soylentorange.github.io/sdarr/reference/fit_ramberg_osgood.md)
+  to find the exponent within another range of plastic deformation than
+  the yield point. By default, both are found within `interval` as
+  before.
+- [`fit_ramberg_osgood()`](https://soylentorange.github.io/sdarr/reference/fit_ramberg_osgood.md)
+  gives a warning instead of an error, when the exponent can not be
+  determined, e.g. for noisy data. The yield point is still given. An
+  error is only given, when the yield point can not be determined by the
+  offset method either.
+- The number of points used for the exponent is given in the results of
+  [`fit_ramberg_osgood()`](https://soylentorange.github.io/sdarr/reference/fit_ramberg_osgood.md)
+  (`Num.Obs.exponent`).
+- Added an article on the validation with the TENSTAND datafiles of the
+  National Physical Laboratory (NPL).
+
+### Other changes
+
+- Confidence intervals were removed from the results of
+  [`sdar()`](https://soylentorange.github.io/sdarr/reference/sdar.md),
+  [`sdar_downsample()`](https://soylentorange.github.io/sdarr/reference/sdar_downsample.md),
+  and
+  [`sdar_lazy()`](https://soylentorange.github.io/sdarr/reference/sdar_lazy.md)
+  (all columns ending with `.conf.low` and `.conf.high`). They are not
+  required by ASTM E3076-18 and did not consider the uncertainty of the
+  fit range, so they were far too narrow to describe the uncertainty of
+  the slope.
+- The package stringr is not required anymore.
+
 ## sdarr 0.8.0
 
 ### Breaking changes

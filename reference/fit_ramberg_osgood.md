@@ -17,6 +17,7 @@ fit_ramberg_osgood(
   plot = TRUE,
   offset = 0.002,
   interval = c(0.8, 1.25),
+  interval.exponent = interval,
   sdar.result = NULL,
   ...,
   definition.data = "unspecified",
@@ -49,6 +50,12 @@ fit_ramberg_osgood(
 
   Range of plastic deformation used for fitting, given as multiples of
   `offset`.
+
+- interval.exponent:
+
+  Range of plastic deformation used for finding the exponent, given as
+  multiples of `offset`. Defaults to `interval`, i.e. yield point and
+  exponent are found by the same linear regression.
 
 - sdar.result:
 
@@ -87,9 +94,10 @@ A list containing
   Ramberg and Osgood, `slope`, `intercept`, `offset`, the yield point by
   the conventional offset method (`yield.y.offset`, the first
   intersection of the data with the shifted elastic line, `NA` when
-  there is none), the residual standard deviation of the fit
-  (`residual.sd`, relative to y), the number of points used
-  (`Num.Obs.fit`), and the definition of stress and strain,
+  there is none), the residual standard deviation of the fit for the
+  yield point (`residual.sd`, relative to y), the number of points used
+  for the yield point (`Num.Obs.fit`) and for the exponent
+  (`Num.Obs.exponent`), and the definition of stress and strain,
 
 - `fun`: the fitted equation as function of y, returning x,
 
@@ -120,9 +128,21 @@ fit range of the linear region and beyond the maximum of y is not used.
 Finding the constants by linear regression of logarithmic values was
 already suggested by Ramberg and Osgood, see also Gabauer (2000).
 
-The exponent describes the hardening in the vicinity of the yield point.
-Use a wider `interval`, when the behavior at larger strains is of
-interest.
+The exponent describes the hardening in the vicinity of the yield point
+and depends on the range used for fitting, as the Ramberg-Osgood
+equation is an approximation. It is also sensitive to noise, when the
+range is narrow. Use a wider `interval`, e.g. `c(0.5, 2)`, for noisy
+data. When the behavior at larger strains is of interest, set
+`interval.exponent` only: The yield point is found within `interval` as
+before. The exponent is then found by a robust linear regression through
+this yield point for all points with a plastic deformation within
+`interval.exponent * offset`.
+
+A warning is given, when the exponent can not be determined, i.e. when
+no hardening is found or when there are less than five points within the
+range. The exponent is `NA` in this case. With less than five points
+within `interval`, only the yield point by the conventional offset
+method is available.
 
 The intercept of the linear region (e.g. caused by a preload or a toe
 region) is considered by shifting the x-values, i.e. y-values are
@@ -235,6 +255,57 @@ result <- fit_ramberg_osgood(Al_6060_T66, strain, stress)
 result$fun(c(50, 160, 200))
 #> [1] 0.000724645 0.004318914 0.034356378
 
+# use a wider range for the exponent only
+fit_ramberg_osgood(Al_6060_T66, strain, stress,
+  interval.exponent = c(0.5, 10), plot = FALSE
+)$ramberg_osgood
+#> Determination of Slope in the Linear Region of a Test Record:
+#> SDAR-algorithm
+#>   Data Quality Metric: Digital Resolution
+#>     x
+#>       Relative x-Resolution:   0.333333333333333
+#>       % at this resolution:    0
+#>       % in zeroth bin:         100
+#>       --> pass
+#>     y
+#>       Relative y-Resolution:   0.333333333333333
+#>       % at this resolution:    0
+#>       % in zeroth bin:         100
+#>       --> pass
+#>   Data Quality Metric: Noise
+#>     x
+#>       Relative x-Noise:        1.12100445301896e-14
+#>       --> pass
+#>     y
+#>       Relative y-Noise:        0.0426982174918504
+#>       --> pass
+#>   Fit Quality Metric: Curvature
+#>     1st Quartile
+#>       Relative Residual Slope: 0.00128227329645432
+#>       Number of Points:        53
+#>       --> pass
+#>     4th Quartile
+#>       Relative Residual Slope: -0.00380557714332621
+#>       Number of Points:        53
+#>       --> pass
+#>   Fit Quality Metric: Fit Range
+#>       relative fit range:      0.694456928838951
+#>       --> pass
+#>   Un-normalized fit
+#>       Final Slope:             68999.0838352101 MPa
+#>       True Intercept:          0.000240403838029829 MPa
+#>       y-Range:                 0 MPa - 70.0796922477015 MPa
+#> Ramberg-Osgood fitting:
+#>       Yield Point:             159.999704104355 MPa
+#>       Exponent n:              12.3498323555434
+#>       Points used for fitting: 201
+#>       Points used for n:       4014
+#>       Yield Point (offset):    160.000938649112 MPa
+#>    yield.y exponent            K    slope    intercept offset yield.y.offset
+#> 1 159.9997 12.34983 6.909259e+29 68999.08 0.0002404038  0.002       160.0009
+#>    residual.sd Num.Obs.fit Num.Obs.exponent  definition
+#> 1 3.094998e-05         201             4014 unspecified
+
 # four-point bending test (force and displacement) with a center span of 34 mm
 plate <- synthesize_ramberg_osgood(
   slope = 49, yield.y = 131, exponent = 10.6, ultimate.y = 190,
@@ -286,6 +357,6 @@ fit_ramberg_osgood(plate, displacement, force, offset = 0.002 * 34)$ramberg_osgo
 
 #>    yield.y exponent            K    slope intercept offset yield.y.offset
 #> 1 131.0212 10.62076 1.975385e-06 48.99738  5.001107  0.068       131.0017
-#>    residual.sd Num.Obs.fit  definition
-#> 1 0.0001526186         322 unspecified
+#>    residual.sd Num.Obs.fit Num.Obs.exponent  definition
+#> 1 0.0001526186         322              322 unspecified
 ```

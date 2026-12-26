@@ -61,7 +61,8 @@ sdar_result <- E3076_DS1_2018 %>%
 #>       y-Range:                 5.456632 kN - 14.35957 kN
 ```
 
-![](sdarr_validation_files/figure-html/sdar_check_plot-1.png)
+Result of the SDAR-algorithm: The final slope is 328.11 kN/mm with a
+true intercept of -0.03761 kN. The fit range is 5.457 kN to 14.36 kN.
 
 The report according to chapter 7 of the standard is created with
 [`sdar_report()`](https://soylentorange.github.io/sdarr/reference/sdar_report.md).
@@ -73,7 +74,7 @@ sdar_report(sdar_result, specimen = "File 01")
 #> Slope Determination in the Linear Region of a Test Record (ASTM E3076-18)
 #> 
 #> Lab:      
-#> Date:     2026-12-25
+#> Date:     2026-12-26
 #> Specimen: File 01
 #> 
 #> Digital Resolution
@@ -109,7 +110,7 @@ sdar_report(sdar_result, specimen = "File 01")
 #> * All quality metrics passed.
 #> * Procedure according to ASTM E3076-18.
 #> * The offset point was set to 15 % of the maximum y-value.
-#> * Analyzed with R-package sdarr, version 0.8.0.
+#> * Analyzed with R-package sdarr, version 0.9.0.
 ```
 
 ### Validation Result of the standard SDAR-algorithm (sdar)
@@ -200,7 +201,9 @@ lazy_result <- E3076_DS1_2018 %>%
 #>       y-Range:                 4.988015 kN - 14.55799 kN
 ```
 
-![](sdarr_validation_files/figure-html/sdar.lazy_check_plot-1.png)
+Result of the random sub-sampling SDAR-algorithm: The final slope is
+328.41 kN/mm with a true intercept of -0.05071 kN. The fit range is
+4.988 kN to 14.558 kN.
 
 ### Validation Result of the Random Sub-sampling Modification of the SDAR-algorithm (sdar_lazy)
 
@@ -212,15 +215,11 @@ are not identical to the results given in [ASTM
 E3076-18](https://doi.org/10.1520/E3076-18) or the results from [NIST
 Technical Note 2050 by E. Lucon](https://doi.org/10.6028/NIST.TN.2050).
 
-However, when considering the 95% confidence interval of the final
-fitting (not mentioned in the ASTM E3076, but additionally calculated
-from the final linear regression of the data in
-[`sdar()`](https://soylentorange.github.io/sdarr/reference/sdar.md) and
-[`sdar_lazy()`](https://soylentorange.github.io/sdarr/reference/sdar_lazy.md)).
-The final slope of the lazy variant (328.41 kN/mm) is well in line with
-the standard variant (95%-CI: \[327.44 kn/mm, 328.78 kN/mm\]).
-Similarly, the true intercept of the lazy variant (-50.7 N) is well in
-line with the standard variant (95%-CI: \[-58.7 N, -16.5 N\]).  
+However, the differences are small. The final slope of the lazy variant
+(328.41 kN/mm) deviates by 0.09% from the standard variant (328.11
+kN/mm). The true intercept of the lazy variant is -50.7 N, compared to
+-37.6 N for the standard variant.
+
 As the fitting range is estimated prior to finding a linear regression
 in
 [`sdar_lazy()`](https://soylentorange.github.io/sdarr/reference/sdar_lazy.md),
@@ -229,10 +228,8 @@ resulting in slightly deviating final results. Comparing the regression
 curves of
 [`sdar_lazy()`](https://soylentorange.github.io/sdarr/reference/sdar_lazy.md)
 and [`sdar()`](https://soylentorange.github.io/sdarr/reference/sdar.md)
-in the plot below (plotted with the 95%-CI from
-[`sdar()`](https://soylentorange.github.io/sdarr/reference/sdar.md)),
-you see that there is practically no difference (zoom in …a lot… to see
-a difference).
+in the plot below, you see that there is practically no difference (zoom
+in …a lot… to see a difference).
 
 | Parameter/result                     | ASTM E3076 | Excel spreadsheet | sdar_lazy |
 |:-------------------------------------|:----------:|:-----------------:|:---------:|
@@ -251,28 +248,6 @@ a difference).
 Table 2: Result comparison for the random sub-sampling SDAR-algorithm
 {.table .table .table-striped
 style="margin-left: auto; margin-right: auto;"}
-
-    #> Warning in .local(x, ...): No method asJSON S3 class: formula
-    #> Warning in .local(x, ...): No method asJSON S3 class: formula
-    #> Warning in .local(x, ...): No method asJSON S3 class: formula
-    #> Warning in .local(x, ...): No method asJSON S3 class: formula
-    #> Warning in .local(x, ...): No method asJSON S3 class: formula
-    #> Warning in .local(x, ...): No method asJSON S3 class: formula
-    #> Warning in .local(x, ...): No method asJSON S3 class: formula
-    #> Warning in .local(x, ...): No method asJSON S3 class: formula
-    #> Warning in .local(x, ...): No method asJSON S3 class: formula
-    #> Warning in .local(x, ...): No method asJSON S3 class: formula
-    #> Warning in .local(x, ...): No method asJSON S3 class: formula
-    #> Warning in .local(x, ...): No method asJSON S3 class: formula
-    #> Warning in .local(x, ...): No method asJSON S3 class: formula
-    #> Warning in .local(x, ...): No method asJSON S3 class: formula
-    #> Warning in .local(x, ...): No method asJSON S3 class: formula
-    #> Warning in .local(x, ...): No method asJSON S3 class: formula
-    #> Warning in .local(x, ...): No method asJSON S3 class: formula
-    #> Warning in .local(x, ...): No method asJSON S3 class: formula
-    #> Warning in .local(x, ...): No method asJSON S3 class: formula
-    #> Warning in .local(x, ...): No method asJSON S3 class: formula
-    #> Warning in .local(x, ...): No method asJSON S3 class: formula
 
 ## Validation of the Deterministic Sub-Sampling Modification of the SDAR-algorithm (sdar_downsample)
 
@@ -365,18 +340,18 @@ the sub-sampling modifications.
 
 | Resolution (multiple) | Function | Points in search range | Time (in s) | Slope (in kN/mm) | Max. deviation from sdar() (in %) | Identical to sdar() |
 |:--:|:---|:--:|:--:|:--:|:--:|:--:|
-| 2 | sdar | 442 | 0.040 | 331.10 | 0.000 | 10 of 10 |
-| 2 | sdar_downsample | 442 | 0.031 | 331.10 | 0.000 | 10 of 10 |
-| 2 | sdar_lazy | 442 | 0.413 | 330.87 | 1.039 | 0 of 10 |
-| 5 | sdar | 1102 | 0.082 | 331.59 | 0.000 | 10 of 10 |
-| 5 | sdar_downsample | 1102 | 0.032 | 331.59 | 0.000 | 10 of 10 |
-| 5 | sdar_lazy | 1102 | 0.428 | 330.64 | 0.628 | 0 of 10 |
-| 10 | sdar | 2198 | 0.216 | 331.59 | 0.000 | 10 of 10 |
-| 10 | sdar_downsample | 2198 | 0.034 | 331.59 | 0.000 | 10 of 10 |
-| 10 | sdar_lazy | 2198 | 0.453 | 330.89 | 0.346 | 0 of 10 |
-| 20 | sdar | 4417 | 0.653 | 331.62 | 0.000 | 10 of 10 |
-| 20 | sdar_downsample | 4417 | 0.040 | 331.62 | 0.000 | 10 of 10 |
-| 20 | sdar_lazy | 4417 | 0.491 | 330.68 | 0.690 | 0 of 10 |
+| 2 | sdar | 442 | 0.032 | 331.10 | 0.000 | 10 of 10 |
+| 2 | sdar_downsample | 442 | 0.023 | 331.10 | 0.000 | 10 of 10 |
+| 2 | sdar_lazy | 442 | 0.317 | 330.87 | 1.039 | 0 of 10 |
+| 5 | sdar | 1102 | 0.070 | 331.59 | 0.000 | 10 of 10 |
+| 5 | sdar_downsample | 1102 | 0.024 | 331.59 | 0.000 | 10 of 10 |
+| 5 | sdar_lazy | 1102 | 0.318 | 330.64 | 0.628 | 0 of 10 |
+| 10 | sdar | 2198 | 0.168 | 331.59 | 0.000 | 10 of 10 |
+| 10 | sdar_downsample | 2198 | 0.025 | 331.59 | 0.000 | 10 of 10 |
+| 10 | sdar_lazy | 2198 | 0.357 | 330.89 | 0.346 | 0 of 10 |
+| 20 | sdar | 4417 | 0.544 | 331.62 | 0.000 | 10 of 10 |
+| 20 | sdar_downsample | 4417 | 0.028 | 331.62 | 0.000 | 10 of 10 |
+| 20 | sdar_lazy | 4417 | 0.385 | 330.68 | 0.690 | 0 of 10 |
 
 Table 4: Speed and accuracy for the up-sampled Reference Data Set (mean
 of 10 realizations) {.table .table .table-striped
@@ -403,7 +378,7 @@ materials <- list(
   "Titanium grade 1" = list(slope = 105000, yield.y = 170, ultimate.y = 240, ultimate.x = 0.24)
 )
 
-lapply(names(materials), function(name) {
+slopes <- lapply(names(materials), function(name) {
   data <- do.call(synthesize_test_data,
                   c(materials[[name]], list(enob.x = 16, enob.y = 20)))
   slope <- function(definition) {
@@ -415,15 +390,13 @@ lapply(names(materials), function(name) {
              "Engineering" = round(slope("engineering")),
              "True" = round(slope("true")))
 }) %>%
-  purrr::list_rbind() %>%
-  kableExtra::kbl(caption = "Table 5: Young's modulus (in MPa) in terms of engineering and true values") %>%
-  kableExtra::kable_styling(bootstrap_options = c("striped"))
+  purrr::list_rbind()
 ```
 
-| Material         |  Input | Engineering |   True |
-|:-----------------|-------:|------------:|-------:|
-| EN AW-6060-T66   |  69000 |       69000 |  69163 |
-| Titanium grade 1 | 105000 |      105000 | 105182 |
+| Material         | Input  | Engineering | True   |
+|------------------|--------|-------------|--------|
+| EN AW-6060-T66   | 69000  | 69000       | 69163  |
+| Titanium grade 1 | 105000 | 105000      | 105182 |
 
 Table 5: Young’s modulus (in MPa) in terms of engineering and true
 values {.table .table .table-striped
@@ -465,19 +438,6 @@ with a slope of 69 GPa, 40 test records each) {.table .table
 
 A relative noise above 1 fails the data quality check of ASTM E3076-18,
 whether smoothing is used or not.
-
-## A Note on Confidence Intervals
-
-The confidence intervals given in the results are the ones of the final
-linear regression. They assume that the fit range is known and that a
-line is the correct model within this range. Neither the uncertainty of
-selecting the fit range nor a systematic deviation from linearity is
-considered. Hence, the intervals must not be interpreted as the
-uncertainty of the Young’s modulus.
-
-In a simulation with 100 synthetic test records (slope of 69 GPa and
-noise in y-values), 2 of the 95% confidence intervals contained the
-slope. The mean deviation of the slope was -0.21 %.
 
 ## Conclusions
 

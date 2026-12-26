@@ -82,9 +82,14 @@ data shortly after the onset of yielding for the yield strength, but the
 whole curve for the exponent \[[5](#references)\]. Consequently, the
 exponent provided by
 [`fit_ramberg_osgood()`](https://soylentorange.github.io/sdarr/reference/fit_ramberg_osgood.md)
-describes the hardening in the vicinity of the yield point. Use a wider
-`interval` and check the resulting curve, when the behavior at larger
-strains is of interest.
+describes the hardening in the vicinity of the yield point. When the
+behavior at larger strains is of interest, use `interval.exponent` to
+set a wider range for the exponent only and check the resulting curve.
+The yield point is then still found in its vicinity and the exponent is
+given by a robust linear regression through this yield point. See the
+article on the [validation with the TENSTAND
+datafiles](https://soylentorange.github.io/sdarr/articles/tenstand_validation.html)
+for the influence of the range on the results of real tensile tests.
 
 > **Sidenote:** The conventional offset method looks for the
 > intersection between the measured data and the elastic line, which is
@@ -137,7 +142,8 @@ using the parameter `sdar.result`. The results are given in table 1.
 | Exponent n                            | 12.35 |  12.29 |
 | Yield Point by offset method (in MPa) |   160 | 160.07 |
 
-Table 1: Results for the synthetic tensile test {.table}
+Table 1: Results for the synthetic tensile test {.table .table
+.table-striped style="margin-left: auto; margin-right: auto;"}
 
 The plot functions provided with the results are
 [crated](https://github.com/r-lib/carrier), so you can call them
@@ -145,59 +151,54 @@ directly (e.g. `result$plots$final.fit()`), get them as ggplot2-graphics
 using
 [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html),
 or tap their environment to create your own graphic with ggplot2, see
-Fig. 1 for the linear regression according to [eq. (5)](#eq-5) and Fig.
-2 for the resulting curve.
+the plots below for the linear regression according to [eq. (5)](#eq-5)
+and for the resulting curve.
 
 ``` r
 
 plot.env <- rlang::fn_env(Al_6060_T66.result$plots$regression)
 
-ggplot(plot.env$plot.data, aes(x = x.log, y = y.log, color = "test record")) +
-  geom_line(linewidth = 1.5) +
+# line from the results of the linear regression
+plot.fit <- data.frame(x.log = c(-2, 2))
+plot.fit$y.log <- log(plot.env$yield.y) + plot.fit$x.log / plot.env$exponent
+
+# show the range next to the yield point only
+plot.data <- subset(plot.env$plot.data, abs(x.log) <= 2)
+
+ggplot(plot.data, aes(x = x.log, y = y.log, color = "test record")) +
+  geom_line() +
   geom_point(data = plot.env$data.used, aes(color = "used data")) +
-  geom_abline(aes(color = "robust linear regression",
-                  slope = 1 / plot.env$exponent,
-                  intercept = log(plot.env$yield.y)), key_glyph = "path") +
+  geom_line(data = plot.fit, aes(color = "robust linear regression")) +
   geom_point(data = data.frame(x.log = 0, y.log = log(plot.env$yield.y)),
-             aes(color = "yield point"), size = 3) +
-  coord_cartesian(xlim = plot.env$plot.xlim, ylim = plot.env$plot.ylim) +
-  guides(color = guide_legend(override.aes = list(
-    shape = c(NA, NA, 19, 19), linetype = c("solid", "solid", "blank", "blank")))) +
+             aes(color = "yield point")) +
   theme_bw() +
-  labs(x = expression(ln(epsilon[plastic] / 0.002)), y = expression(ln(sigma)),
-       color = NULL)
+  labs(title = "Yield Point Estimation by Ramberg-Osgood Fitting",
+       x = "ln(plastic strain / 0.002)", y = "ln(stress)")
 ```
-
-![Fig. 1: Yield point estimation by Ramberg-Osgood
-fitting](ramberg_osgood_files/figure-html/tensile-regression-1.png)
-
-Fig. 1: Yield point estimation by Ramberg-Osgood fitting
 
 ``` r
 
 plot.env <- rlang::fn_env(Al_6060_T66.result$plots$final.fit)
 
-ggplot(plot.env$plot.data, aes(x = x.data, y = y.data, color = "test record")) +
-  geom_line(linewidth = 1.5) +
-  geom_line(data = plot.env$data.fit,
-            aes(x = x.fit, y = y.fit, color = "Ramberg-Osgood fit")) +
-  geom_abline(aes(color = "shifted elastic line", slope = plot.env$slope,
-                  intercept = plot.env$intercept - plot.env$slope * plot.env$offset),
-              linetype = "dashed", key_glyph = "path") +
+# show the beginning of the test record only
+plot.data <- subset(plot.env$plot.data, x.data <= 0.02)
+plot.fit <- subset(plot.env$data.fit, x.fit <= 0.02)
+
+# elastic line, shifted by the offset
+plot.elastic <- data.frame(y.data = c(0, max(plot.data$y.data)))
+plot.elastic$x.data <- (plot.elastic$y.data - plot.env$intercept) / plot.env$slope +
+  plot.env$offset
+
+ggplot(plot.data, aes(x = x.data, y = y.data, color = "test record")) +
+  geom_line() +
+  geom_line(data = plot.fit, aes(x = x.fit, y = y.fit, color = "Ramberg-Osgood fit")) +
+  geom_line(data = plot.elastic, aes(color = "shifted elastic line"), linetype = "dashed") +
   geom_point(data = data.frame(x.data = plot.env$yield.x, y.data = plot.env$yield.y),
-             aes(color = "yield point"), size = 3) +
-  coord_cartesian(xlim = c(0, 0.02), ylim = c(0, 200)) +
-  guides(color = guide_legend(override.aes = list(
-    shape = c(NA, NA, NA, 19), linetype = c("solid", "dashed", "solid", "blank")))) +
+             aes(color = "yield point")) +
   theme_bw() +
-  labs(x = "strain", y = "stress (in MPa)", color = NULL)
+  labs(title = "Ramberg-Osgood Fit for the Synthetic Tensile Test",
+       x = "strain", y = "stress (in MPa)")
 ```
-
-![Fig. 2: Ramberg-Osgood fit and yield point for the synthetic tensile
-test](ramberg_osgood_files/figure-html/tensile-curve-1.png)
-
-Fig. 2: Ramberg-Osgood fit and yield point for the synthetic tensile
-test
 
 ### Material Parameters for Finite Element Analysis
 
@@ -255,7 +256,8 @@ material$plastic.strain <- material$strain - material$stress / E.true
 |        0.01850 |                196.1 |
 |        0.04870 |                219.1 |
 
-Table 2: Tabular data for multilinear isotropic hardening {.table}
+Table 2: Tabular data for multilinear isotropic hardening {.table .table
+.table-striped style="margin-left: auto; margin-right: auto;"}
 
 > **Sidenote:** The Ramberg-Osgood equation can not describe a curve
 > exactly in both, engineering and true values. When fitting true
@@ -319,12 +321,6 @@ zero force. This is considered by the intercept of the linear region
 constant error instead, e.g. as the load cell was not tared, it has to
 be corrected beforehand.
 
-![Fig. 3: Ramberg-Osgood fit and yield point for the synthetic bending
-test](ramberg_osgood_files/figure-html/bending-curve-1.png)
-
-Fig. 3: Ramberg-Osgood fit and yield point for the synthetic bending
-test
-
 ## Accuracy for Noisy Data
 
 The yield point depends on the slope found by the SDAR-algorithm. For
@@ -345,10 +341,28 @@ each.
 |       0.93       |   0    | -0.34 (0.14) |        0.02 (0.02) |     0.33 (2.30) |
 |       0.94       |  auto  | -0.17 (0.13) |        0.01 (0.02) |     0.09 (2.08) |
 
-Table 3: Deviation from the input parameters, mean (SD) {.table}
+Table 3: Deviation from the input parameters, mean (SD) {.table .table
+.table-striped style="margin-left: auto; margin-right: auto;"}
 
 A relative noise above 1 indicates excessive noise according to ASTM
 E3076-18.
+
+The default `interval` contains few data points only, so the exponent is
+sensitive to noise. Table 4 shows the effect of a wider range for the
+highest level of noise. As the synthetic test records follow the
+Ramberg-Osgood equation exactly, there is no drawback in using a wide
+range here. For real materials, the yield point may be affected by a
+wide `interval`, as the equation is an approximation only.
+
+| Range of plastic deformation | Yield Point (in %) | Exponent (in %) |
+|:---|---:|---:|
+| interval = c(0.8, 1.25) | -0.01 (0.04) | -0.16 (2.27) |
+| interval = c(0.5, 2) | 0.00 (0.03) | -0.06 (0.52) |
+| interval = c(0.8, 1.25), interval.exponent = c(0.5, 10) | -0.01 (0.04) | -0.09 (0.23) |
+
+Table 4: Deviation from the input parameters for noisy data, mean (SD)
+{.table .table .table-striped
+style="margin-left: auto; margin-right: auto;"}
 
 ## Report
 
@@ -364,7 +378,7 @@ sdar_report(plate.result, specimen = "Plate 1", lab = "My Lab")
 #> Slope Determination in the Linear Region of a Test Record (ASTM E3076-18)
 #> 
 #> Lab:      My Lab
-#> Date:     2026-12-25
+#> Date:     2026-12-26
 #> Specimen: Plate 1
 #> 
 #> Digital Resolution
@@ -406,7 +420,7 @@ sdar_report(plate.result, specimen = "Plate 1", lab = "My Lab")
 #> * All quality metrics passed.
 #> * Procedure according to ASTM E3076-18.
 #> * The offset point was set to 15 % of the maximum y-value.
-#> * Analyzed with R-package sdarr, version 0.8.0.
+#> * Analyzed with R-package sdarr, version 0.9.0.
 ```
 
 ## Nomenclature

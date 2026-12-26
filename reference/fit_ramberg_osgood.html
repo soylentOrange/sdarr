@@ -17,7 +17,7 @@ linear region is determined by sdar() beforehand."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">sdarr</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -30,6 +30,7 @@ linear region is determined by sdar() beforehand."></head><body>
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/ramberg_osgood.html">Yield Point and Ramberg-Osgood Fitting</a></li>
     <li><a class="dropdown-item" href="../articles/sdarr_validation.html">Validation against Reference Data Set</a></li>
+    <li><a class="dropdown-item" href="../articles/tenstand_validation.html">Validation with the TENSTAND Datafiles</a></li>
     <li><a class="dropdown-item" href="../articles/speed_improvment.html">Speed Benchmarking the SDAR-algorithm</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -65,6 +66,7 @@ linear region is determined by <code><a href="sdar.html">sdar()</a></code> befor
 <span>  plot <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  offset <span class="op">=</span> <span class="fl">0.002</span>,</span>
 <span>  interval <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.8</span>, <span class="fl">1.25</span><span class="op">)</span>,</span>
+<span>  interval.exponent <span class="op">=</span> <span class="va">interval</span>,</span>
 <span>  sdar.result <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  <span class="va">...</span>,</span>
 <span>  definition.data <span class="op">=</span> <span class="st">"unspecified"</span>,</span>
@@ -100,6 +102,12 @@ within data.</p></dd>
 multiples of <code>offset</code>.</p></dd>
 
 
+<dt id="arg-interval-exponent">interval.exponent<a class="anchor" aria-label="anchor" href="#arg-interval-exponent"></a></dt>
+<dd><p>Range of plastic deformation used for finding the
+exponent, given as multiples of <code>offset</code>. Defaults to <code>interval</code>, i.e. yield
+point and exponent are found by the same linear regression.</p></dd>
+
+
 <dt id="arg-sdar-result">sdar.result<a class="anchor" aria-label="anchor" href="#arg-sdar-result"></a></dt>
 <dd><p>Result of <code><a href="sdar.html">sdar()</a></code>, <code><a href="sdar_downsample.html">sdar_downsample()</a></code>, or <code><a href="sdar_lazy.html">sdar_lazy()</a></code>
 for the same data. <code><a href="sdar.html">sdar()</a></code> will be run, when not given.</p></dd>
@@ -127,8 +135,9 @@ exponent (<code>exponent</code>), the constant <code>K</code> of the original fo
 Ramberg and Osgood, <code>slope</code>, <code>intercept</code>, <code>offset</code>, the yield point by the
 conventional offset method (<code>yield.y.offset</code>, the first intersection of the
 data with the shifted elastic line, <code>NA</code> when there is none), the residual
-standard deviation of the fit (<code>residual.sd</code>, relative to y), the number of
-points used (<code>Num.Obs.fit</code>), and the definition of stress and strain,</p></li>
+standard deviation of the fit for the yield point (<code>residual.sd</code>, relative to
+y), the number of points used for the yield point (<code>Num.Obs.fit</code>) and for the
+exponent (<code>Num.Obs.exponent</code>), and the definition of stress and strain,</p></li>
 <li><p><code>fun</code>: the fitted equation as function of y, returning x,</p></li>
 <li><p><code>plots</code>: a list containing the crated plot-functions,</p></li>
 <li><p><code>sdar</code>: the result of the SDAR-algorithm.</p></li>
@@ -150,8 +159,18 @@ for all points with a plastic deformation within <code>interval * offset</code>.
 below the fit range of the linear region and beyond the maximum of y is not
 used. Finding the constants by linear regression of logarithmic values was
 already suggested by Ramberg and Osgood, see also Gabauer (2000).</p>
-<p>The exponent describes the hardening in the vicinity of the yield point. Use a
-wider <code>interval</code>, when the behavior at larger strains is of interest.</p>
+<p>The exponent describes the hardening in the vicinity of the yield point and
+depends on the range used for fitting, as the Ramberg-Osgood equation is an
+approximation. It is also sensitive to noise, when the range is narrow. Use a
+wider <code>interval</code>, e.g. <code>c(0.5, 2)</code>, for noisy data. When the behavior at larger
+strains is of interest, set <code>interval.exponent</code> only: The yield point is found
+within <code>interval</code> as before. The exponent is then found by a robust linear
+regression through this yield point for all points with a plastic deformation
+within <code>interval.exponent * offset</code>.</p>
+<p>A warning is given, when the exponent can not be determined, i.e. when no
+hardening is found or when there are less than five points within the range. The
+exponent is <code>NA</code> in this case. With less than five points within <code>interval</code>,
+only the yield point by the conventional offset method is available.</p>
 <p>The intercept of the linear region (e.g. caused by a preload or a toe region)
 is considered by shifting the x-values, i.e. y-values are assumed to be
 correct. If y-values have an offset instead (e.g. as the load cell was not
@@ -258,6 +277,57 @@ parameters of the Ramberg-Osgood equation.</p></div>
 <span class="r-in"><span><span class="va">result</span><span class="op">$</span><span class="fu">fun</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">50</span>, <span class="fl">160</span>, <span class="fl">200</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0.000724645 0.004318914 0.034356378</span>
 <span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># use a wider range for the exponent only</span></span></span>
+<span class="r-in"><span><span class="fu">fit_ramberg_osgood</span><span class="op">(</span><span class="va">Al_6060_T66</span>, <span class="va">strain</span>, <span class="va">stress</span>,</span></span>
+<span class="r-in"><span>  interval.exponent <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.5</span>, <span class="fl">10</span><span class="op">)</span>, plot <span class="op">=</span> <span class="cn">FALSE</span></span></span>
+<span class="r-in"><span><span class="op">)</span><span class="op">$</span><span class="va">ramberg_osgood</span></span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Determination of Slope in the Linear Region of a Test Record:</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> SDAR-algorithm</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>   Data Quality Metric: Digital Resolution</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>     x</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>       Relative x-Resolution:   0.333333333333333</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>       % at this resolution:    0</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>       % in zeroth bin:         100</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>       --&gt; pass</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>     y</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>       Relative y-Resolution:   0.333333333333333</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>       % at this resolution:    0</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>       % in zeroth bin:         100</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>       --&gt; pass</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>   Data Quality Metric: Noise</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>     x</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>       Relative x-Noise:        1.12100445301896e-14</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>       --&gt; pass</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>     y</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>       Relative y-Noise:        0.0426982174918504</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>       --&gt; pass</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>   Fit Quality Metric: Curvature</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>     1st Quartile</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>       Relative Residual Slope: 0.00128227329645432</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>       Number of Points:        53</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>       --&gt; pass</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>     4th Quartile</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>       Relative Residual Slope: -0.00380557714332621</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>       Number of Points:        53</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>       --&gt; pass</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>   Fit Quality Metric: Fit Range</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>       relative fit range:      0.694456928838951</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>       --&gt; pass</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>   Un-normalized fit</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>       Final Slope:             68999.0838352101 MPa</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>       True Intercept:          0.000240403838029829 MPa</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>       y-Range:                 0 MPa - 70.0796922477015 MPa</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Ramberg-Osgood fitting:</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>       Yield Point:             159.999704104355 MPa</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>       Exponent n:              12.3498323555434</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>       Points used for fitting: 201</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>       Points used for n:       4014</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>       Yield Point (offset):    160.000938649112 MPa</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    yield.y exponent            K    slope    intercept offset yield.y.offset</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 159.9997 12.34983 6.909259e+29 68999.08 0.0002404038  0.002       160.0009</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    residual.sd Num.Obs.fit Num.Obs.exponent  definition</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 3.094998e-05         201             4014 unspecified</span>
+<span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># four-point bending test (force and displacement) with a center span of 34 mm</span></span></span>
 <span class="r-in"><span><span class="va">plate</span> <span class="op">&lt;-</span> <span class="fu"><a href="synthesize_ramberg_osgood.html">synthesize_ramberg_osgood</a></span><span class="op">(</span></span></span>
 <span class="r-in"><span>  slope <span class="op">=</span> <span class="fl">49</span>, yield.y <span class="op">=</span> <span class="fl">131</span>, exponent <span class="op">=</span> <span class="fl">10.6</span>, ultimate.y <span class="op">=</span> <span class="fl">190</span>,</span></span>
@@ -309,8 +379,8 @@ parameters of the Ramberg-Osgood equation.</p></div>
 <span class="r-plt img"><img src="fit_ramberg_osgood-2.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    yield.y exponent            K    slope intercept offset yield.y.offset</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1 131.0212 10.62076 1.975385e-06 48.99738  5.001107  0.068       131.0017</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    residual.sd Num.Obs.fit  definition</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 0.0001526186         322 unspecified</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    residual.sd Num.Obs.fit Num.Obs.exponent  definition</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 0.0001526186         322              322 unspecified</span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
     </div>

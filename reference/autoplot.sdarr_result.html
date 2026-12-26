@@ -17,7 +17,7 @@ with plotly::ggplotly(). The package ggplot2 needs to be installed."></head><bod
 
     <a class="navbar-brand me-2" href="../index.html">sdarr</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -30,6 +30,7 @@ with plotly::ggplotly(). The package ggplot2 needs to be installed."></head><bod
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/ramberg_osgood.html">Yield Point and Ramberg-Osgood Fitting</a></li>
     <li><a class="dropdown-item" href="../articles/sdarr_validation.html">Validation against Reference Data Set</a></li>
+    <li><a class="dropdown-item" href="../articles/tenstand_validation.html">Validation with the TENSTAND Datafiles</a></li>
     <li><a class="dropdown-item" href="../articles/speed_improvment.html">Speed Benchmarking the SDAR-algorithm</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -96,6 +97,8 @@ resolution,</p></li>
 results. For <code><a href="fit_ramberg_osgood.html">fit_ramberg_osgood()</a></code>, the plots of the SDAR-algorithm are
 available as well. Its <code>final.fit</code> is the Ramberg-Osgood fit, use
 <code>autoplot(result$sdar)</code> for the final fit of the linear region.</p>
+<p>There is no <code>"regression"</code>, when the yield point is only available by the offset
+method.</p>
     </div>
 
     <div class="section level2">

@@ -65,25 +65,23 @@ For very large test records, the number of windows can be reduced:
 Synthetic test records resembling tensile testing of aluminium (EN
 AW-6060-T66) with a toe region and some minor noise in the stress data
 are created in different resolutions. The benchmark is run when creating
-this article, using one core. The processing time is given in Fig. 1 and
-table 1.
-
-Fig. 1: Processing time over the number of points in the search range
+this article, using one core. The processing time is given in the plot
+and in table 1.
 
 | Points in search range | Number of windows | Function | Time (in s) | Slope (in GPa) | Deviation from sdar() (in %) |
 |:--:|---:|:---|:--:|:--:|:--:|
-| 95 | 3,003 | sdar() | 0.025 | 68.999 | 0.0000 |
-| 95 | 3,003 | sdar_downsample() | 0.025 | 68.999 | 0.0000 |
-| 95 | 3,003 | sdar_lazy() | 0.217 | 68.999 | 0.0000 |
-| 377 | 46,056 | sdar() | 0.040 | 68.998 | 0.0000 |
-| 377 | 46,056 | sdar_downsample() | 0.030 | 68.998 | 0.0000 |
-| 377 | 46,056 | sdar_lazy() | 0.401 | 68.997 | -0.0010 |
-| 1501 | 723,003 | sdar() | 0.129 | 68.998 | 0.0000 |
-| 1501 | 723,003 | sdar_downsample() | 0.037 | 68.998 | 0.0000 |
-| 1501 | 723,003 | sdar_lazy() | 0.437 | 68.999 | 0.0008 |
-| 5992 | 11,498,410 | sdar() | 1.101 | 68.998 | 0.0000 |
-| 5992 | 11,498,410 | sdar_downsample() | 0.069 | 68.998 | 0.0000 |
-| 5992 | 11,498,410 | sdar_lazy() | 0.512 | 68.999 | 0.0012 |
+| 95 | 3,003 | sdar() | 0.018 | 68.999 | 0.0000 |
+| 95 | 3,003 | sdar_downsample() | 0.018 | 68.999 | 0.0000 |
+| 95 | 3,003 | sdar_lazy() | 0.165 | 68.999 | 0.0000 |
+| 377 | 46,056 | sdar() | 0.030 | 68.998 | 0.0000 |
+| 377 | 46,056 | sdar_downsample() | 0.022 | 68.998 | 0.0000 |
+| 377 | 46,056 | sdar_lazy() | 0.303 | 68.997 | -0.0010 |
+| 1501 | 723,003 | sdar() | 0.105 | 68.998 | 0.0000 |
+| 1501 | 723,003 | sdar_downsample() | 0.027 | 68.998 | 0.0000 |
+| 1501 | 723,003 | sdar_lazy() | 0.329 | 68.999 | 0.0008 |
+| 5992 | 11,498,410 | sdar() | 0.778 | 68.998 | 0.0000 |
+| 5992 | 11,498,410 | sdar_downsample() | 0.044 | 68.998 | 0.0000 |
+| 5992 | 11,498,410 | sdar_lazy() | 0.387 | 68.999 | 0.0012 |
 
 Table 1: Processing time and resulting slope {.table .table
 .table-striped style="margin-left: auto; margin-right: auto;"}
