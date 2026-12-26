@@ -37,6 +37,9 @@ The plots are the same as given by the plot-functions in \code{plots} of the
 results. For \code{fit_ramberg_osgood()}, the plots of the SDAR-algorithm are
 available as well. Its \code{final.fit} is the Ramberg-Osgood fit, use
 \code{autoplot(result$sdar)} for the final fit of the linear region.
+
+There is no \code{"regression"}, when the yield point is only available by the offset
+method.
 }
 \examples{
 \dontshow{if (requireNamespace("ggplot2", quietly = TRUE)) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}

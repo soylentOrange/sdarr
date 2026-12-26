@@ -16,6 +16,7 @@ CMD
 COP
 CT97
 de
+DEPC
 docx
 doi
 donttest
@@ -51,6 +52,7 @@ Lee
 lm
 ln
 LOBio
+Loveday
 Lucon
 Lüders
 M1
@@ -60,10 +62,12 @@ magrittr
 Mancini
 Massa
 Matusevich
+McEnteggart
 md
 MERCHANTABILITY
 MMPDS
 MPa
+MPE
 multilinear
 multisession
 NACA
@@ -88,11 +92,14 @@ rmd
 SDAR
 sdar
 Sidenote
+SMT
 SMT4
 strengths
 T66
 tangency
 tared
+Teddington
+TENSTAND
 tidyverse
 titanium
 toc
@@ -106,5 +113,7 @@ varepsilon
 Variational
 Vicario
 windows
+WP
+WP2
 XP
 Zosso

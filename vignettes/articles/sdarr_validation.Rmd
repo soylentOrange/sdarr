@@ -15,7 +15,9 @@ knitr::opts_chunk$set(
 library(sdarr)
 library(magrittr)
 library(ggplot2)
-library(plotly, include.only = c("ggplotly", "layout", "config"))
+
+# common appearance of plots and tables
+source("style.R")
 
 ```
 
@@ -109,8 +111,7 @@ E3076_DS1_2018 %>% {
          x = "extensometer (in mm)",
          y = "force (in kN)")
 } %>%
-  ggplotly(dynamicTicks = TRUE, originalData = FALSE) %>%
-  config(displaylogo = FALSE, showSendToCloud = FALSE)
+  show_plot()
 ```
 
 # Validation of the standard SDAR-algorithm (sdar) {#link_to_standard_sdar}
@@ -122,7 +123,7 @@ sdar_result <- E3076_DS1_2018 %>%
     plot = FALSE, plotFun = TRUE)
 ```
 
-```{r sdar_check_plot, echo=FALSE, out.width = "100%"}
+```{r sdar_check_plot, echo=FALSE, message=FALSE, warning=FALSE, fig.height=4, fig.width=6}
 # show the plot of the final fit
 sdar_result %>% {
   # tap the environment of the crated plot-function
@@ -153,18 +154,12 @@ sdar_result %>% {
                    yintercept = plot.y.upperBound),
                linetype = "dashed",show.legend = TRUE) +
     theme_bw() +
-    labs(title = plot.main, x = plot.xlab, y = plot.ylab,
-         caption = paste0("Result of the SDAR-algorithm:",
-                          "\n\nFinal Slope: ",
-                          round(.$sdar$finalSlope, 2), " kN/mm",
-                          "\nTrue Intercept: ",
-                          round(.$sdar$trueIntercept, 5), " kN","
-                          \n\nFit Range: ",
-                          round(plot.y.lowerBound, 3), " kN - ",
-                          round(plot.y.upperBound, 3), " kN"))
-} %>% 
-  plot()
+    labs(title = plot.main, x = plot.xlab, y = plot.ylab)
+} %>%
+  show_plot()
 ```
+
+Result of the SDAR-algorithm: The final slope is `r round(as.numeric(sdar_result$sdar$finalSlope), 2)` kN/mm with a true intercept of `r round(as.numeric(sdar_result$sdar$trueIntercept), 5)` kN. The fit range is `r round(as.numeric(sdar_result$sdar$y.lowerBound), 3)` kN to `r round(as.numeric(sdar_result$sdar$y.upperBound), 3)` kN.
 
 The report according to chapter 7 of the standard is created with `sdar_report()`. It corresponds to the example report in appendix X1 of ASTM E3076-18.
 
@@ -225,10 +220,8 @@ sdar_result.table <- tibble::tibble("Parameter/result" = c("Relative x-resolutio
                                                paste0(round(sdar_result$sdar$y.upperBound %>% as.numeric(), 3))))
 
 sdar_result.table %>% 
-  kableExtra::kbl(align = c("l", "c", "c", "c"), escape = FALSE,
-                  caption = "Table 1: Result comparison for the standard SDAR-algorithm") %>%
-  kableExtra::kable_styling(bootstrap_options = c("striped")) %>%
-  kableExtra::row_spec(0, extra_css = "vertical-align:top;")
+  show_table(align = c("l", "c", "c", "c"), escape = FALSE,
+                  caption = "Table 1: Result comparison for the standard SDAR-algorithm")
 ```
 
 # Validation of the Random Sub-sampling Modification of the SDAR-algorithm (sdar_lazy) {#link_to_lazy_sdar}
@@ -246,7 +239,7 @@ lazy_result <- E3076_DS1_2018 %>%
     enforce_subsampling = TRUE)
 ```
 
-```{r sdar.lazy_check_plot, echo=FALSE, out.width = "100%"}
+```{r sdar.lazy_check_plot, echo=FALSE, message=FALSE, warning=FALSE, fig.height=4, fig.width=6}
 # show the plot of the final fit
 lazy_result %>% {
   # tap the environment of the crated plot-function
@@ -277,25 +270,28 @@ lazy_result %>% {
                    yintercept = plot.y.upperBound),
                linetype = "dashed",show.legend = TRUE) +
     theme_bw() +
-    labs(title = plot.main, x = plot.xlab, y = plot.ylab,
-         caption = paste0("Result of the random sub-sampling SDAR-algorithm:",
-                          "\n\nFinal Slope: ",
-                          round(.$sdar$finalSlope, 2), " kN/mm",
-                          "\nTrue Intercept: ",
-                          round(.$sdar$trueIntercept, 5), " kN","
-                          \n\nFit Range: ",
-                          round(plot.y.lowerBound, 3), " kN - ",
-                          round(plot.y.upperBound, 3), " kN"))
-} %>% 
-  plot()
+    labs(title = plot.main, x = plot.xlab, y = plot.ylab)
+} %>%
+  show_plot()
 ```
+
+Result of the random sub-sampling SDAR-algorithm: The final slope is `r round(as.numeric(lazy_result$sdar$finalSlope), 2)` kN/mm with a true intercept of `r round(as.numeric(lazy_result$sdar$trueIntercept), 5)` kN. The fit range is `r round(as.numeric(lazy_result$sdar$y.lowerBound), 3)` kN to `r round(as.numeric(lazy_result$sdar$y.upperBound), 3)` kN.
 
 ## Validation Result of the Random Sub-sampling Modification of the SDAR-algorithm (sdar_lazy)
 
 At first glimpse, the results (see the [verbose messages](#link_to_lazy_sdar) and table 2) of the analysis using the random sub-sampling variant of the SDAR-algorithm `sdar_lazy()` are not identical to the results given in [ASTM E3076-18](https://doi.org/10.1520/E3076-18) or the results from [NIST Technical Note 2050 by E. Lucon](https://doi.org/10.6028/NIST.TN.2050).  
   
-However, when considering the 95% confidence interval of the final fitting (not mentioned in the ASTM E3076, but additionally calculated from the final linear regression of the data in `sdar()` and `sdar_lazy()`). The final slope of the lazy variant (`r paste0(round(lazy_result$sdar$finalSlope %>% as.numeric(), 2), " kN/mm")`) is well in line with the standard variant (95%-CI: `r paste0("[", round(sdar_result$sdar$finalSlope.conf.low %>% as.numeric(), 2), " kn/mm, ", round(sdar_result$sdar$finalSlope.conf.high %>% as.numeric(), 2), " kN/mm]")`). Similarly, the true intercept of the lazy variant (`r paste0(round(lazy_result$sdar$trueIntercept %>% as.numeric() * 1000, 1), " N")`) is well in line with the standard variant (95%-CI: `r paste0("[", round(sdar_result$sdar$trueIntercept.conf.low %>% as.numeric() * 1000, 1), " N, ", round(sdar_result$sdar$trueIntercept.conf.high %>% as.numeric() * 1000, 1), " N]")`).  
-As the fitting range is estimated prior to finding a linear regression in `sdar_lazy()`, there is a minor difference in the y-range of the final fits that is resulting in slightly deviating final results. Comparing the regression curves of `sdar_lazy()` and `sdar()` in the plot below (plotted with the 95%-CI from `sdar()`), you see that there is practically no difference (zoom in ...a lot... to see a difference).
+```{r lazy_deviation, include=FALSE}
+# difference of the lazy variant to the standard variant
+slope.standard <- as.numeric(sdar_result$sdar$finalSlope)
+slope.lazy <- as.numeric(lazy_result$sdar$finalSlope)
+intercept.standard <- as.numeric(sdar_result$sdar$trueIntercept) * 1000
+intercept.lazy <- as.numeric(lazy_result$sdar$trueIntercept) * 1000
+```
+
+However, the differences are small. The final slope of the lazy variant (`r round(slope.lazy, 2)` kN/mm) deviates by `r round((slope.lazy / slope.standard - 1) * 100, 2)`% from the standard variant (`r round(slope.standard, 2)` kN/mm). The true intercept of the lazy variant is `r round(intercept.lazy, 1)` N, compared to `r round(intercept.standard, 1)` N for the standard variant.
+
+As the fitting range is estimated prior to finding a linear regression in `sdar_lazy()`, there is a minor difference in the y-range of the final fits that is resulting in slightly deviating final results. Comparing the regression curves of `sdar_lazy()` and `sdar()` in the plot below, you see that there is practically no difference (zoom in ...a lot... to see a difference).
 
 ```{r, message=FALSE, warning=FALSE, echo=FALSE, tab.cap="Table 2: Result comparison for the random sub-sampling SDAR-algorithm"}
 
@@ -315,14 +311,12 @@ lazy_result.table <- sdar_result.table %>%
                                                   paste0(round(lazy_result$sdar$y.upperBound %>% as.numeric(), 3)))))
 
 lazy_result.table %>% 
-  kableExtra::kbl(align = c("l", "c", "c", "c"), escape = FALSE,
-                  caption = "Table 2: Result comparison for the random sub-sampling SDAR-algorithm") %>%
-  kableExtra::kable_styling(bootstrap_options = c("striped")) %>%
-  kableExtra::row_spec(0, extra_css = "vertical-align:top;")
+  show_table(align = c("l", "c", "c", "c"), escape = FALSE,
+                  caption = "Table 2: Result comparison for the random sub-sampling SDAR-algorithm")
 ```
 
-```{r sdar.lazy_comparison, echo=FALSE, fig.height=4, fig.width=6}
-# plot fit (with 95% CI) and lazy fit against original test record
+```{r sdar.lazy_comparison, echo=FALSE, message=FALSE, warning=FALSE, fig.height=4, fig.width=6}
+# plot fit and lazy fit against original test record
 {
   # tap the environment of the crated plot-functions
   plot.env <- rlang::fn_env(sdar_result$plots$final.fit)
@@ -351,8 +345,9 @@ lazy_result.table %>%
       data <- .
       lm(y.data ~ x.data, data = data) %>%
         predict(newdata = dplyr::bind_rows(data.frame(x.data = 0),
-                                           plot.data %>% dplyr::select(x.data)),
-          interval = "confidence")
+                                           plot.data %>% dplyr::select(x.data))) %>%
+        as.data.frame() %>%
+        set_names("fit")
     }
 
   y.data.prediction.lazy <- plot.data %>%
@@ -407,11 +402,6 @@ lazy_result.table %>%
     geom_hline(aes(color = "fit range (sdar)",
                    yintercept = y.upperBound),
                linetype = "dashed",show.legend = TRUE) +
-    geom_ribbon(data = plot.data %>%
-                  dplyr::filter(fit <= y.data.max),
-                aes(x = x.data, y = NULL, ymin = lwr, ymax = upr,
-                    color = "fit (sdar)"),
-                linewidth = 0, alpha = 0.25) +
     geom_line(data = plot.data %>%
                 dplyr::filter(fit.lazy <= y.data.max),
               aes(x = x.data, y = fit.lazy, color = "fit (sdar_lazy)")) +
@@ -419,8 +409,7 @@ lazy_result.table %>%
     labs(title = "Final fit vs. final lazy fit",
          x = plot.xlab, y = plot.ylab)
 } %>%
-  ggplotly(dynamicTicks = TRUE, originalData = FALSE) %>%
-  config(displaylogo = FALSE, showSendToCloud = FALSE)
+  show_plot()
 ```
 
 # Validation of the Deterministic Sub-Sampling Modification of the SDAR-algorithm (sdar_downsample) {#link_to_downsample_sdar}
@@ -456,10 +445,8 @@ summarize_result <- function(result) {
 
 sdar_result.table %>%
   dplyr::mutate("sdar_downsample" = summarize_result(downsample_result)) %>%
-  kableExtra::kbl(align = c("l", "c", "c", "c", "c"), escape = FALSE,
-                  caption = "Table 3: Result comparison for the deterministic sub-sampling SDAR-algorithm") %>%
-  kableExtra::kable_styling(bootstrap_options = c("striped")) %>%
-  kableExtra::row_spec(0, extra_css = "vertical-align:top;")
+  show_table(align = c("l", "c", "c", "c", "c"), escape = FALSE,
+                  caption = "Table 3: Result comparison for the deterministic sub-sampling SDAR-algorithm")
 ```
 
 The fit range found by `sdar_downsample()` is `r if (identical(as.numeric(downsample_result$sdar$x.lowerBound), as.numeric(sdar_result$sdar$x.lowerBound)) && identical(as.numeric(downsample_result$sdar$x.upperBound), as.numeric(sdar_result$sdar$x.upperBound))) "identical to" else "different from"` the one found by `sdar()`.
@@ -527,9 +514,8 @@ upsampled %>%
     .by = c("factor", "algorithm")
   ) %>%
   dplyr::rename("Resolution (multiple)" = "factor", "Function" = "algorithm") %>%
-  kableExtra::kbl(align = c("c", "l", "c", "c", "c", "c", "c"),
-                  caption = "Table 4: Speed and accuracy for the up-sampled Reference Data Set (mean of 10 realizations)") %>%
-  kableExtra::kable_styling(bootstrap_options = c("striped"))
+  show_table(align = c("c", "l", "c", "c", "c", "c", "c"),
+                  caption = "Table 4: Speed and accuracy for the up-sampled Reference Data Set (mean of 10 realizations)")
 ```
 
 The deterministic sub-sampling found the same fit as `sdar()` for `r sum(abs(upsampled$deviation[upsampled$algorithm == "sdar_downsample"]) < 1e-6)` of `r sum(upsampled$algorithm == "sdar_downsample")` test records. Its processing time is nearly independent of the number of points. The random sub-sampling only gives an estimate of the fit range.
@@ -544,7 +530,7 @@ materials <- list(
   "Titanium grade 1" = list(slope = 105000, yield.y = 170, ultimate.y = 240, ultimate.x = 0.24)
 )
 
-lapply(names(materials), function(name) {
+slopes <- lapply(names(materials), function(name) {
   data <- do.call(synthesize_test_data,
                   c(materials[[name]], list(enob.x = 16, enob.y = 20)))
   slope <- function(definition) {
@@ -556,9 +542,12 @@ lapply(names(materials), function(name) {
              "Engineering" = round(slope("engineering")),
              "True" = round(slope("true")))
 }) %>%
-  purrr::list_rbind() %>%
-  kableExtra::kbl(caption = "Table 5: Young's modulus (in MPa) in terms of engineering and true values") %>%
-  kableExtra::kable_styling(bootstrap_options = c("striped"))
+  purrr::list_rbind()
+```
+
+```{r true_stress_strain_table, message=FALSE, warning=FALSE, echo=FALSE}
+slopes %>%
+  show_table(caption = "Table 5: Young's modulus (in MPa) in terms of engineering and true values")
 ```
 
 Note that the conversion is only valid for homogeneous, uniaxial stress up to the onset of necking. It must not be used for force-displacement data or bending tests.
@@ -600,34 +589,10 @@ smoothing %>%
     .by = c("enob", "bits")
   ) %>%
   dplyr::select(-c("enob", "bits")) %>%
-  kableExtra::kbl(align = "c", caption = "Table 6: Error of the slope with and without smoothing (synthetic data with a slope of 69 GPa, 40 test records each)") %>%
-  kableExtra::kable_styling(bootstrap_options = c("striped"))
+  show_table(align = "c", caption = "Table 6: Error of the slope with and without smoothing (synthetic data with a slope of 69 GPa, 40 test records each)")
 ```
 
 A relative noise above 1 fails the data quality check of ASTM E3076-18, whether smoothing is used or not.
-
-# A Note on Confidence Intervals
-
-The confidence intervals given in the results are the ones of the final linear regression. They assume that the fit range is known and that a line is the correct model within this range. Neither the uncertainty of selecting the fit range nor a systematic deviation from linearity is considered. Hence, the intervals must not be interpreted as the uncertainty of the Young's modulus.
-
-```{r coverage, message=FALSE, warning=FALSE, echo=FALSE}
-set.seed(50041180)
-coverage <- lapply(1:100, function(repetition) {
-  result <- synthesize_test_data(
-    slope = 69000, yield.y = 160, ultimate.y = 215, ultimate.x = 0.08,
-    toe.start.y = 3, toe.end.y = 10, toe.start.slope = 13600,
-    enob.x = 14, enob.y_noise = 4
-  ) %>% sdar(strain, stress, verbose = FALSE, plot = FALSE)
-  data.frame(
-    "covered" = result$sdar$finalSlope.conf.low <= 69000 &
-      result$sdar$finalSlope.conf.high >= 69000,
-    "deviation" = (as.numeric(result$sdar$finalSlope) / 69000 - 1) * 100,
-    "passed" = result$sdar$passed.check
-  )
-}) %>% purrr::list_rbind()
-```
-
-In a simulation with 100 synthetic test records (slope of 69 GPa and noise in y-values), `r sum(coverage$covered)` of the 95% confidence intervals contained the slope. The mean deviation of the slope was `r round(mean(coverage$deviation), 2)` %.
 
 # Conclusions
 

@@ -9,6 +9,9 @@
 #'   available as well. Its `final.fit` is the Ramberg-Osgood fit, use
 #'   `autoplot(result$sdar)` for the final fit of the linear region.
 #'
+#'   There is no `"regression"`, when the yield point is only available by the offset
+#'   method.
+#'
 #' @param object Result of [sdar()], [sdar_downsample()], [sdar_lazy()], or
 #'   [fit_ramberg_osgood()].
 #'
@@ -172,6 +175,8 @@ autoplot_ramberg_osgood <- function(env) {
     "x.data" = (y.elastic - env$intercept) / env$slope + env$offset,
     "y.data" = y.elastic
   )
+  # there is no fitted curve without an exponent
+  shown <- c(TRUE, env$has.fit, TRUE, TRUE)
 
   ggplot2::ggplot(env$plot.data, ggplot2::aes(x = .data$x.data, y = .data$y.data)) +
     ggplot2::geom_line(ggplot2::aes(color = "test record")) +
@@ -189,8 +194,9 @@ autoplot_ramberg_osgood <- function(env) {
       c(
         "test record" = "red", "Ramberg-Osgood fit" = "darkgrey",
         "shifted elastic line" = "black", "yield point" = "blue"
-      ),
-      linetype = c("solid", "solid", "dashed", "blank"), shape = c(NA, NA, NA, 19)
+      )[shown],
+      linetype = c("solid", "solid", "dashed", "blank")[shown],
+      shape = c(NA, NA, NA, 19)[shown]
     ) +
     autoplot_labels(env)
 }
@@ -202,8 +208,10 @@ autoplot_regression <- function(env) {
     data[data$x.log >= env$plot.xlim[1] & data$x.log <= env$plot.xlim[2] &
       data$y.log >= env$plot.ylim[1] & data$y.log <= env$plot.ylim[2], ]
   }
-  data.fit <- data.frame("x.log" = env$plot.xlim)
+  # there is no line without an exponent
+  data.fit <- data.frame("x.log" = if (env$has.fit) env$plot.xlim else numeric(0))
   data.fit$y.log <- log(env$yield.y) + data.fit$x.log / env$exponent
+  shown <- c(TRUE, TRUE, env$has.fit, TRUE)
 
   ggplot2::ggplot(
     inside(env$plot.data),
@@ -219,8 +227,9 @@ autoplot_regression <- function(env) {
       c(
         "test record" = "red", "used data" = "darkgrey",
         "robust linear regression" = "black", "yield point" = "blue"
-      ),
-      linetype = c("solid", "blank", "solid", "blank"), shape = c(NA, 19, NA, 19)
+      )[shown],
+      linetype = c("solid", "blank", "solid", "blank")[shown],
+      shape = c(NA, 19, NA, 19)[shown]
     ) +
     autoplot_labels(env)
 }

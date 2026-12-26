@@ -3,3 +3,4 @@
 *.zip
 *.txt
 *.tst.Rmd
+!articles/style.R

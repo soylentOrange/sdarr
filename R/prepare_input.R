@@ -138,25 +138,3 @@ get_parameters <- function(dots) {
   }
   defaults
 }
-
-#' Final linear regression on un-normalized data
-#'
-#' @description
-#' Provides coefficients and 95 % confidence intervals for all points of the
-#' truncated test record within the fit range.
-#'
-#' @noRd
-final_regression <- function(normalized_data, fit) {
-  data <- execute_unnormalize.data(
-    normalized_data$data.normalized,
-    normalized_data$tangency.point,
-    normalized_data$shift
-  )
-  data <- data[data$otr.idx >= fit$otr.idx.start &
-    data$otr.idx <= fit$otr.idx.end, ]
-  regression <- stats::lm(y.unnormalized ~ x.unnormalized, data = data)
-
-  # noise-free data is not an issue here, so skip the warning on perfect fits
-  confint <- suppressWarnings(stats::confint(regression))
-  list("n" = nrow(data), "confint" = unname(confint))
-}

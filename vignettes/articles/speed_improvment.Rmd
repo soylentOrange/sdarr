@@ -15,7 +15,9 @@ knitr::opts_chunk$set(
 library(sdarr)
 library(magrittr)
 library(ggplot2)
-library(plotly, include.only = c("ggplotly", "layout", "config"))
+
+# common appearance of plots and tables
+source("style.R")
 
 # set a random seed
 set.seed(50041180)
@@ -58,7 +60,7 @@ For very large test records, the number of windows can be reduced:
 
 # Benchmark
 
-Synthetic test records resembling tensile testing of aluminium (EN AW-6060-T66) with a toe region and some minor noise in the stress data are created in different resolutions. The benchmark is run when creating this article, using one core. The processing time is given in Fig. 1 and table 1.
+Synthetic test records resembling tensile testing of aluminium (EN AW-6060-T66) with a toe region and some minor noise in the stress data are created in different resolutions. The benchmark is run when creating this article, using one core. The processing time is given in the plot and in table 1.
 
 ```{r benchmark, message=FALSE, warning=FALSE, echo=FALSE}
 run <- function(name, data) {
@@ -84,7 +86,7 @@ benchmark <- lapply(c(12, seq(12, 18, 0.5)), function(enob) {
   purrr::list_rbind()
 ```
 
-```{r benchmark_plot, message=FALSE, warning=FALSE, echo=FALSE, fig.cap="Fig. 1: Processing time over the number of points in the search range"}
+```{r benchmark_plot, message=FALSE, warning=FALSE, echo=FALSE, fig.height=4, fig.width=6}
 {
   ggplot(benchmark, aes(x = points, y = time, color = algorithm)) +
     geom_line() +
@@ -92,10 +94,10 @@ benchmark <- lapply(c(12, seq(12, 18, 0.5)), function(enob) {
     scale_x_log10() +
     scale_y_log10() +
     theme_bw() +
-    labs(x = "Points in search range", y = "Time (in seconds)", color = NULL)
+    labs(title = "Processing Time over Number of Points in Search Range",
+         x = "Points in search range", y = "Time (in seconds)")
 } %>%
-  ggplotly() %>%
-  config(displaylogo = FALSE, showSendToCloud = FALSE)
+  show_plot(dynamicTicks = FALSE)
 ```
 
 ```{r benchmark_table, message=FALSE, warning=FALSE, echo=FALSE}
@@ -113,10 +115,8 @@ benchmark %>%
     "Slope (in GPa)" = sprintf("%.3f", slope / 1000),
     "Deviation from sdar() (in %)" = sprintf("%.4f", deviation)
   ) %>%
-  kableExtra::kbl(align = c("c", "r", "l", "c", "c", "c"),
-                  caption = "Table 1: Processing time and resulting slope") %>%
-  kableExtra::kable_styling(bootstrap_options = c("striped")) %>%
-  kableExtra::row_spec(0, extra_css = "vertical-align:top;")
+  show_table(align = c("c", "r", "l", "c", "c", "c"),
+                  caption = "Table 1: Processing time and resulting slope")
 ```
 
 # Conclusion

@@ -20,17 +20,12 @@ test_that("missing values do not affect the assignment of points", {
   data$strain[75] <- Inf
   result <- summarized(sdar(data, strain, stress, plot = FALSE))
 
-  # confidence interval has to be derived from the points of the fit
+  # slope has to be derived from the points of the fit
   used <- as.numeric(data$strain) >= result$x.lowerBound &
     as.numeric(data$strain) <= result$x.upperBound &
     !is.na(data$stress) & is.finite(as.numeric(data$strain))
   fit <- lm(as.numeric(data$stress)[used] ~ as.numeric(data$strain)[used])
   expect_equal(result$finalSlope, coef(fit)[[2]], tolerance = 1e-8)
-  expect_equal(
-    c(result$finalSlope.conf.low, result$finalSlope.conf.high),
-    unname(confint(fit)[2, ]),
-    tolerance = 1e-8
-  )
   expect_equal(result$Num.Obs.fit, sum(used))
 })
 
