@@ -24,7 +24,6 @@ utils::globalVariables(c(
   "yield.x",
   "yield.y",
   "size",
-  "weights",
   "data.normalized",
   "shift",
   "tangency.point"

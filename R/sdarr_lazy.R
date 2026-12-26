@@ -140,53 +140,10 @@ sdar_execute.lazy <- function(prepared_data,
       "offset_raise.weighed"
     ))
 
-  # use linear regression to find weighed means of results
-  # (otr.idx.start and .end, y and x bounds)
-  # will be used for reporting the results
-  weighed.results <- optimum_fits %>%
-    dplyr::select(c(
-      "weight", "otr.idx.start", "otr.idx.end",
-      "y.lowerBound", "y.upperBound",
-      "x.lowerBound", "x.upperBound"
-    )) %>%
-    as.list() %>%
-    {
-      res <- .
-      weight <- .[["weight"]]
-      res$weight <- NULL
-      res %>%
-        purrr::map(carrier::crate(function(value) {
-          list(
-            "value" = value,
-            "weight" = weight
-          )
-        }, weight = weight)) %>%
-        purrr::map(carrier::crate(function(value) {
-          fit <- stats::lm(value ~ 1,
-            data = data.frame(
-              "value" = value$value,
-              "weights" = value$weight
-            ),
-            weights = weights
-          )
-          conf <- if (length(value$value) > 1) {
-            stats::confint(fit)
-          } else {
-            c(NA_real_, NA_real_)
-          }
-          list(
-            "value" = fit$coefficients[[1]],
-            "conf.low" = conf[[1]],
-            "conf.high" = conf[[2]]
-          )
-        }))
-    } %>%
-    as.data.frame() %>%
-    {
-      value <- .
-      new.names <- names(value) %>% stringr::str_replace(stringr::coll(".value"), "")
-      value %>% magrittr::set_names(new.names)
-    }
+  # find the fit range from the weighed means of all sub-samples
+  weighed_mean <- function(name) {
+    stats::weighted.mean(optimum_fits[[name]], optimum_fits$weight)
+  }
 
   # check data quality on the finally selected range
   data_quality_metrics <- check_data_quality(
@@ -202,8 +159,8 @@ sdar_execute.lazy <- function(prepared_data,
   closest_index <- function(value) {
     otr.idx.available[which.min(abs(otr.idx.available - value))]
   }
-  optimum.otr.idx.start <- closest_index(weighed.results[[1, "otr.idx.start"]])
-  optimum.otr.idx.end <- closest_index(weighed.results[[1, "otr.idx.end"]])
+  optimum.otr.idx.start <- closest_index(weighed_mean("otr.idx.start"))
+  optimum.otr.idx.end <- closest_index(weighed_mean("otr.idx.end"))
   fit.input <- normalized_data$data.normalized %>%
     dplyr::filter(dplyr::between(
       .data$otr.idx,
@@ -233,10 +190,6 @@ sdar_execute.lazy <- function(prepared_data,
     plotFun = plotFun.all
   )
 
-  # find confidence intervals for slope and intercept from the final fit on all
-  # of the data within the estimated fit range
-  final.fit <- final_regression(normalized_data, optimum_fit)
-
   # un-normalize data and summarize
   assembled_results <- assemble_report(
     normalized_data = normalized_data,
@@ -253,23 +206,11 @@ sdar_execute.lazy <- function(prepared_data,
   # get labels for results
   results.labels <- list(
     "finalSlope" = assembled_results$Slope_Determination_Results$finalSlope.unit,
-    "finalSlope.conf.low" = assembled_results$Slope_Determination_Results$finalSlope.unit,
-    "finalSlope.conf.high" = assembled_results$Slope_Determination_Results$finalSlope.unit,
     "trueIntercept" = assembled_results$Slope_Determination_Results$trueIntercept.unit,
-    "trueIntercept.conf.low" = assembled_results$Slope_Determination_Results$trueIntercept.unit,
-    "trueIntercept.conf.high" = assembled_results$Slope_Determination_Results$trueIntercept.unit,
     "y.lowerBound" = assembled_results$Slope_Determination_Results$y.unit,
     "y.upperBound" = assembled_results$Slope_Determination_Results$y.unit,
     "x.lowerBound" = assembled_results$Slope_Determination_Results$x.unit,
     "x.upperBound" = assembled_results$Slope_Determination_Results$x.unit,
-    "y.lowerBound.conf.low" = assembled_results$Slope_Determination_Results$y.unit,
-    "y.upperBound.conf.low" = assembled_results$Slope_Determination_Results$y.unit,
-    "x.lowerBound.conf.low" = assembled_results$Slope_Determination_Results$x.unit,
-    "x.upperBound.conf.low" = assembled_results$Slope_Determination_Results$x.unit,
-    "y.lowerBound.conf.high" = assembled_results$Slope_Determination_Results$y.unit,
-    "y.upperBound.conf.high" = assembled_results$Slope_Determination_Results$y.unit,
-    "x.lowerBound.conf.high" = assembled_results$Slope_Determination_Results$x.unit,
-    "x.upperBound.conf.high" = assembled_results$Slope_Determination_Results$x.unit,
     "Num.Obs.fit" = "(points in final fit)",
     "Num.Obs.subsampled" = "(points in sub-sampled data range)",
     "Num.Obs.normalized" = "(points in normalized data range)",
@@ -281,24 +222,12 @@ sdar_execute.lazy <- function(prepared_data,
   # assemble results
   sdar.results <- data.frame(
     "finalSlope" = assembled_results$Slope_Determination_Results$finalSlope,
-    "finalSlope.conf.low" = final.fit$confint[2, 1],
-    "finalSlope.conf.high" = final.fit$confint[2, 2],
     "trueIntercept" = assembled_results$Slope_Determination_Results$trueIntercept,
-    "trueIntercept.conf.low" = final.fit$confint[1, 1],
-    "trueIntercept.conf.high" = final.fit$confint[1, 2],
     "y.lowerBound" = assembled_results$Slope_Determination_Results$y.lowerBound,
-    "y.lowerBound.conf.low" = weighed.results[[1, "y.lowerBound.conf.low"]],
-    "y.lowerBound.conf.high" = weighed.results[[1, "y.lowerBound.conf.high"]],
     "y.upperBound" = assembled_results$Slope_Determination_Results$y.upperBound,
-    "y.upperBound.conf.low" = weighed.results[[1, "y.upperBound.conf.low"]],
-    "y.upperBound.conf.high" = weighed.results[[1, "y.upperBound.conf.high"]],
     "x.lowerBound" = assembled_results$Slope_Determination_Results$x.lowerBound,
-    "x.lowerBound.conf.low" = weighed.results[[1, "x.lowerBound.conf.low"]],
-    "x.lowerBound.conf.high" = weighed.results[[1, "x.lowerBound.conf.high"]],
     "x.upperBound" = assembled_results$Slope_Determination_Results$x.upperBound,
-    "x.upperBound.conf.low" = weighed.results[[1, "x.upperBound.conf.low"]],
-    "x.upperBound.conf.high" = weighed.results[[1, "x.upperBound.conf.high"]],
-    "Num.Obs.fit" = final.fit$n,
+    "Num.Obs.fit" = nrow(fit.input),
     "Num.Obs.subsampled" = optimum.range.size,
     "Num.Obs.normalized" = assembled_results$Data_Quality_Metrics$Num.Obs.normalized,
     "passed.check" = assembled_results$Slope_Determination_Results$passed.check,

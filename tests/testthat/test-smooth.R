@@ -41,7 +41,6 @@ test_that("final fit and quality metrics use the original data", {
     used <- strain >= summary$x.lowerBound & strain <= summary$x.upperBound
     fit <- lm(stress[used] ~ strain[used])
     expect_equal(summary$finalSlope, coef(fit)[[2]], tolerance = 1e-8)
-    expect_equal(summary$finalSlope.conf.low, confint(fit)[2, 1], tolerance = 1e-8)
 
     # noise is still detected
     expect_gt(result$Data_Quality_Metrics$Noise$y$Relative_noise, 1)

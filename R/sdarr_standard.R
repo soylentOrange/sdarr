@@ -100,16 +100,15 @@ sdar_execute <- function(prepared_data,
     plotFun = plotFun
   )
 
-  # re-do the final fit to find confidence intervals for slope and intercepts
-  final.fit <- final_regression(normalized_data, optimum_fit)
+  # get the number of points for the final fit
+  points.fit <- sum(dplyr::between(
+    normalized_data$data.normalized$otr.idx,
+    optimum_fit$otr.idx.start, optimum_fit$otr.idx.end
+  ))
 
   results.labels <- list(
     "finalSlope" = assembled_results$Slope_Determination_Results$finalSlope.unit,
-    "finalSlope.conf.low" = assembled_results$Slope_Determination_Results$finalSlope.unit,
-    "finalSlope.conf.high" = assembled_results$Slope_Determination_Results$finalSlope.unit,
     "trueIntercept" = assembled_results$Slope_Determination_Results$trueIntercept.unit,
-    "trueIntercept.conf.low" = assembled_results$Slope_Determination_Results$trueIntercept.unit,
-    "trueIntercept.conf.high" = assembled_results$Slope_Determination_Results$trueIntercept.unit,
     "y.lowerBound" = assembled_results$Slope_Determination_Results$y.unit,
     "y.upperBound" = assembled_results$Slope_Determination_Results$y.unit,
     "x.lowerBound" = assembled_results$Slope_Determination_Results$x.unit,
@@ -124,16 +123,12 @@ sdar_execute <- function(prepared_data,
 
   sdar.results <- data.frame(
     "finalSlope" = assembled_results$Slope_Determination_Results$finalSlope,
-    "finalSlope.conf.low" = final.fit$confint[2, 1],
-    "finalSlope.conf.high" = final.fit$confint[2, 2],
     "trueIntercept" = assembled_results$Slope_Determination_Results$trueIntercept,
-    "trueIntercept.conf.low" = final.fit$confint[1, 1],
-    "trueIntercept.conf.high" = final.fit$confint[1, 2],
     "y.lowerBound" = assembled_results$Slope_Determination_Results$y.lowerBound,
     "y.upperBound" = assembled_results$Slope_Determination_Results$y.upperBound,
     "x.lowerBound" = assembled_results$Slope_Determination_Results$x.lowerBound,
     "x.upperBound" = assembled_results$Slope_Determination_Results$x.upperBound,
-    "Num.Obs.fit" = final.fit$n,
+    "Num.Obs.fit" = points.fit,
     "Num.Obs.normalized" = assembled_results$Data_Quality_Metrics$Num.Obs.normalized,
     "passed.check" = assembled_results$Slope_Determination_Results$passed.check,
     "passed.check.data" = assembled_results$Data_Quality_Metrics$passed.check,

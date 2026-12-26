@@ -13,6 +13,15 @@
 * Added an article on the validation with the TENSTAND datafiles of the National
   Physical Laboratory (NPL).
 
+## Other changes
+
+* Confidence intervals were removed from the results of `sdar()`,
+  `sdar_downsample()`, and `sdar_lazy()` (all columns ending with `.conf.low` and
+  `.conf.high`). They are not required by ASTM E3076-18 and did not consider the
+  uncertainty of the fit range, so they were far too narrow to describe the
+  uncertainty of the slope.
+* The package stringr is not required anymore.
+
 # sdarr 0.8.0
 
 ## Breaking changes

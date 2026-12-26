@@ -281,8 +281,17 @@ Result of the random sub-sampling SDAR-algorithm: The final slope is `r round(as
 
 At first glimpse, the results (see the [verbose messages](#link_to_lazy_sdar) and table 2) of the analysis using the random sub-sampling variant of the SDAR-algorithm `sdar_lazy()` are not identical to the results given in [ASTM E3076-18](https://doi.org/10.1520/E3076-18) or the results from [NIST Technical Note 2050 by E. Lucon](https://doi.org/10.6028/NIST.TN.2050).  
   
-However, when considering the 95% confidence interval of the final fitting (not mentioned in the ASTM E3076, but additionally calculated from the final linear regression of the data in `sdar()` and `sdar_lazy()`). The final slope of the lazy variant (`r paste0(round(lazy_result$sdar$finalSlope %>% as.numeric(), 2), " kN/mm")`) is well in line with the standard variant (95%-CI: `r paste0("[", round(sdar_result$sdar$finalSlope.conf.low %>% as.numeric(), 2), " kn/mm, ", round(sdar_result$sdar$finalSlope.conf.high %>% as.numeric(), 2), " kN/mm]")`). Similarly, the true intercept of the lazy variant (`r paste0(round(lazy_result$sdar$trueIntercept %>% as.numeric() * 1000, 1), " N")`) is well in line with the standard variant (95%-CI: `r paste0("[", round(sdar_result$sdar$trueIntercept.conf.low %>% as.numeric() * 1000, 1), " N, ", round(sdar_result$sdar$trueIntercept.conf.high %>% as.numeric() * 1000, 1), " N]")`).  
-As the fitting range is estimated prior to finding a linear regression in `sdar_lazy()`, there is a minor difference in the y-range of the final fits that is resulting in slightly deviating final results. Comparing the regression curves of `sdar_lazy()` and `sdar()` in the plot below (plotted with the 95%-CI from `sdar()`), you see that there is practically no difference (zoom in ...a lot... to see a difference).
+```{r lazy_deviation, include=FALSE}
+# difference of the lazy variant to the standard variant
+slope.standard <- as.numeric(sdar_result$sdar$finalSlope)
+slope.lazy <- as.numeric(lazy_result$sdar$finalSlope)
+intercept.standard <- as.numeric(sdar_result$sdar$trueIntercept) * 1000
+intercept.lazy <- as.numeric(lazy_result$sdar$trueIntercept) * 1000
+```
+
+However, the differences are small. The final slope of the lazy variant (`r round(slope.lazy, 2)` kN/mm) deviates by `r round((slope.lazy / slope.standard - 1) * 100, 2)`% from the standard variant (`r round(slope.standard, 2)` kN/mm). The true intercept of the lazy variant is `r round(intercept.lazy, 1)` N, compared to `r round(intercept.standard, 1)` N for the standard variant.
+
+As the fitting range is estimated prior to finding a linear regression in `sdar_lazy()`, there is a minor difference in the y-range of the final fits that is resulting in slightly deviating final results. Comparing the regression curves of `sdar_lazy()` and `sdar()` in the plot below, you see that there is practically no difference (zoom in ...a lot... to see a difference).
 
 ```{r, message=FALSE, warning=FALSE, echo=FALSE, tab.cap="Table 2: Result comparison for the random sub-sampling SDAR-algorithm"}
 
@@ -307,7 +316,7 @@ lazy_result.table %>%
 ```
 
 ```{r sdar.lazy_comparison, echo=FALSE, message=FALSE, warning=FALSE, fig.height=4, fig.width=6}
-# plot fit (with 95% CI) and lazy fit against original test record
+# plot fit and lazy fit against original test record
 {
   # tap the environment of the crated plot-functions
   plot.env <- rlang::fn_env(sdar_result$plots$final.fit)
@@ -336,8 +345,9 @@ lazy_result.table %>%
       data <- .
       lm(y.data ~ x.data, data = data) %>%
         predict(newdata = dplyr::bind_rows(data.frame(x.data = 0),
-                                           plot.data %>% dplyr::select(x.data)),
-          interval = "confidence")
+                                           plot.data %>% dplyr::select(x.data))) %>%
+        as.data.frame() %>%
+        set_names("fit")
     }
 
   y.data.prediction.lazy <- plot.data %>%
@@ -392,11 +402,6 @@ lazy_result.table %>%
     geom_hline(aes(color = "fit range (sdar)",
                    yintercept = y.upperBound),
                linetype = "dashed",show.legend = TRUE) +
-    geom_ribbon(data = plot.data %>%
-                  dplyr::filter(fit <= y.data.max),
-                aes(x = x.data, y = NULL, ymin = lwr, ymax = upr,
-                    color = "fit (sdar)"),
-                linewidth = 0, alpha = 0.25) +
     geom_line(data = plot.data %>%
                 dplyr::filter(fit.lazy <= y.data.max),
               aes(x = x.data, y = fit.lazy, color = "fit (sdar_lazy)")) +
@@ -588,29 +593,6 @@ smoothing %>%
 ```
 
 A relative noise above 1 fails the data quality check of ASTM E3076-18, whether smoothing is used or not.
-
-# A Note on Confidence Intervals
-
-The confidence intervals given in the results are the ones of the final linear regression. They assume that the fit range is known and that a line is the correct model within this range. Neither the uncertainty of selecting the fit range nor a systematic deviation from linearity is considered. Hence, the intervals must not be interpreted as the uncertainty of the Young's modulus.
-
-```{r coverage, message=FALSE, warning=FALSE, echo=FALSE}
-set.seed(50041180)
-coverage <- lapply(1:100, function(repetition) {
-  result <- synthesize_test_data(
-    slope = 69000, yield.y = 160, ultimate.y = 215, ultimate.x = 0.08,
-    toe.start.y = 3, toe.end.y = 10, toe.start.slope = 13600,
-    enob.x = 14, enob.y_noise = 4
-  ) %>% sdar(strain, stress, verbose = FALSE, plot = FALSE)
-  data.frame(
-    "covered" = result$sdar$finalSlope.conf.low <= 69000 &
-      result$sdar$finalSlope.conf.high >= 69000,
-    "deviation" = (as.numeric(result$sdar$finalSlope) / 69000 - 1) * 100,
-    "passed" = result$sdar$passed.check
-  )
-}) %>% purrr::list_rbind()
-```
-
-In a simulation with 100 synthetic test records (slope of 69 GPa and noise in y-values), `r sum(coverage$covered)` of the 95% confidence intervals contained the slope. The mean deviation of the slope was `r round(mean(coverage$deviation), 2)` %.
 
 # Conclusions
 

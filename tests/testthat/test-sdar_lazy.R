@@ -11,16 +11,13 @@ test_that("results are reproducible and close to the standard algorithm", {
   expect_equal(result$finalSlope, 69000, tolerance = 5e-3)
 })
 
-test_that("confidence intervals refer to the reported coefficients", {
-  result <- lazy(aluminium(enob.y_noise = 2), enforce_subsampling = TRUE)
-  slope <- result$finalSlope.conf.high - result$finalSlope.conf.low
-  intercept <- result$trueIntercept.conf.high - result$trueIntercept.conf.low
-  expect_false(isTRUE(all.equal(slope, intercept)))
-  expect_equal((result$finalSlope.conf.high + result$finalSlope.conf.low) / 2, result$finalSlope)
-  expect_equal(
-    (result$trueIntercept.conf.high + result$trueIntercept.conf.low) / 2,
-    result$trueIntercept
-  )
+test_that("slope and intercept refer to the points within the fit range", {
+  data <- aluminium(enob.x = 14, enob.y_noise = 2, offset = 10)
+  result <- lazy(data, enforce_subsampling = TRUE)
+  used <- data$strain >= result$x.lowerBound & data$strain <= result$x.upperBound
+  fit <- lm(as.numeric(stress) ~ as.numeric(strain), data = data[used, ])
+  expect_equal(c(result$trueIntercept, result$finalSlope), unname(coef(fit)), tolerance = 1e-8)
+  expect_equal(result$Num.Obs.fit, sum(used))
 })
 
 test_that("fits ending at the tangency point are detected in sub-samples", {
