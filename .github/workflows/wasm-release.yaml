@@ -18,22 +18,33 @@ jobs:
       contents: write
     env:
       TAG: ${{ inputs.tag || github.event.release.tag_name }}
-      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      # version of webR used by shinylive 0.11.2
+      WEBR_IMAGE: ghcr.io/r-wasm/webr:v0.6.0
     steps:
       - uses: actions/checkout@v4
         with:
           ref: ${{ env.TAG }}
 
-      - uses: r-wasm/actions/build-rwasm@v3
-        with:
-          packages: "."
-          strip: "demo, doc, examples, help, html, include, tests, vignette"
-          image-path: _image
-          repo-path: _repo
-          # version of webR used by shinylive 0.11.2
-          webr-image: ghcr.io/r-wasm/webr:v0.6.0
+      # r-wasm/actions/build-rwasm would also look up unrelated packages at GitHub
+      # (remotes = NA), which fails without a token
+      - name: Build sdarr for WebAssembly
+        env:
+          GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
+          OUT: ${{ runner.temp }}/wasm
+        run: |
+          mkdir -p "$OUT"
+          docker run --rm -e GITHUB_PAT -v "$PWD:/pkg" -v "$OUT:/out" -w /pkg "$WEBR_IMAGE" \
+            Rscript \
+            -e 'rwasm::add_pkg(".", repo_dir = "/out/repo", remotes = NULL)' \
+            -e 'strip <- c("demo", "doc", "examples", "help", "html", "include", "tests", "vignette")' \
+            -e 'rwasm::make_vfs_library("/out/image", repo_dir = "/out/repo", strip = strip, compress = TRUE)'
+          ls -l "$OUT/image"
+          # failed builds only give a warning
+          test -s "$OUT/image/library.data.gz"
+          grep -q "/sdarr/DESCRIPTION" "$OUT/image/library.js.metadata"
 
       - name: Add the files to the release
-        run: |
-          ls -l _image
-          gh release upload "$TAG" _image/library* --clobber
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          OUT: ${{ runner.temp }}/wasm
+        run: gh release upload "$TAG" "$OUT"/image/library* --clobber
