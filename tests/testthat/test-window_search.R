@@ -87,3 +87,42 @@ test_that("optimized search equals the evaluation of all windows", {
   # no valid window at all
   expect_equal(nrow(search_windows.exact(1:20, rep(1, 20), 10)), 0)
 })
+
+test_that("search is accurate for data without noise", {
+  # deviations are given by the limited number of digits only
+  x <- seq(0, 1, length.out = 60)
+  y <- signif(ifelse(x < 0.6, x, 0.6 + 0.4 * (x - 0.6) / (1 + x)), 7)
+  Nmin <- minimum_window(60)
+  brute <- expand.grid(end = 1:60, start = 1:60)
+  brute <- brute[brute$end - brute$start + 1 >= Nmin, ]
+  brute$residual <- mapply(function(start, end) {
+    range <- start:end
+    fit <- .lm.fit(cbind(1, x[range]), y[range])
+    sum(fit$residuals^2) / sum((y[range] - mean(y[range]))^2)
+  }, brute$start, brute$end)
+  best <- brute[which.min(brute$residual), ]
+  expect_lt(best$residual, 1e-12)
+
+  for (n.grid in list(NULL, 40)) {
+    found <- search_windows(x, y, Nmin, n.grid)
+    expect_equal(found$residual, best$residual, tolerance = if (is.null(n.grid)) 1e-6 else 1)
+    if (is.null(n.grid)) expect_equal(c(found$start, found$end), c(best$start, best$end))
+  }
+})
+
+test_that("longest window is used for an exact line", {
+  x <- seq(0, 1, length.out = 500)
+  y <- ifelse(x < 0.5, x, 0.5 + 0.2 * (x - 0.5))
+  last <- sum(x < 0.5)
+  for (n.grid in list(NULL, 100)) {
+    found <- search_windows(x, y, minimum_window(500), n.grid)
+    expect_equal(c(found$start, found$end), c(1, last))
+  }
+})
+
+test_that("second search is only used for data without noise", {
+  set.seed(5)
+  x <- seq(0, 1, length.out = 100)
+  y <- x - 0.3 * x^4 + rnorm(100, 0, 1e-3)
+  expect_identical(search_windows(x, y, 20), search_windows.exact(x, y, 20))
+})

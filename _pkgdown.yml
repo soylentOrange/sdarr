@@ -30,5 +30,6 @@ articles:
   contents:
   - ramberg_osgood
   - articles/sdarr_validation
+  - articles/round_robin_validation
   - articles/tenstand_validation
   - articles/speed_improvment

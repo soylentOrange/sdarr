@@ -53,6 +53,8 @@ Hence, the effort for a window does not depend on the number of points within th
 
 Fast implementations of this step were also described by [Kozar (2025)](https://doi.org/10.1520/STP165420240028). The regressions are calculated from sums as well, which are updated point by point (as suggested by S. M. Graham) or cumulated for all windows with the same first point. The normalized residual is estimated from the sums and calculated by eq. (2) for promising windows only. With eq. (3), the exact residual of every window is obtained directly from the sums, so neither an estimate nor a threshold is required.
 
+The residuals of data without noise, e.g. from simulations, are smaller than the round-off of eq. (3). In this case, the search is repeated with the deviations from the line found by the first search.
+
 Table 1 compares the processing time for finding the optimum fit. The single loop method, i.e. the fastest of the methods with identical results, was implemented in Python from the description in the paper. The Reference Data Set was resampled to different lengths by linear interpolation. All of the implementations find the same fit.
 
 ```{r single_loop, eval = nzchar(Sys.getenv("SDARR_PYTHON")), message = FALSE, warning = FALSE, echo = FALSE}

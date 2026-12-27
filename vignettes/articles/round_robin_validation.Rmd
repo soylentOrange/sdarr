@@ -1,0 +1,193 @@
+---
+title: "Validation with the ASTM Round Robin Data Sets"
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  out.width = "100%"
+)
+
+# The data sets are not provided with this package. Set the environment variable to
+# the folder with the files SDARrr-1.csv to SDARrr-8.csv to update the results.
+datafiles <- Sys.getenv("SDARR_ROUND_ROBIN")
+results.file <- "round_robin_results.csv"
+```
+
+```{r setup, message = FALSE, warning = FALSE, include = FALSE}
+# attach required packages
+library(sdarr)
+library(magrittr)
+
+# common appearance of plots and tables
+source("style.R")
+```
+
+Two analytical round robins were conducted by ASTM when developing the standard [[1](#references)]. Eight synthetic data sets were created from an initial data set, e.g. by adding noise, lowering the resolution, or reducing the fit range. They were also analyzed in NIST Technical Note 2050 [[2](#references)], using a spreadsheet and the published version of the standard, and by Kozar [[3](#references)], using a literal implementation of the standard.
+
+The data sets are available for download with [pySDAR](https://sourceforge.net/projects/pysdar/files/ValidationData/), an implementation by the Naval Nuclear Laboratory. As no license is stated, they are not part of this package and this article shows the results only.
+
+# Evaluation
+
+All data sets are evaluated by `sdar()` using the default settings, i.e. according to ASTM E3076-25 [[4](#references)]. pySDAR (version 2.0.2) uses the edition of 2018 [[5](#references)]. The evaluation is repeated with `edition = "2018"` to compare the quality metrics.
+
+```{r evaluate, eval = nzchar(datafiles), warning = FALSE}
+evaluate <- function(file) {
+  data <- read.csv(file)
+  result <- sdar(data, X, Y, verbose = FALSE, plot = FALSE)
+  previous <- sdar(data, X, Y, verbose = FALSE, plot = FALSE, edition = "2018")
+
+  # result of the quality checks
+  checks <- function(result) {
+    resolution <- result$Data_Quality_Metrics$digitalResolution
+    noise <- result$Data_Quality_Metrics$Noise
+    curvature <- result$Fit_Quality_Metrics$Curvature
+    c(
+      "x-resolution" = resolution$x$passed.check, "y-resolution" = resolution$y$passed.check,
+      "x-noise" = noise$x$passed.check, "y-noise" = noise$y$passed.check,
+      "curvature (1st quartile)" = curvature$first_quartile$passed.check,
+      "curvature (4th quartile)" = curvature$fourth_quartile$passed.check,
+      "fit range" = result$Fit_Quality_Metrics$Fit_range$passed.check
+    )
+  }
+  failed <- function(checks) paste(names(checks)[!checks], collapse = ", ")
+
+  metrics <- previous$Data_Quality_Metrics
+  fit <- previous$Fit_Quality_Metrics
+  data.frame(
+    "slope" = as.numeric(result$sdar$finalSlope),
+    "intercept" = as.numeric(result$sdar$trueIntercept),
+    "points" = as.numeric(result$sdar$Num.Obs.fit),
+    "failed" = failed(checks(result)),
+    # quality metrics for the edition of 2018
+    "x.resolution" = metrics$digitalResolution$x$Relative_resolution,
+    "y.resolution" = metrics$digitalResolution$y$Relative_resolution,
+    "x.noise" = metrics$Noise$x$Relative_noise,
+    "y.noise" = metrics$Noise$y$Relative_noise,
+    "first.quartile" = fit$Curvature$first_quartile$relative_residual_slope,
+    "fourth.quartile" = fit$Curvature$fourth_quartile$relative_residual_slope,
+    "fit.range" = fit$Fit_range$relative_fit_range,
+    "slope.2018" = as.numeric(previous$sdar$finalSlope),
+    "failed.2018" = failed(checks(previous))
+  )
+}
+
+files <- file.path(datafiles, paste0("SDARrr-", 1:8, ".csv"))
+results <- do.call(rbind, lapply(files, evaluate))
+```
+
+```{r store, include = FALSE, eval = nzchar(datafiles)}
+values <- vapply(results, is.numeric, logical(1))
+results[values] <- lapply(results[values], signif, 8)
+write.csv(results, results.file, row.names = FALSE)
+```
+
+```{r load, include = FALSE}
+results <- read.csv(results.file, colClasses = c("failed" = "character", "failed.2018" = "character"))
+
+# mean of the round robin and slope: NIST Technical Note 2050, table 2
+# pysdar: calculated with pySDAR 2.0.2 (identical to SDARrr_output.csv provided with version 1.2.0)
+# kozar: Kozar (2025), table 7 (standard method, four significant digits)
+reference <- read.table(header = TRUE, sep = ";", strip.white = TRUE, text = "
+description; mean; nist; pysdar; kozar
+small amount of noise; 56267.3; 56264.6; 56264.62533980137; 56260
+increased initial curvature; 120.911; 120.835; 120.83481157038972; 120.8
+increased sampling rate; 128.603; 128.472; 128.47213339558516; 128.5
+reduced fit range; 97339.3; 97660.3; 97474.96274336672; 97470
+y-noise; 55537.7; 55486.8; 55486.81495515867; 55490
+low y-resolution; 15589.9; 15611.2; 15611.248581072601; 15610
+x-noise and gradual change of slope; 13812.3; 13804.2; 13804.172887486922; 13800
+low x-resolution; 15722.8; 15702.0; 15701.978075300527; 15720")
+
+# quality metrics of pySDAR 2.0.2, in the order of the columns of results
+pysdar <- read.table(header = TRUE, text = "
+x.resolution y.resolution x.noise y.noise first.quartile fourth.quartile fit.range
+0.33333333 1 0.21405565 0.6943893 -0.26896951 0.033891071 0.53000223
+1 5.6666667 0.339895 0.48165703 -0.14432729 -0.48272206 0.80852441
+0.33333333 0.33333333 0.44330495 0.068418893 -0.1581147 -0.54645486 0.61026146
+0.33333333 0.33333333 0.25452548 0.69215303 -1.0816987 -0.9634777 1.0867389
+1 15.333333 0.22933828 2.5650198 -1.2056211 -1.6137127 0.44862717
+0.33333333 23.666667 0.0093780769 1.5408743 0.40749602 -0.62442413 0.56585366
+13 0.33333333 1.9892623 0.22101083 0.89431193 -1.5222594 0.61640782
+28 0.33333333 1.8028098 0.31742221 0.62436464 -0.40385027 0.5129257")
+
+deviation <- function(reference, rows = 1:8) {
+  max(abs(100 * (results$slope / reference - 1)[rows]))
+}
+# statements in the text
+stopifnot(
+  nrow(results) == 8,
+  deviation(reference$pysdar) < 1e-5,
+  deviation(reference$nist, -4) < 1e-3,
+  all((signif(results$slope, 4) == reference$kozar)[-8]),
+  identical(results$slope, results$slope.2018),
+  max(abs(as.matrix(results[names(pysdar)]) - as.matrix(pysdar))) < 1e-5,
+  results$failed[1:3] == "", results$failed[4:8] != "",
+  identical(results$failed, results$failed.2018)
+)
+significant <- function(x) formatC(x, digits = 6, format = "fg", flag = "#")
+```
+
+# Results
+
+## Slope
+
+The slopes are given in table 1. The slopes of `sdar()` and pySDAR are identical for all of the data sets. The slope does not depend on the edition of the standard.
+
+```{r slope, echo = FALSE}
+data.frame(
+  1:8, reference$description, significant(reference$mean), significant(reference$nist),
+  formatC(reference$kozar, digits = 4, format = "fg", flag = "#") %>% sub("[.]$", "", .),
+  significant(reference$pysdar), significant(results$slope), results$points
+) %>%
+  show_table(
+    align = c("c", "l", "r", "r", "r", "r", "r", "r"),
+    col.names = c("Data set", "Description", "Round robin (mean)", "NIST", "Kozar", "pySDAR",
+                  "sdar()", "Points in fit range"),
+    caption = "Table 1: Slope for the data sets of the ASTM round robin"
+  )
+```
+
+* **NIST:** the slopes are identical (within the rounding of the published values), except for data set 4 with a difference of `r sprintf("%.2f", deviation(reference$nist, 4))`%. The optimum fit has the minimum number of points, i.e. 20% of the 197 points in the search range. This is rounded up to 40 by `sdar()` and pySDAR, but seems to be rounded down to 39 by NIST.
+* **Kozar:** the slopes agree within the four digits given, including data set 4. Only data set 8 differs by `r sprintf("%.2f", deviation(reference$kozar, 8))`%, while pySDAR and NIST agree with `sdar()`.
+* **Participants of the round robin:** the mean value differs by up to `r sprintf("%.2f", deviation(reference$mean))`%. An earlier version of the algorithm was used in the round robin.
+
+## Quality Metrics
+
+The quality metrics according to the edition of 2018 are given in table 2. The values of `sdar()` and pySDAR are identical.
+
+```{r metrics, echo = FALSE}
+number <- function(x) sprintf("%.3f", x)
+data.frame(
+  1:8, number(results$x.resolution), number(results$y.resolution), number(results$x.noise),
+  number(results$y.noise), number(results$first.quartile), number(results$fourth.quartile),
+  number(results$fit.range), ifelse(results$failed == "", "none", results$failed)
+) %>%
+  show_table(
+    align = c("c", rep("r", 7), "l"),
+    col.names = c("Data set", "Relative x-resolution", "Relative y-resolution",
+                  "Relative x-noise", "Relative y-noise",
+                  "Relative residual slope (1st quartile)", "Relative residual slope (4th quartile)",
+                  "Relative fit range", "Failed quality checks of sdar()"),
+    caption = "Table 2: Quality metrics (ASTM E3076-18) for the data sets of the ASTM round robin"
+  )
+```
+
+The data sets 1 to 3 pass all of the quality checks. The quality checks fail for the other data sets, which have a higher level of noise, a low resolution, or a reduced fit range. The same checks fail for both of the editions, even though the edition of 2025 uses another metric for the digital resolution.
+
+The checks of `sdar()` and pySDAR give the same results, except for the digital resolution of the data sets 2, 5, and 7. Section 6.5.6 of the edition of 2018 allows two interpretations: pySDAR rejects these data sets, as the relative resolution is greater than 1. `sdar()` also takes the additional condition into account, i.e. more than 25% of the values in the most frequent bin or in the zeroth bin, which is not met by these data sets. They are rated as acceptable in table 3 of NIST Technical Note 2050 as well, and also pass the check of ASTM E3076-25.
+
+# Conclusion
+
+* **Slope:** the slopes of `sdar()` are identical to the slopes of pySDAR for all of the data sets, and to the slopes of NIST for all but one data set. The remaining difference seems to result from rounding down the minimum number of points, which has to be rounded up according to ASTM E3076-25.
+* **Quality metrics:** the values are identical to pySDAR. The check of the digital resolution differs for three data sets, as the edition of 2018 allows two interpretations. The edition of 2025 uses another metric, which these data sets pass.
+* **Limitations of the data:** noise, a low resolution, and a reduced fit range are detected by the quality checks for both of the editions. Examine the plots of the final fit and the residuals in these cases.
+
+# References
+
+1. Graham, S. M., & Maciejewski, K. E. (2025). Validation of the SDAR Algorithm and ASTM Standard Practice E3076. In: Application of Automation Technology and Advanced Analysis Techniques in Fatigue and Fracture Testing: 7th Volume (ASTM STP 1654), 22–51. [doi: 10.1520/STP165420240006](https://doi.org/10.1520/STP165420240006)
+2. Lucon, E. (2019). Use and validation of the slope determination by the analysis of residuals (SDAR) algorithm (NIST TN 2050). National Institute of Standards and Technology. [doi: 10.6028/NIST.TN.2050](https://doi.org/10.6028/NIST.TN.2050)
+3. Kozar, R. W. (2025). Efficient Implementation of ASTM E3076-18 Section 6.6. In: Application of Automation Technology and Advanced Analysis Techniques in Fatigue and Fracture Testing: 7th Volume (ASTM STP 1654), 85–102. [doi: 10.1520/STP165420240028](https://doi.org/10.1520/STP165420240028)
+4. Standard Practice for Determination of the Slope in the Linear Region of a Test Record (ASTM E3076-25). (2025). [doi: 10.1520/E3076-25](https://doi.org/10.1520/E3076-25)
+5. Standard Practice for Determination of the Slope in the Linear Region of a Test Record (ASTM E3076-18). (2018). [doi: 10.1520/E3076-18](https://doi.org/10.1520/E3076-18)

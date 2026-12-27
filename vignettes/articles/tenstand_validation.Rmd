@@ -62,7 +62,7 @@ The slope is determined by `sdar()`. The yield point (0.2% proof strength) is de
 * a wider range (`interval = c(0.5, 2)`, i.e. 0.1% to 0.4%), and
 * the default range for the yield point and a wide range for the exponent only (`interval.exponent = c(0.25, 4)`, i.e. 0.05% to 0.8%).
 
-The yield point by the conventional offset method is given for comparison. Files 13 and 53 show an upper and lower yield point. As there is no agreed proof strength, only the slope is compared.
+The yield point by the conventional offset method is given for comparison. The slopes are also compared to [pySDAR](https://sourceforge.net/projects/pysdar/) (version 2.0.2), an implementation by the Naval Nuclear Laboratory according to ASTM E3076-18 [[3](#references)]. Files 13 and 53 show an upper and lower yield point. As there is no agreed proof strength, only the slope is compared.
 
 ```{r evaluate, eval = nzchar(datafiles), warning = FALSE}
 evaluate <- function(file) {
@@ -127,6 +127,14 @@ file; material; slope.low; slope.high; yield.low; yield.high
 63; Synthetic, 1% noise; 203.0; 211.6; 446.5; 448.2")
 results <- merge(agreed, results, by = "file")
 stopifnot(nrow(results) == 15)
+
+# calculated with pySDAR 2.0.2 for the same values of strain and stress
+pysdar <- read.csv("tenstand_pysdar.csv", colClasses = c("file" = "character"))
+stopifnot(
+  identical(pysdar$file, results$file),
+  max(abs(results$slope / pysdar$slope - 1)) < 1e-5,
+  identical(pysdar$passed, results$passed)
+)
 synthetic <- results$file %in% c("57", "61", "63")
 true.yield <- 434.3
 
@@ -154,16 +162,18 @@ The slope is within the agreed range for `r sum(slope.deviation == 0)` of `r nro
 ```{r slope-table, echo = FALSE}
 data.frame(
   results$file, results$material, span(results$slope.low, results$slope.high),
-  number(results$slope), ifelse(results$passed, "passed", "failed")
+  number(pysdar$slope), number(results$slope), ifelse(results$passed, "passed", "failed")
 ) %>%
   show_table(
-    align = c("l", "l", "r", "r", "l"),
-    col.names = c("File", "Material", "Agreed (in GPa)", "Slope (in GPa)", "Quality checks"),
+    align = c("l", "l", "r", "r", "r", "l"),
+    col.names = c("File", "Material", "Agreed (in GPa)", "pySDAR (in GPa)", "sdarr (in GPa)", "Quality checks"),
     caption = "Table 1: Slope of the linear region"
   )
 ```
 
 The quality checks of ASTM E3076-25 fail for `r sum(!results$passed)` of `r nrow(results)` files, i.e. the test records do not fulfill the requirements of this standard for the determination of the slope. The agreed ranges are wide, as the results of the laboratories differed as well.
+
+The slopes of `sdar()` and pySDAR are identical for all of the files, and the same files pass all of the quality checks. For files 61 and 63, pySDAR also rejects the digital resolution of the stress, while `sdar()` with `edition = "2018"` accepts it. The edition of 2018 allows two interpretations, see the [validation with the round robin data sets](round_robin_validation.html).
 
 ## Yield Point
 
@@ -235,7 +245,18 @@ data.frame(
 
 The exponent can not be determined for file 61 using the default range, as there are only a few points and the noise exceeds the hardening within this range. `fit_ramberg_osgood()` gives a warning in this case.
 
+# Conclusion
+
+```{r conclusion, include = FALSE}
+noise <- results$file %in% c("61", "63")
+```
+
+* **Slope:** the slope of `sdar()` is within the agreed range for `r sum(slope.deviation == 0)` of `r nrow(results)` files. The largest deviation from this range is `r number(max(abs(slope.deviation)), 2)`%. However, only `r sum(results$passed)` files pass all of the quality checks of ASTM E3076-25. The other test records do not fulfill the requirements of the standard, so always consider the quality checks. The slopes are identical to the slopes of pySDAR for all of the files.
+* **Yield point:** the offset method and Ramberg-Osgood fitting give similar results for the real tensile tests: they deviate from the agreed range by up to `r largest("offset.method", real)`% and `r largest("yield", real)`%, respectively. For noisy data, Ramberg-Osgood fitting is more accurate: it deviates by up to `r largest("yield", noise)`% from the value of the synthetic curve without noise, compared to `r largest("offset.method", noise)`% for the offset method.
+* **Exponent:** the exponent depends on the range of plastic strain used for fitting. It is only comparable, when the same range is used.
+
 # References
 
 1. Lord, J., Loveday, M., Rides, M., & McEnteggart, I. (2005). TENSTAND WP2 Final Report: Digital Tensile Software Evaluation. NPL Report DEPC MPE 015, National Physical Laboratory, Teddington. [npl.co.uk](https://www.npl.co.uk/products-services/advanced-materials/tensile-testing)
 2. Standard Practice for Determination of the Slope in the Linear Region of a Test Record (ASTM E3076-25). (2025). [doi: 10.1520/E3076-25](https://doi.org/10.1520/E3076-25)
+3. Standard Practice for Determination of the Slope in the Linear Region of a Test Record (ASTM E3076-18). (2018). [doi: 10.1520/E3076-18](https://doi.org/10.1520/E3076-18)

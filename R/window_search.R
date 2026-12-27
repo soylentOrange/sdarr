@@ -7,15 +7,26 @@
 #' number of points within the window. Data is centered beforehand to limit the
 #' loss of significant digits.
 #'
+#' @param line intercept and slope of a straight line close to the data. The
+#'   deviations from this line are cumulated as well, so that also very small
+#'   residuals of data without noise can be calculated, see search_windows().
+#'
 #' @noRd
-window_sums <- function(x, y) {
+window_sums <- function(x, y, line = NULL) {
+  deviation <- if (!is.null(line)) y - line[1] - line[2] * x
   x <- x - mean(x)
   y <- y - mean(y)
   cumulate <- function(value) c(0, cumsum(value))
-  list(
+  sums <- list(
     x = cumulate(x), y = cumulate(y),
     xx = cumulate(x * x), yy = cumulate(y * y), xy = cumulate(x * y)
   )
+  if (!is.null(line)) {
+    sums$d <- cumulate(deviation)
+    sums$dd <- cumulate(deviation * deviation)
+    sums$xd <- cumulate(x * deviation)
+  }
+  sums
 }
 
 #' Normalized residuals (eq. 1 in ASTM E3076) for windows
@@ -31,9 +42,20 @@ window_residuals <- function(sums, start, end) {
   s.y <- sums$y[upper] - sums$y[start]
   s.xx <- sums$xx[upper] - sums$xx[start] - s.x^2 / n
   s.yy <- sums$yy[upper] - sums$yy[start] - s.y^2 / n
-  s.xy <- sums$xy[upper] - sums$xy[start] - s.x * s.y / n
 
-  residual <- 1 - s.xy^2 / (s.xx * s.yy)
+  if (is.null(sums$d)) {
+    s.xy <- sums$xy[upper] - sums$xy[start] - s.x * s.y / n
+    residual <- 1 - s.xy^2 / (s.xx * s.yy)
+  } else {
+    # The residuals of a regression do not change, when a straight line is
+    # subtracted beforehand. This avoids the difference of almost equal numbers.
+    s.d <- sums$d[upper] - sums$d[start]
+    s.dd <- sums$dd[upper] - sums$dd[start] - s.d^2 / n
+    s.xd <- sums$xd[upper] - sums$xd[start] - s.x * s.d / n
+    residual <- (s.dd - s.xd^2 / s.xx) / s.yy
+    # exact line within the accuracy of floating-point numbers
+    residual[residual < 1e-28] <- 0
+  }
 
   # windows without any variation in x or y (e.g. when holding a preload) can not
   # be fitted: sums of squares are within the round-off of the cumulated sums
@@ -54,6 +76,46 @@ minimum_window <- function(samples, Nmin_factor = 0.2) {
   max(ceiling(samples * Nmin_factor - 1e-9), 10)
 }
 
+#' Search the window with the lowest normalized residual
+#'
+#' @description
+#' The residuals of data without noise (e.g. from simulations) are smaller than
+#' the round-off of the cumulated sums, so that many windows seem to be equally
+#' good. In this case, the search is repeated with the deviations from the line
+#' found by the first search.
+#'
+#' @param n.grid number of limits for sub-sampling, NULL for searching all windows
+#'
+#' @returns a data.frame with start, end, and residual of the best window
+#' @noRd
+search_windows <- function(x, y, Nmin, n.grid = NULL) {
+  search <- function(...) {
+    if (is.null(n.grid)) {
+      search_windows.exact(x, y, Nmin, ...)
+    } else {
+      search_windows.grid(x, y, Nmin, n.grid, ...)
+    }
+  }
+
+  window <- search()
+  if (nrow(window) == 0 || window$residual > 1e-10) {
+    return(window)
+  }
+  range <- seq.int(window$start, window$end)
+  search(line = .lm.fit(cbind(1, x[range]), y[range])$coefficients)
+}
+
+#' Select the best window
+#'
+#' @description
+#' The longest one is used for windows with the same residual, i.e. for parts of
+#' an exact line.
+#'
+#' @noRd
+best_window <- function(windows) {
+  windows[order(windows$residual, windows$start - windows$end)[1], ]
+}
+
 #' Search all windows
 #'
 #' @description
@@ -63,8 +125,22 @@ minimum_window <- function(samples, Nmin_factor = 0.2) {
 #'
 #' @returns a data.frame with start, end, and residual of the best window
 #' @noRd
-search_windows.exact <- function(x, y, Nmin) {
+search_windows.exact <- function(x, y, Nmin, line = NULL) {
   samples <- length(x)
+
+  if (!is.null(line)) {
+    sums <- window_sums(x, y, line)
+    best <- lapply(seq_len(samples - Nmin + 1), function(start) {
+      end <- (start + Nmin - 1):samples
+      residual <- window_residuals(sums, start, end)
+      idx <- max(which(residual == min(residual)))
+      c(start, end[idx], residual[idx])
+    })
+    best <- as.data.frame(do.call(rbind, best))
+    names(best) <- c("start", "end", "residual")
+    return(best_window(best))
+  }
+
   sums <- window_sums(x, y)
   c.x <- sums$x
   c.y <- sums$y
@@ -123,13 +199,14 @@ search_windows.exact <- function(x, y, Nmin) {
 #'
 #' @returns a data.frame with start, end, and residual of the best window
 #' @noRd
-search_windows.grid <- function(x, y, Nmin, n.grid = 200, candidates = 5) {
+search_windows.grid <- function(x, y, Nmin, n.grid = 200, candidates = 5,
+                                line = NULL) {
   samples <- length(x)
   if (samples <= n.grid) {
-    return(search_windows.exact(x, y, Nmin))
+    return(search_windows.exact(x, y, Nmin, line))
   }
 
-  sums <- window_sums(x, y)
+  sums <- window_sums(x, y, line)
   grid <- unique(round(seq(1, samples, length.out = n.grid)))
   stride <- max(diff(grid))
 
@@ -137,7 +214,7 @@ search_windows.grid <- function(x, y, Nmin, n.grid = 200, candidates = 5) {
   windows <- expand.grid(start = grid, end = grid)
   windows <- windows[windows$end - windows$start + 1 >= Nmin, ]
   windows$residual <- window_residuals(sums, windows$start, windows$end)
-  windows <- windows[order(windows$residual), ]
+  windows <- windows[order(windows$residual, windows$start - windows$end), ]
 
   # select the best windows, which are not direct neighbors of each other
   selected <- windows[0, ]
@@ -163,12 +240,11 @@ search_windows.grid <- function(x, y, Nmin, n.grid = 200, candidates = 5) {
       local <- local[local$start >= 1 & local$end <= samples &
         local$end - local$start + 1 >= Nmin, ]
       local$residual <- window_residuals(sums, local$start, local$end)
-      current <- local[which.min(local$residual), ]
+      current <- best_window(local)
       if (step == 1) break
       reach <- step
     }
     current
   })
-  refined <- do.call(rbind, refined)
-  refined[which.min(refined$residual), ]
+  best_window(do.call(rbind, refined))
 }

@@ -157,7 +157,7 @@ sdar_report(Al_6060_T66.result, specimen = "EN AW-6060-T66 (synthetic)", lab = "
 #> * Procedure according to ASTM E3076-25.
 #> * The offset point is 15 % of the maximum y-value above the first point
 #>   exceeding 5 %.
-#> * Analyzed with R-package sdarr, version 0.10.0.
+#> * Analyzed with R-package sdarr, version 0.10.1.
 ```
 
 ### Yield point and Ramberg-Osgood fitting
@@ -300,8 +300,8 @@ Please cite sdarr when you use it for a publication:
 This DOI represents all versions and resolves to the latest one. Every
 version also has its own DOI. Use it to refer to the version used for an
 analysis,
-e.g. [10.5281/zenodo.25650816](https://doi.org/10.5281/zenodo.25650816)
-for version 0.9.0.
+e.g. [10.5281/zenodo.25680997](https://doi.org/10.5281/zenodo.25680997)
+for version 0.10.0.
 
 # Acknowledgements
 
