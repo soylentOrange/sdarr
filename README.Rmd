@@ -21,7 +21,7 @@ knitr::opts_chunk$set(
 
 # sdarr
 
-The sdarr-package provides a R implementation of the algorithm for Slope Determination by Analysis of Residuals (SDAR) as standardized in [ASTM E3076-18](https://doi.org/10.1520/E3076-18).  
+The sdarr-package provides a R implementation of the algorithm for Slope Determination by Analysis of Residuals (SDAR) as standardized in [ASTM E3076-25](https://doi.org/10.1520/E3076-25). The previous edition [ASTM E3076-18](https://doi.org/10.1520/E3076-18) is available by setting `edition = "2018"`.  
 It allows for automated and objective linear-fitting of mechanical test-data. See a detailed description of the algorithm in the [NIST Technical Note 2050 by E. Lucon](https://doi.org/10.6028/NIST.TN.2050) or in [Graham & Adler (2011)](https://doi.org/10.1520/JTE103038).  
   
 The standard algorithm is implemented in `sdar()`. For very large test records, `sdar_downsample()` accelerates finding the optimum region for the final linear regression by deterministic sub-sampling. `sdar_lazy()` finds an estimate for the optimum region by random sub-sampling within the normalized range of the test-data.  
@@ -73,7 +73,7 @@ Al_6060_T66.result <- sdar(Al_6060_T66,
 
 ### Report
 
-`sdar_report()` creates a report with all information required by ASTM E3076-18, which can be printed or written to a file (txt, md, html, pdf, or docx). When the package [report](https://easystats.github.io/report/) is loaded, `report()` can be used as well.
+`sdar_report()` creates a report with all information required by ASTM E3076, which can be printed or written to a file (txt, md, html, pdf, or docx). When the package [report](https://easystats.github.io/report/) is loaded, `report()` can be used as well.
 
 ```{r example-report}
 sdar_report(Al_6060_T66.result, specimen = "EN AW-6060-T66 (synthetic)", lab = "My Lab")

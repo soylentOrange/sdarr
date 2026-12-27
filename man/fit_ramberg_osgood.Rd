@@ -42,7 +42,7 @@ point and exponent are found by the same linear regression.}
 for the same data. \code{\link[=sdar]{sdar()}} will be run, when not given.}
 
 \item{...}{<\code{\link[rlang:dyn-dots]{dynamic-dots}}> Pass additional parameters to
-\code{\link[=sdar]{sdar()}}, e.g. \code{nu}, \code{strain.scale}, or \code{smooth}.}
+\code{\link[=sdar]{sdar()}}, e.g. \code{nu}, \code{strain.scale}, \code{smooth}, or \code{edition}.}
 
 \item{definition.data}{Definition of stress and strain in the data. One of
 \code{"unspecified"}, \code{"engineering"}, or \code{"true"}.}

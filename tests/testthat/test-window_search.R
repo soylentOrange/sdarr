@@ -37,6 +37,9 @@ test_that("exact search finds the global optimum of all windows", {
 test_that("minimum size of windows follows ASTM E3076-18", {
   expect_equal(minimum_window(30), 10)
   expect_equal(minimum_window(220), 44)
+  # at least 20 % of the points, but no additional point due to round-off
+  expect_equal(minimum_window(197), 40)
+  expect_equal(minimum_window(55), 11)
   expect_equal(minimum_window(100, 0.5), 50)
 })
 
@@ -59,4 +62,26 @@ test_that("search on a grid respects limits and minimum size", {
   expect_gte(found$start, 1)
   expect_lte(found$end, 3000)
   expect_gte(found$end - found$start + 1, 600)
+})
+
+test_that("search for the best window equals the search for several candidates", {
+  for (seed in 1:40) {
+    set.seed(seed)
+    n <- sample(20:150, 1)
+    x <- cumsum(runif(n)) / n
+    y <- switch(seed %% 4 + 1,
+      x, # perfectly linear
+      x - 0.3 * x^4 + rnorm(n, 0, 0.003),
+      round((x - 0.3 * x^3) * 64) / 64, # low resolution
+      c(rep(0, n %/% 3), x[(n %/% 3 + 1):n]) # preload is held
+    )
+    Nmin <- minimum_window(n)
+    expect_equal(
+      search_windows.best(x, y, Nmin),
+      search_windows.exact(x, y, Nmin, candidates = 2)[1, ],
+      tolerance = 1e-15, ignore_attr = TRUE
+    )
+  }
+  # no valid window at all
+  expect_equal(nrow(search_windows.best(1:20, rep(1, 20), 10)), 0)
 })

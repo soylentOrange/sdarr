@@ -1,6 +1,6 @@
 ---
 title: "Slope Determination in the Linear Region of a Test Record"
-subtitle: "Report according to ASTM E3076-18"
+subtitle: "`r paste0('Report according to ASTM E3076-', substr(params$report$edition, 3, 4))`"
 params:
   report: NULL
 output:
@@ -39,7 +39,9 @@ if (knitr::is_latex_output()) {
   limit <- gsub(">= ", "\u2265 ", limit)
 }
 table$limit <- limit
-table$check <- ifelse(is.na(table$check), "", ifelse(table$check, "PASS", "**FAIL**"))
+table$check <- ifelse(is.na(table$check), "", ifelse(table$check, "PASS",
+  if (report$edition == "2018") "**FAIL**" else "**DOES NOT PASS**"
+))
 table$parameter <- gsub("%", "\\\\%", table$parameter)
 table$value <- trimws(paste(trimws(table$text), table$unit))
 results <- c("Slope Determination Results", "Ramberg-Osgood Fitting")

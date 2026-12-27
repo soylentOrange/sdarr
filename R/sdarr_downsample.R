@@ -1,7 +1,7 @@
 #' @title Deterministic Sub-Sampling Variant of the SDAR-Algorithm
 #'
 #' @description Run a deterministic sub-sampling modification of the SDAR
-#'   algorithm as standardized in "ASTM E3076-18". The variant is intended for
+#'   algorithm as standardized in "ASTM E3076". The variant is intended for
 #'   very large test records (i.e. several thousand points in the search range).
 #'   As no random values are used, results are reproducible.
 #'
@@ -22,6 +22,7 @@
 #'   are evaluated.
 #'
 #' @inherit sdar references
+#' @inheritSection sdar Editions of the standard
 #' @inheritSection sdar Engineering vs. true stress and strain
 #' @inheritSection sdar Smoothing
 #' @inheritParams sdar
@@ -56,7 +57,9 @@ sdar_downsample <- function(data, x, y,
                             ...,
                             definition.data = "unspecified",
                             definition.fit = definition.data,
-                            smooth = 0) {
+                            smooth = 0,
+                            edition = "2025") {
+  edition <- check_edition(edition)
   if (!is.numeric(n.grid) || length(n.grid) != 1 || is.na(n.grid) || n.grid < 20) {
     stop("n.grid must be a number of at least 20.", call. = FALSE)
   }
@@ -78,7 +81,8 @@ sdar_downsample <- function(data, x, y,
     Nmin_factor = input$parameters$Nmin_factor,
     n.grid = n.grid,
     definition = input$definition,
-    smooth = check_smooth(smooth, input$prepared_data)
+    smooth = check_smooth(smooth, input$prepared_data, edition),
+    edition = edition
   )
   result$sdar$method <- "SDAR with deterministic sub-sampling"
   result

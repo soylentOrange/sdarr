@@ -163,7 +163,7 @@ data.frame(
   )
 ```
 
-The quality checks of ASTM E3076-18 fail for `r sum(!results$passed)` of `r nrow(results)` files, i.e. the test records do not fulfill the requirements of this standard for the determination of the slope. The agreed ranges are wide, as the results of the laboratories differed as well.
+The quality checks of ASTM E3076-25 fail for `r sum(!results$passed)` of `r nrow(results)` files, i.e. the test records do not fulfill the requirements of this standard for the determination of the slope. The agreed ranges are wide, as the results of the laboratories differed as well.
 
 ## Yield Point
 
@@ -238,4 +238,4 @@ The exponent can not be determined for file 61 using the default range, as there
 # References
 
 1. Lord, J., Loveday, M., Rides, M., & McEnteggart, I. (2005). TENSTAND WP2 Final Report: Digital Tensile Software Evaluation. NPL Report DEPC MPE 015, National Physical Laboratory, Teddington. [npl.co.uk](https://www.npl.co.uk/products-services/advanced-materials/tensile-testing)
-2. Standard Practice for Determination of the Slope in the Linear Region of a Test Record (ASTM E3076-18). (2018). [doi: 10.1520/E3076-18](https://doi.org/10.1520/E3076-18)
+2. Standard Practice for Determination of the Slope in the Linear Region of a Test Record (ASTM E3076-25). (2025). [doi: 10.1520/E3076-25](https://doi.org/10.1520/E3076-25)

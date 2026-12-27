@@ -21,7 +21,7 @@ test_that("all points up to the tangency point are kept", {
 
 test_that("unfit data gives informative errors", {
   linear <- data.frame(x = 0:100, y = 2 * (0:100))
-  expect_error(quiet(sdar(linear, x, y, plot = FALSE)), "No tangency point")
+  expect_error(quiet(sdar(linear, x, y, plot = FALSE, edition = "2018")), "No tangency point")
   negative <- data.frame(x = -(0:100), y = -sqrt(0:100))
   expect_error(quiet(sdar(negative, x, y, plot = FALSE)), "positive values")
   expect_error(normalize(aluminium(), raise = 20), "unfit")

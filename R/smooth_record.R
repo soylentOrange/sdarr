@@ -34,9 +34,9 @@ smooth_record <- function(prepared_data, window) {
 #'
 #' @returns number of points
 #' @noRd
-check_smooth <- function(smooth, prepared_data) {
+check_smooth <- function(smooth, prepared_data, edition = "2018") {
   if (identical(smooth, "auto")) {
-    smooth <- 2 * floor(0.025 * search_range_size(prepared_data) / 2) + 1
+    smooth <- 2 * floor(0.025 * search_range_size(prepared_data, edition) / 2) + 1
     return(if (smooth < 3) 0 else smooth)
   }
 
@@ -56,7 +56,7 @@ check_smooth <- function(smooth, prepared_data) {
   if (smooth > samples) {
     stop("smooth exceeds the number of points in the test record.", call. = FALSE)
   }
-  if (smooth > 0.05 * search_range_size(prepared_data)) {
+  if (smooth > 0.05 * search_range_size(prepared_data, edition)) {
     warning("smooth exceeds 5 % of the points in the search range. ",
       "This might increase the error of the slope, consider using 'auto'.",
       call. = FALSE
@@ -67,10 +67,11 @@ check_smooth <- function(smooth, prepared_data) {
 
 #' Number of points up to the tangency point
 #' @noRd
-search_range_size <- function(prepared_data) {
+search_range_size <- function(prepared_data, edition = "2018") {
   find_tangency_point(
     prepared_data$x.data - prepared_data$x.data[1],
-    prepared_data$y.data - prepared_data$y.data[1]
+    prepared_data$y.data - prepared_data$y.data[1],
+    edition = edition
   )
 }
 

@@ -1,14 +1,14 @@
 #' @title Report the Results of the SDAR-Algorithm
 #'
 #' @description Create a report with all information required by chapter 7 of ASTM
-#'   E3076-18: results of all quality metrics and results of the slope
-#'   determination. The report can be printed, converted to a data.frame, or
+#'   E3076: results of all quality metrics and results of the slope determination.
+#'   The report follows the edition of the standard used for the analysis. The report can be printed, converted to a data.frame, or
 #'   written to a file.
 #'
 #' @details Modifications of the standard procedure (sub-sampling, smoothing, or a
 #'   different minimum size of the fit range) are listed as remarks. When a quality
-#'   metric has failed, the analyst should examine the plots of the final fit and
-#'   the residuals to determine how to proceed (6.9 in ASTM E3076-18). Both plots
+#'   metric does not pass, the analyst should examine the plots of the final fit and
+#'   the residuals to determine how to proceed (6.9 in ASTM E3076). Both plots
 #'   are included in the report when writing to a html-, pdf-, or docx-file.
 #'
 #'   When the package
@@ -33,6 +33,9 @@
 #' @param x Object to be printed or converted.
 #'
 #' @param ... Not used.
+#'
+#' @references Standard Practice for Determination of the Slope in the Linear
+#'   Region of a Test Record (ASTM E3076-25). (2025). \doi{10.1520/E3076-25}
 #'
 #' @references Standard Practice for Determination of the Slope in the Linear
 #'   Region of a Test Record (ASTM E3076-18). (2018). \doi{10.1520/E3076-18}
@@ -78,6 +81,7 @@ sdar_report <- function(result, specimen = "", lab = "", date = Sys.Date(),
       "specimen" = specimen,
       "lab" = lab,
       "date" = format(date),
+      "edition" = result_edition(result),
       "table" = report_values(result, ramberg_osgood),
       "remarks" = report_remarks(result),
       "passed.check" = as.logical(result$sdar$passed.check),
@@ -94,6 +98,22 @@ sdar_report <- function(result, specimen = "", lab = "", date = Sys.Date(),
   }
   write_report(report, file, overwrite)
   invisible(report)
+}
+
+#' Get the edition of the standard used for the analysis
+#'
+#' @description
+#' Results of versions before 0.10.0 do not contain the edition.
+#'
+#' @noRd
+result_edition <- function(result) {
+  if (is.null(result$settings$edition)) "2018" else result$settings$edition
+}
+
+#' Name of the standard
+#' @noRd
+standard_name <- function(edition) {
+  paste0("ASTM E3076-", substr(edition, 3, 4))
 }
 
 #' Collect values for the report
@@ -121,6 +141,12 @@ report_values <- function(result, ramberg_osgood = NULL) {
 
   axis_resolution <- function(axis) {
     metric <- resolution[[axis]]
+    if (result_edition(result) != "2018") {
+      return(line("Digital Resolution", paste0("Relative ", axis, "-resolution"),
+        metric$Relative_resolution,
+        limit = "<= 1", check = metric$passed.check, digits = 3
+      ))
+    }
     # percentages are only of interest for z > 3 (6.5.6)
     limit <- if (metric$Relative_resolution > 1) "<= 25" else ""
     section <- "Digital Resolution"
@@ -196,6 +222,8 @@ report_values <- function(result, ramberg_osgood = NULL) {
 #' @noRd
 report_remarks <- function(result) {
   settings <- result$settings
+  standard <- standard_name(result_edition(result))
+  points <- as.numeric(result$sdar$Num.Obs.fit)
   modifications <- c(
     if (!is.null(settings$n.grid)) {
       paste0(
@@ -223,14 +251,28 @@ report_remarks <- function(result) {
       "All quality metrics passed."
     } else {
       paste(
-        "At least one quality metric failed. Examine the plots of the final fit",
+        "At least one quality metric",
+        if (result_edition(result) == "2018") "failed." else "does not pass.",
+        "Examine the plots of the final fit",
         "and the residuals to determine how to proceed."
       )
     },
+    if (points < 20) {
+      paste0(
+        "There are only ", points, " points in the fit range. ",
+        "Examine the plot of the final fit."
+      )
+    },
+    if (isTRUE(settings$ends_at_maximum)) {
+      paste(
+        "The fit range extends to the maximum y-value, i.e. there is no",
+        "deviation from the linear region."
+      )
+    },
     if (length(modifications) > 0) {
-      paste0("Modified procedure, not according to ASTM E3076-18: ", modifications, ".")
+      paste0("Modified procedure, not according to ", standard, ": ", modifications, ".")
     } else {
-      "Procedure according to ASTM E3076-18."
+      paste0("Procedure according to ", standard, ".")
     },
     paste0(
       "The offset point was set to ", 15 + 5 * settings$raise_offset_times,
@@ -250,7 +292,7 @@ report_remarks <- function(result) {
 format.sdar_report <- function(x, ...) {
   table <- x$table
   value <- trimws(paste(trimws(table$text), table$unit))
-  check <- ifelse(is.na(table$check), "", ifelse(table$check, "PASS", "FAIL"))
+  check <- ifelse(is.na(table$check), "", ifelse(table$check, "PASS", toupper(failed_label(x$edition))))
   limit <- ifelse(nchar(table$limit) > 0, paste0("(", table$limit, ")"), "")
 
   width <- max(nchar(table$parameter)) + 2
@@ -264,7 +306,10 @@ format.sdar_report <- function(x, ...) {
   }))
 
   c(
-    "Slope Determination in the Linear Region of a Test Record (ASTM E3076-18)",
+    paste0(
+      "Slope Determination in the Linear Region of a Test Record (",
+      standard_name(x$edition), ")"
+    ),
     "",
     paste("Lab:     ", x$lab),
     paste("Date:    ", x$date),

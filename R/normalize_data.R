@@ -4,7 +4,8 @@
 normalize_data.execute <- function(data, otr.info = NULL,
                                    raise_offset_times = 0,
                                    return_data.normalized = FALSE,
-                                   otr.idx.tangent = NULL) {
+                                   otr.idx.tangent = NULL,
+                                   edition = "2018") {
   # find shift for test data
   shift <- list("x.shift" = data$x.data[1], "y.shift" = data$y.data[1])
 
@@ -15,7 +16,9 @@ normalize_data.execute <- function(data, otr.info = NULL,
 
   # find the tangency point, if not given
   idx.tangency <- if (is.null(otr.idx.tangent)) {
-    find_tangency_point(data.offset$x.data, data.offset$y.data, raise_offset_times)
+    find_tangency_point(
+      data.offset$x.data, data.offset$y.data, raise_offset_times, edition
+    )
   } else {
     which(data.offset$otr.idx == otr.idx.tangent)
   }
@@ -29,7 +32,8 @@ normalize_data.execute <- function(data, otr.info = NULL,
     "tangency.point" = list(
       "x.tangent" = x.tangent,
       "y.tangent" = y.tangent,
-      "otr.idx.tangent" = otr.idx.tangency
+      "otr.idx.tangent" = otr.idx.tangency,
+      "is.maximum" = y.tangent == max(data.offset$y.data)
     ),
     "shift" = list(
       "x.shift" = shift$x.shift,
@@ -55,13 +59,17 @@ normalize_data.execute <- function(data, otr.info = NULL,
   }
 }
 
-#' Find the tangency point (chapters 6.2.2 to 6.2.4 in ASTM E3076-18)
+#' Find the tangency point (chapters 6.2.2 to 6.2.4 in ASTM E3076)
 #'
 #' @param x.data,y.data shifted data
+#' @param edition edition of the standard. The tangency point might be the last
+#'   point of the test record for the edition of 2025, as raising the offset ends
+#'   at the maximum of y (6.6.1).
 #'
 #' @returns position of the tangency point
 #' @noRd
-find_tangency_point <- function(x.data, y.data, raise_offset_times = 0) {
+find_tangency_point <- function(x.data, y.data, raise_offset_times = 0,
+                                edition = "2018") {
   # find first point exceeding 5 % of the maximum (6.2.2)
   y.max <- max(y.data)
   if (y.max <= 0) {
@@ -93,9 +101,10 @@ find_tangency_point <- function(x.data, y.data, raise_offset_times = 0) {
   idx.tangency <- which.max(tangent_slope)
 
   # there must be a knee or a local maximum in the test record
-  if (idx.tangency == length(y.data)) {
+  if (edition == "2018" && idx.tangency == length(y.data)) {
     stop("No tangency point identified: the slope of the test record does not ",
-      "decrease after the linear region.",
+      "decrease after the linear region. Use edition = \"2025\" for test records ",
+      "without a knee.",
       call. = FALSE
     )
   }
@@ -109,6 +118,7 @@ normalize_data <- function(data,
                            otr.info = NULL,
                            raise_offset_times = 0,
                            otr.idx.tangent = NULL,
+                           edition = "2018",
                            verbose = FALSE,
                            plot = FALSE,
                            plotFun = FALSE) {
@@ -118,7 +128,8 @@ normalize_data <- function(data,
     otr.info = otr.info,
     raise_offset_times = raise_offset_times,
     return_data.normalized = TRUE,
-    otr.idx.tangent = otr.idx.tangent
+    otr.idx.tangent = otr.idx.tangent,
+    edition = edition
   )
 
   # print messages

@@ -11,7 +11,8 @@ sdar_execute <- function(prepared_data,
                          Nmin_factor = 0.2,
                          n.grid = NULL,
                          definition = "unspecified",
-                         smooth = 0) {
+                         smooth = 0,
+                         edition = "2018") {
   # maybe the offset for step 1 needs to be raised later
   raise_offset_times <- 0
   optimum_fit_is_found <- FALSE
@@ -27,7 +28,7 @@ sdar_execute <- function(prepared_data,
     search_data <- smooth_record(prepared_data, smooth)
     if (verbose) {
       message("  Fit range is searched on smoothed data (moving average of ", smooth,
-        " points).\n  Note: smoothing is not part of ASTM E3076-18.\n")
+        " points).\n  Note: smoothing is not part of ASTM E3076.\n")
     }
   }
 
@@ -39,6 +40,7 @@ sdar_execute <- function(prepared_data,
       data = search_data,
       otr.info = otr.info,
       raise_offset_times = raise_offset_times,
+      edition = edition,
       verbose = verbose.all,
       plot = plot.all,
       plotFun = plotFun.all
@@ -52,8 +54,11 @@ sdar_execute <- function(prepared_data,
       n.grid = n.grid
     )
 
-    # check if the offset needs to be raised
-    optimum_fit_is_found <- !optimum_fit$offset_raise_required
+    # check if the offset needs to be raised, which ends at the maximum of y in
+    # the edition of 2025 (6.6.1)
+    ends_at_maximum <- edition != "2018" && optimum_fit$offset_raise_required &&
+      normalized_data$tangency.point$is.maximum
+    optimum_fit_is_found <- !optimum_fit$offset_raise_required || ends_at_maximum
 
     if (!optimum_fit_is_found) {
       raise_offset_times <- raise_offset_times + 1
@@ -75,7 +80,8 @@ sdar_execute <- function(prepared_data,
     data.normalized = normalized_data$data.normalized,
     verbose = verbose.all,
     plot = plot.all,
-    plotFun = plotFun.all
+    plotFun = plotFun.all,
+    edition = edition
   )
 
   # check fit quality
@@ -94,6 +100,7 @@ sdar_execute <- function(prepared_data,
     dataQualityMetrics = data_quality_metrics,
     fit = optimum_fit,
     fitQualityMetrics = fit_quality_metrics,
+    edition = edition,
     verbose = verbose,
     plot = plot,
     plotFun.all = plotFun.all,
@@ -174,6 +181,8 @@ sdar_execute <- function(prepared_data,
     "smooth" = smooth,
     "n.grid" = n.grid,
     "lazy" = FALSE,
+    "edition" = edition,
+    "ends_at_maximum" = ends_at_maximum,
     "version" = as.character(utils::packageVersion("sdarr"))
   )
 
@@ -184,10 +193,21 @@ sdar_execute <- function(prepared_data,
 
 #' @title SDAR-Algorithm
 #'
-#' @description Run the SDAR-algorithm as standardized in "ASTM E3076-18". All
+#' @description Run the SDAR-algorithm as standardized in "ASTM E3076". All
 #'   possible windows within the search range are evaluated. The linear
 #'   regressions are calculated from cumulated sums, so also test data with high
 #'   resolution can be analyzed in reasonable time.
+#'
+#' @section Editions of the standard:
+#'   By default, the edition ASTM E3076-25 is used. Set `edition = "2018"` for ASTM
+#'   E3076-18, e.g. to reproduce previous results. The slope is found by the same
+#'   procedure. The editions differ in:
+#'   * the digital resolution (6.5), which is given in bits (`Resolution_in_bits`)
+#'     with at least 11 bits required for the edition of 2025. The relative
+#'     resolution is 11 divided by this value. The result is limited to 12 bits.
+#'   * test records without a knee, e.g. of brittle materials (6.6.1): the edition of
+#'     2025 gives a result, when the linear region extends to the maximum of y. An
+#'     error is given for the edition of 2018.
 #'
 #' @section Engineering vs. true stress and strain:
 #'   The algorithm itself does not depend on the definition of the data, but the
@@ -207,7 +227,7 @@ sdar_execute <- function(prepared_data,
 #'   the fit range searched on smoothed data (moving average of x and y). The final
 #'   linear regression and all quality metrics always use the original data. The
 #'   number of points used for smoothing is given in the results. Note that
-#'   smoothing is not part of ASTM E3076-18.
+#'   smoothing is not part of ASTM E3076.
 #'
 #'   The number of points should be 2 % to 3 % of the points in the search range,
 #'   which is used for `smooth = "auto"`. Smoothing over too many points increases
@@ -217,6 +237,9 @@ sdar_execute <- function(prepared_data,
 #'   by the analysis of residuals (SDAR) algorithm (NIST TN 2050; p. NIST TN
 #'   2050). National Institute of Standards and Technology.
 #'   \doi{10.6028/NIST.TN.2050}
+#'
+#' @references Standard Practice for Determination of the Slope in the Linear
+#'   Region of a Test Record (ASTM E3076-25). (2025). \doi{10.1520/E3076-25}
 #'
 #' @references Standard Practice for Determination of the Slope in the Linear
 #'   Region of a Test Record (ASTM E3076-18). (2018). \doi{10.1520/E3076-18}
@@ -237,7 +260,7 @@ sdar_execute <- function(prepared_data,
 #'   * `verbose.all`, `plot.all`: set to `TRUE` to get additional diagnostic
 #'     information during processing data.
 #'   * `Nmin_factor`: minimum size of the fit range as fraction of the search
-#'     range. Defaults to 0.2 as given in ASTM E3076-18.
+#'     range. Defaults to 0.2 as given in ASTM E3076.
 #'   * `nu`, `loading`: see [engineering_to_true()].
 #'   * `strain.scale`: factor to get dimensionless strain from x, e.g. 0.01 when
 #'     strain is given in percent. Only used for converting data.
@@ -250,7 +273,10 @@ sdar_execute <- function(prepared_data,
 #'
 #' @param smooth Number of points (odd) for smoothing the data when searching for
 #'   the fit range or `"auto"`. Defaults to 0, i.e. no smoothing as given in ASTM
-#'   E3076-18.
+#'   E3076.
+#'
+#' @param edition Edition of the standard, either `"2025"` (ASTM E3076-25, default)
+#'   or `"2018"` (ASTM E3076-18).
 #'
 #' @seealso [sdar_downsample()] for an accelerated variant for very large test
 #'   records and [sdar_lazy()] for the random sub-sampling modification of the
@@ -295,7 +321,9 @@ sdar <- function(data, x, y,
                  ...,
                  definition.data = "unspecified",
                  definition.fit = definition.data,
-                 smooth = 0) {
+                 smooth = 0,
+                 edition = "2025") {
+  edition <- check_edition(edition)
   input <- prepare_input(
     data, rlang::enquo(x), rlang::enquo(y), rlang::list2(...),
     definition.data, definition.fit, verbose, plot
@@ -313,6 +341,7 @@ sdar <- function(data, x, y,
     plotFun = TRUE,
     Nmin_factor = input$parameters$Nmin_factor,
     definition = input$definition,
-    smooth = check_smooth(smooth, input$prepared_data)
+    smooth = check_smooth(smooth, input$prepared_data, edition),
+    edition = edition
   )
 }

@@ -70,3 +70,47 @@ test_that("plots and labels are available", {
   on.exit(grDevices::dev.off())
   for (plot.fun in result$plots) expect_no_error(plot.fun())
 })
+
+test_that("slope does not depend on the edition of the standard", {
+  for (seed in 1:3) {
+    data <- aluminium(enob.x = 13, enob.y_noise = 3, seed = seed)
+    for (algorithm in list(sdar, sdar_downsample)) {
+      results <- lapply(c("2018", "2025"), function(edition) {
+        summarized(algorithm(data, strain, stress, plot = FALSE, edition = edition))
+      })
+      columns <- c("finalSlope", "trueIntercept", "y.lowerBound", "y.upperBound")
+      expect_equal(results[[1]][columns], results[[2]][columns])
+    }
+  }
+})
+
+test_that("raising the offset ends at the maximum of y (6.6.1 in ASTM E3076-25)", {
+  # linear up to the last point, i.e. failure without any plastic deformation
+  set.seed(1)
+  data <- data.frame(x = seq(0, 0.002, length.out = 200))
+  data$y <- 70000 * data$x + rnorm(200, 0, 0.1)
+  data$y[200] <- max(data$y) + 0.001
+  expect_error(quiet(sdar(data, x, y, plot = FALSE, edition = "2018")), "unfit|No tangency")
+  for (algorithm in list(sdar, sdar_downsample)) {
+    result <- quiet(algorithm(data, x, y, plot = FALSE))
+    expect_equal(as.numeric(result$sdar$finalSlope), 70000, tolerance = 1e-3)
+    expect_true(result$settings$ends_at_maximum)
+  }
+  expect_match(paste(sdar_report(result)$remarks, collapse = " "), "no deviation from the linear")
+  # a load drop after the maximum does not change the result
+  dropped <- rbind(data, data.frame(x = c(0.00201, 0.00202), y = c(60, 5)))
+  expect_error(quiet(sdar(dropped, x, y, plot = FALSE, edition = "2018")), "unfit|No tangency")
+  expect_equal(summarized(sdar(dropped, x, y, plot = FALSE)), summarized(sdar(data, x, y, plot = FALSE)))
+})
+
+test_that("only known editions are accepted", {
+  data <- aluminium()
+  expect_error(sdar(data, strain, stress, edition = "2020"), "edition must be")
+  expect_error(sdar_lazy(data, strain, stress, edition = c("2018", "2025")), "edition must be")
+  expect_equal(
+    summarized(sdar(data, strain, stress, plot = FALSE, edition = 2018)),
+    summarized(sdar(data, strain, stress, plot = FALSE, edition = "2018"))
+  )
+  result <- quiet(fit_ramberg_osgood(data, strain, stress, plot = FALSE, edition = "2018"))
+  expect_equal(result$sdar$settings$edition, "2018")
+})

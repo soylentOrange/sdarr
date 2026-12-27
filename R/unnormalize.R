@@ -59,7 +59,7 @@ execute_unnormalize.data <- function(data.normalized,
 #' un-normalize fit results
 #'
 #' @note
-#' Refer to chapter 6.9 in ASTM E3076-18
+#' Refer to chapter 6.9 in ASTM E3076
 #'
 #' @description
 #' un-normalize slope of optimum fit to physical units and assemble report

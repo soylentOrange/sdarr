@@ -4,7 +4,7 @@ report_value <- function(report, parameter) {
 }
 
 test_that("report contains all values required by ASTM E3076-18", {
-  result <- quiet(sdar(aluminium(), strain, stress, plot = FALSE))
+  result <- quiet(sdar(aluminium(), strain, stress, plot = FALSE, edition = "2018"))
   report <- sdar_report(result, specimen = "A 1", lab = "Test Lab", date = as.Date("2026-01-31"))
   data <- as.data.frame(report)
   expect_equal(nrow(data), 19)
@@ -22,7 +22,12 @@ test_that("modifications of the standard procedure are reported", {
   data <- aluminium(enob.x = 14, enob.y_noise = 2)
   remarks <- function(result) paste(sdar_report(result)$remarks, collapse = " ")
   standard <- remarks(quiet(sdar(data, strain, stress, plot = FALSE)))
-  expect_match(standard, "Procedure according to ASTM E3076-18")
+  expect_match(standard, "Procedure according to ASTM E3076-25")
+  previous <- quiet(sdar(data, strain, stress, plot = FALSE, edition = "2018"))
+  expect_match(remarks(previous), "Procedure according to ASTM E3076-18")
+  # results of previous versions do not contain the edition
+  previous$settings$edition <- NULL
+  expect_match(format(sdar_report(previous))[1], "ASTM E3076-18")
   expect_no_match(standard, "not according to")
   modified <- quiet(sdar_downsample(data, strain, stress,
     plot = FALSE, smooth = 5, Nmin_factor = 0.3, definition.data = "true"))
@@ -38,10 +43,26 @@ test_that("modifications of the standard procedure are reported", {
 })
 
 test_that("failed quality metrics are reported", {
-  result <- quiet(sdar(aluminium(enob.x = 14, enob.y_noise = 7), strain, stress, plot = FALSE))
-  report <- sdar_report(result)
-  expect_match(report$remarks[1], "failed")
-  expect_true(any(grepl("FAIL", format(report))))
+  label <- c("2018" = " FAIL$", "2025" = " DOES NOT PASS$")
+  remark <- c("2018" = "failed", "2025" = "does not pass")
+  for (edition in names(label)) {
+    result <- quiet(sdar(aluminium(enob.x = 14, enob.y_noise = 7), strain, stress,
+      plot = FALSE, edition = edition
+    ))
+    report <- sdar_report(result)
+    expect_match(report$remarks[1], remark[[edition]])
+    expect_true(any(grepl(label[[edition]], format(report))))
+  }
+})
+
+test_that("a small number of points in the fit range is reported", {
+  remarks <- function(points) {
+    data <- data.frame(x = seq(0, 1, length.out = points))
+    data$y <- data$x - pmax(data$x - 0.6, 0)
+    sdar_report(quiet(sdar(data, x, y, plot = FALSE)))$remarks
+  }
+  expect_match(paste(remarks(25), collapse = " "), "points in the fit range")
+  expect_no_match(paste(remarks(250), collapse = " "), "points in the fit range")
 })
 
 test_that("results of Ramberg-Osgood fitting are included", {
