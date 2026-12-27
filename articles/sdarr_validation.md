@@ -295,11 +295,11 @@ which evaluates all possible windows, is used as reference for
 |:--:|:---|:--:|:--:|:--:|:--:|:--:|
 | 2 | sdar | 443 | 0.023 | 331.41 | 0.000 | 10 of 10 |
 | 2 | sdar_downsample | 443 | 0.028 | 331.41 | 0.000 | 10 of 10 |
-| 5 | sdar | 1101 | 0.037 | 331.51 | 0.000 | 10 of 10 |
+| 5 | sdar | 1101 | 0.036 | 331.51 | 0.000 | 10 of 10 |
 | 5 | sdar_downsample | 1101 | 0.029 | 331.51 | 0.000 | 10 of 10 |
-| 10 | sdar | 2214 | 0.095 | 331.55 | 0.000 | 10 of 10 |
+| 10 | sdar | 2214 | 0.092 | 331.55 | 0.000 | 10 of 10 |
 | 10 | sdar_downsample | 2214 | 0.031 | 331.55 | 0.000 | 10 of 10 |
-| 20 | sdar | 4372 | 0.274 | 331.62 | 0.000 | 10 of 10 |
+| 20 | sdar | 4372 | 0.268 | 331.62 | 0.000 | 10 of 10 |
 | 20 | sdar_downsample | 4372 | 0.036 | 331.62 | 0.000 | 10 of 10 |
 
 Table 3: Speed and accuracy for the up-sampled Reference Data Set (mean
