@@ -17,7 +17,7 @@ linear region is determined by sdar() beforehand."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">sdarr</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.10.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -115,7 +115,7 @@ for the same data. <code><a href="sdar.html">sdar()</a></code> will be run, when
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
 <dd><p>&lt;<code><a href="https://rlang.r-lib.org/reference/dyn-dots.html" class="external-link">dynamic-dots</a></code>&gt; Pass additional parameters to
-<code><a href="sdar.html">sdar()</a></code>, e.g. <code>nu</code>, <code>strain.scale</code>, or <code>smooth</code>.</p></dd>
+<code><a href="sdar.html">sdar()</a></code>, e.g. <code>nu</code>, <code>strain.scale</code>, <code>smooth</code>, or <code>edition</code>.</p></dd>
 
 
 <dt id="arg-definition-data">definition.data<a class="anchor" aria-label="anchor" href="#arg-definition-data"></a></dt>
@@ -234,14 +234,12 @@ parameters of the Ramberg-Osgood equation.</p></div>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> SDAR-algorithm</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>   Data Quality Metric: Digital Resolution</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>     x</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span>       Relative x-Resolution:   0.333333333333333</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span>       % at this resolution:    0</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span>       % in zeroth bin:         100</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>       Relative x-Resolution:   0.916666666666667</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>       Resolution (in bits):    12</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>       --&gt; pass</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>     y</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span>       Relative y-Resolution:   0.333333333333333</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span>       % at this resolution:    0</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span>       % in zeroth bin:         100</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>       Relative y-Resolution:   0.916666666666667</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>       Resolution (in bits):    12</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>       --&gt; pass</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>   Data Quality Metric: Noise</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>     x</span>
@@ -252,11 +250,11 @@ parameters of the Ramberg-Osgood equation.</p></div>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>       --&gt; pass</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>   Fit Quality Metric: Curvature</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>     1st Quartile</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span>       Relative Residual Slope: 0.00128227329645432</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>       Relative Residual Slope: 0.00128227329645019</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>       Number of Points:        53</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>       --&gt; pass</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>     4th Quartile</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span>       Relative Residual Slope: -0.00380557714332621</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>       Relative Residual Slope: -0.00380557714333753</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>       Number of Points:        53</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>       --&gt; pass</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>   Fit Quality Metric: Fit Range</span>
@@ -264,11 +262,11 @@ parameters of the Ramberg-Osgood equation.</p></div>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>       --&gt; pass</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>   Un-normalized fit</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>       Final Slope:             68999.0838352101 MPa</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span>       True Intercept:          0.000240403838029829 MPa</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>       True Intercept:          0.000240403838022336 MPa</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>       y-Range:                 0 MPa - 70.0796922477015 MPa</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Ramberg-Osgood fitting:</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>       Yield Point:             159.999704104355 MPa</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span>       Exponent n:              12.3484487913002</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>       Exponent n:              12.3484487913005</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>       Points used for fitting: 201</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>       Yield Point (offset):    160.000938649112 MPa</span>
 <span class="r-plt img"><img src="fit_ramberg_osgood-1.png" alt="" width="700" height="433"></span>
@@ -285,14 +283,12 @@ parameters of the Ramberg-Osgood equation.</p></div>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> SDAR-algorithm</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>   Data Quality Metric: Digital Resolution</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>     x</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span>       Relative x-Resolution:   0.333333333333333</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span>       % at this resolution:    0</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span>       % in zeroth bin:         100</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>       Relative x-Resolution:   0.916666666666667</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>       Resolution (in bits):    12</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>       --&gt; pass</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>     y</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span>       Relative y-Resolution:   0.333333333333333</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span>       % at this resolution:    0</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span>       % in zeroth bin:         100</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>       Relative y-Resolution:   0.916666666666667</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>       Resolution (in bits):    12</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>       --&gt; pass</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>   Data Quality Metric: Noise</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>     x</span>
@@ -303,11 +299,11 @@ parameters of the Ramberg-Osgood equation.</p></div>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>       --&gt; pass</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>   Fit Quality Metric: Curvature</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>     1st Quartile</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span>       Relative Residual Slope: 0.00128227329645432</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>       Relative Residual Slope: 0.00128227329645019</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>       Number of Points:        53</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>       --&gt; pass</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>     4th Quartile</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span>       Relative Residual Slope: -0.00380557714332621</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>       Relative Residual Slope: -0.00380557714333753</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>       Number of Points:        53</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>       --&gt; pass</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>   Fit Quality Metric: Fit Range</span>
@@ -315,11 +311,11 @@ parameters of the Ramberg-Osgood equation.</p></div>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>       --&gt; pass</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>   Un-normalized fit</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>       Final Slope:             68999.0838352101 MPa</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span>       True Intercept:          0.000240403838029829 MPa</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>       True Intercept:          0.000240403838022336 MPa</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>       y-Range:                 0 MPa - 70.0796922477015 MPa</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Ramberg-Osgood fitting:</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>       Yield Point:             159.999704104355 MPa</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span>       Exponent n:              12.3498323555434</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>       Exponent n:              12.3498323555437</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>       Points used for fitting: 201</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>       Points used for n:       4014</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>       Yield Point (offset):    160.000938649112 MPa</span>
@@ -339,14 +335,12 @@ parameters of the Ramberg-Osgood equation.</p></div>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> SDAR-algorithm</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>   Data Quality Metric: Digital Resolution</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>     x</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span>       Relative x-Resolution:   0.333333333333333</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span>       % at this resolution:    0</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span>       % in zeroth bin:         100</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>       Relative x-Resolution:   0.916666666666667</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>       Resolution (in bits):    12</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>       --&gt; pass</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>     y</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span>       Relative y-Resolution:   0.333333333333333</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span>       % at this resolution:    0</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span>       % in zeroth bin:         100</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>       Relative y-Resolution:   0.916666666666667</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>       Resolution (in bits):    12</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>       --&gt; pass</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>   Data Quality Metric: Noise</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>     x</span>
@@ -357,11 +351,11 @@ parameters of the Ramberg-Osgood equation.</p></div>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>       --&gt; pass</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>   Fit Quality Metric: Curvature</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>     1st Quartile</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span>       Relative Residual Slope: 0.00107860381368307</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>       Relative Residual Slope: 0.00107860381368779</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>       Number of Points:        799</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>       --&gt; pass</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>     4th Quartile</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span>       Relative Residual Slope: -0.00674809237350285</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>       Relative Residual Slope: -0.00674809237348895</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>       Number of Points:        799</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>       --&gt; pass</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>   Fit Quality Metric: Fit Range</span>
@@ -369,11 +363,11 @@ parameters of the Ramberg-Osgood equation.</p></div>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>       --&gt; pass</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>   Un-normalized fit</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>       Final Slope:             48.9973777347548 N/mm</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span>       True Intercept:          5.00110723678464 N</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>       True Intercept:          5.00110723678465 N</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>       y-Range:                 4.99847402795581 N - 74.490020142831 N</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Ramberg-Osgood fitting:</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>       Yield Point:             131.02122444832 N</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span>       Exponent n:              10.6207594349888</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>       Exponent n:              10.620759434989</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>       Points used for fitting: 322</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>       Yield Point (offset):    131.00173241603 N</span>
 <span class="r-plt img"><img src="fit_ramberg_osgood-2.png" alt="" width="700" height="433"></span>

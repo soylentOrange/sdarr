@@ -1,5 +1,57 @@
 # Changelog
 
+## sdarr 0.10.0
+
+### Breaking changes
+
+- ASTM E3076-25 is used by default now. Set `edition = "2018"` to use
+  ASTM E3076-18 as before. The slopes of
+  [`sdar()`](https://soylentorange.github.io/sdarr/reference/sdar.md)
+  and
+  [`sdar_downsample()`](https://soylentorange.github.io/sdarr/reference/sdar_downsample.md)
+  are the same for both editions. The metric for the digital resolution
+  differs, so the quality checks may give another result: the limited
+  resolution of noisy data is detected by the edition of 2025 now.
+  [`sdar_lazy()`](https://soylentorange.github.io/sdarr/reference/sdar_lazy.md)
+  may find a slightly different fit range, as it uses the quality
+  checks.
+
+### New features
+
+- Added the parameter `edition` to
+  [`sdar()`](https://soylentorange.github.io/sdarr/reference/sdar.md),
+  [`sdar_downsample()`](https://soylentorange.github.io/sdarr/reference/sdar_downsample.md),
+  and
+  [`sdar_lazy()`](https://soylentorange.github.io/sdarr/reference/sdar_lazy.md).
+  It can also be passed to
+  [`fit_ramberg_osgood()`](https://soylentorange.github.io/sdarr/reference/fit_ramberg_osgood.md).
+- Edition 2025: the digital resolution is given in bits
+  (`Resolution_in_bits`). At least 11 bits are required.
+- Edition 2025: test records without a knee can be analyzed, e.g. of
+  brittle materials, which fail within the linear region.
+- [`sdar_report()`](https://soylentorange.github.io/sdarr/reference/sdar_report.md)
+  follows the edition used for the analysis. A remark is given for less
+  than 20 points in the fit range.
+
+### Bug fixes
+
+- The minimum number of points in the fit range is rounded up now, as
+  clarified in ASTM E3076-25. It was rounded down before, e.g. to 39 of
+  197 points (19.8 %). This only affects results, when the optimum fit
+  has the minimum number of points, i.e. for test records without a
+  sufficient linear region or for ideal curves without any noise.
+
+### Other changes
+
+- The search for the optimum fit is faster, e.g. by a factor of 2 for
+  6,000 points in the search range. The results are identical.
+- Added the data sets of the ASTM round robin to the article on the
+  validation. The slopes of
+  [`sdar()`](https://soylentorange.github.io/sdarr/reference/sdar.md)
+  are identical to the slopes of pySDAR.
+- Added a comparison with the single loop method by Kozar (2025) to the
+  article on the processing time.
+
 ## sdarr 0.9.0
 
 ### New features

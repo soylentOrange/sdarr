@@ -2,8 +2,10 @@
 
 Slope Determination by Analysis of Residuals (SDAR) for automated and
 objective linear-fitting of mechanical test-data as standardized in
-"ASTM E3076-18", see ASTM International (2018)
-[doi:10.1520/E3076-18](https://doi.org/10.1520/E3076-18) and Lucon
+"ASTM E3076", see ASTM International (2025)
+[doi:10.1520/E3076-25](https://doi.org/10.1520/E3076-25) , ASTM
+International (2018)
+[doi:10.1520/E3076-18](https://doi.org/10.1520/E3076-18) , and Lucon
 (2019) [doi:10.6028/NIST.TN.2050](https://doi.org/10.6028/NIST.TN.2050)
 . Deterministic and random sub-sampling modifications of the SDAR
 algorithm are additionally implemented for large test records. Yield

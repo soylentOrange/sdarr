@@ -2,7 +2,9 @@
 
 The sdarr-package provides a R implementation of the algorithm for Slope
 Determination by Analysis of Residuals (SDAR) as standardized in [ASTM
-E3076-18](https://doi.org/10.1520/E3076-18).  
+E3076-25](https://doi.org/10.1520/E3076-25). The previous edition [ASTM
+E3076-18](https://doi.org/10.1520/E3076-18) is available by setting
+`edition = "2018"`.  
 It allows for automated and objective linear-fitting of mechanical
 test-data. See a detailed description of the algorithm in the [NIST
 Technical Note 2050 by E. Lucon](https://doi.org/10.6028/NIST.TN.2050)
@@ -77,14 +79,12 @@ Al_6060_T66.result <- sdar(Al_6060_T66,
 #> SDAR-algorithm
 #>   Data Quality Metric: Digital Resolution
 #>     x
-#>       Relative x-Resolution:   0.333333333333333
-#>       % at this resolution:    0
-#>       % in zeroth bin:         100
+#>       Relative x-Resolution:   0.916666666666667
+#>       Resolution (in bits):    12
 #>       --> pass
 #>     y
-#>       Relative y-Resolution:   0.333333333333333
-#>       % at this resolution:    0.802139037433155
-#>       % in zeroth bin:         99.1978609625668
+#>       Relative y-Resolution:   0.916666666666667
+#>       Resolution (in bits):    12
 #>       --> pass
 #>   Data Quality Metric: Noise
 #>     x
@@ -116,29 +116,23 @@ Al_6060_T66.result <- sdar(Al_6060_T66,
 ### Report
 
 [`sdar_report()`](https://soylentorange.github.io/sdarr/reference/sdar_report.md)
-creates a report with all information required by ASTM E3076-18, which
-can be printed or written to a file (txt, md, html, pdf, or docx). When
-the package [report](https://easystats.github.io/report/) is loaded,
+creates a report with all information required by ASTM E3076, which can
+be printed or written to a file (txt, md, html, pdf, or docx). When the
+package [report](https://easystats.github.io/report/) is loaded,
 `report()` can be used as well.
 
 ``` r
 
 sdar_report(Al_6060_T66.result, specimen = "EN AW-6060-T66 (synthetic)", lab = "My Lab")
-#> Slope Determination in the Linear Region of a Test Record (ASTM E3076-18)
+#> Slope Determination in the Linear Region of a Test Record (ASTM E3076-25)
 #> 
 #> Lab:      My Lab
-#> Date:     2026-12-26
+#> Date:     2026-12-27
 #> Specimen: EN AW-6060-T66 (synthetic)
 #> 
 #> Digital Resolution
-#>   Relative x-resolution                 0.33              (<= 1)      PASS
-#>   Bin number z (x)                      1
-#>   % at this resolution (x)              0.0
-#>   % in zeroth bin (x)                   100.0
-#>   Relative y-resolution                 0.33              (<= 1)      PASS
-#>   Bin number z (y)                      1
-#>   % at this resolution (y)              0.8
-#>   % in zeroth bin (y)                   99.2
+#>   Relative x-resolution                 0.917             (<= 1)      PASS
+#>   Relative y-resolution                 0.917             (<= 1)      PASS
 #> 
 #> Noise
 #>   Relative x-noise                      0.000             (<= 1)      PASS
@@ -161,9 +155,9 @@ sdar_report(Al_6060_T66.result, specimen = "EN AW-6060-T66 (synthetic)", lab = "
 #> 
 #> Remarks
 #> * All quality metrics passed.
-#> * Procedure according to ASTM E3076-18.
+#> * Procedure according to ASTM E3076-25.
 #> * The offset point was set to 15 % of the maximum y-value.
-#> * Analyzed with R-package sdarr, version 0.9.0.
+#> * Analyzed with R-package sdarr, version 0.10.0.
 ```
 
 ### Yield point and Ramberg-Osgood fitting
@@ -259,21 +253,19 @@ Al_6060_T66.result_lazy <- sdar_lazy(Al_6060_T66,
 #> Determination of Slope in the Linear Region of a Test Record:
 #> Random sub-sampling modification of the SDAR-algorithm
 #>   Random sub-sampling information:
-#>       50 points of 376 points in the normalized range were used.
+#>       142 points of 376 points in the normalized range were used.
 #>       0 % of the sub-samples passed the data quality checks.
-#>       64 % of the sub-samples passed the fit quality checks.
+#>       100 % of the sub-samples passed the fit quality checks.
 #>       0 % of the sub-samples passed all quality checks.
 #> 
 #>   Data Quality Metric: Digital Resolution
 #>     x
-#>       Relative x-Resolution:   0.333333333333333
-#>       % at this resolution:    0
-#>       % in zeroth bin:         100
+#>       Relative x-Resolution:   0.916666666666667
+#>       Resolution (in bits):    12
 #>       --> pass
 #>     y
-#>       Relative y-Resolution:   0.333333333333333
-#>       % at this resolution:    0.802139037433155
-#>       % in zeroth bin:         99.1978609625668
+#>       Relative y-Resolution:   0.916666666666667
+#>       Resolution (in bits):    12
 #>       --> pass
 #>   Data Quality Metric: Noise
 #>     x
@@ -284,20 +276,20 @@ Al_6060_T66.result_lazy <- sdar_lazy(Al_6060_T66,
 #>       --> pass
 #>   Fit Quality Metric: Curvature
 #>     1st Quartile
-#>       Relative Residual Slope: 0.00346858132036419
-#>       Number of Points:        43
+#>       Relative Residual Slope: 0.00337996036307741
+#>       Number of Points:        42
 #>       --> pass
 #>     4th Quartile
-#>       Relative Residual Slope: -0.00888395904508604
-#>       Number of Points:        43
+#>       Relative Residual Slope: -0.00589927487367388
+#>       Number of Points:        42
 #>       --> pass
 #>   Fit Quality Metric: Fit Range
-#>       relative fit range:      0.833748271092669
+#>       relative fit range:      0.843666899930021
 #>       --> pass
 #>   Un-normalized fit
-#>       Final Slope:             68995.7451713168 MPa
-#>       True Intercept:          10.001988910893 MPa
-#>       y-Range:                 25.8398950131234 MPa - 82.7690288713911 MPa
+#>       Final Slope:             68997.4859030882 MPa
+#>       True Intercept:          10.001092943494 MPa
+#>       y-Range:                 24.8293963254593 MPa - 81.0892388451444 MPa
 ```
 
 ### Plot Functions

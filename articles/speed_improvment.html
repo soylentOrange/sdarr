@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">sdarr</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.10.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -60,11 +60,11 @@
 
 
 
+<script src="speed_improvment_files/kePrint-0.0.1/kePrint.js"></script><link href="speed_improvment_files/lightable-0.0.1/lightable.css" rel="stylesheet">
 <link href="speed_improvment_files/htmltools-fill-0.5.9/fill.css" rel="stylesheet">
 <script src="speed_improvment_files/htmlwidgets-1.6.4/htmlwidgets.js"></script><script src="speed_improvment_files/plotly-binding-4.12.1/plotly.js"></script><script src="speed_improvment_files/typedarray-0.1/typedarray.min.js"></script><link href="speed_improvment_files/crosstalk-1.2.2/css/crosstalk.min.css" rel="stylesheet">
 <script src="speed_improvment_files/crosstalk-1.2.2/js/crosstalk.min.js"></script><link href="speed_improvment_files/plotly-htmlwidgets-css-2.25.2/plotly-htmlwidgets.css" rel="stylesheet">
-<script src="speed_improvment_files/plotly-main-2.25.2/plotly-latest.min.js"></script><script src="speed_improvment_files/kePrint-0.0.1/kePrint.js"></script><link href="speed_improvment_files/lightable-0.0.1/lightable.css" rel="stylesheet">
-<div class="row">
+<script src="speed_improvment_files/plotly-main-2.25.2/plotly-latest.min.js"></script><div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Speed Benchmarking the SDAR-algorithm</h1>
@@ -79,7 +79,7 @@
 <div class="section level2">
 <h2 id="number-of-linear-regressions">Number of Linear Regressions<a class="anchor" aria-label="anchor" href="#number-of-linear-regressions"></a>
 </h2>
-<p>The SDAR-algorithm as standardized in <a href="https://doi.org/10.1520/E3076-18" class="external-link">ASTM E3076-18</a> considers
+<p>The SDAR-algorithm as standardized in <a href="https://doi.org/10.1520/E3076-25" class="external-link">ASTM E3076-25</a> considers
 every possible linear fit of contiguous data within the search range.
 With <span class="math inline">\(N\)</span> points in the search range
 and at least <span class="math inline">\(N_{min}\)</span> points in a
@@ -88,8 +88,8 @@ fit, the number of linear regressions is:</p>
 N_{min} + 1)^2 + (N - N_{min} + 1)\right] \tag{1}\]</span></p>
 <p>So the number of linear regressions scales with the square of the
 number of points: 15,753 regressions are required for the 220 points of
-the Reference Data Set, and nearly 2 million for 2,000 points. This made
-the algorithm painfully slow for test data with high resolution.</p>
+the Reference Data Set, and 1,282,401 for 2,000 points. This made the
+algorithm painfully slow for test data with high resolution.</p>
 </div>
 <div class="section level2">
 <h2 id="evaluating-windows-by-cumulated-sums">Evaluating Windows by Cumulated Sums<a class="anchor" aria-label="anchor" href="#evaluating-windows-by-cumulated-sums"></a>
@@ -115,6 +115,101 @@ values:</p>
 points within the window. <code><a href="../reference/sdar.html">sdar()</a></code> still evaluates all
 possible windows as required by the standard. The final fit is a common
 linear regression.</p>
+<p>Fast implementations of this step were also described by <a href="https://doi.org/10.1520/STP165420240028" class="external-link">Kozar (2025)</a>. The
+regressions are calculated from sums as well, which are updated point by
+point (as suggested by S. M. Graham) or cumulated for all windows with
+the same first point. The normalized residual is estimated from the sums
+and calculated by eq. (2) for promising windows only. With eq. (3), the
+exact residual of every window is obtained directly from the sums, so
+neither an estimate nor a threshold is required.</p>
+<p>Table 1 compares the processing time for finding the optimum fit. The
+single loop method, i.e. the fastest of the methods with identical
+results, was implemented in Python from the description in the paper.
+The Reference Data Set was resampled to different lengths by linear
+interpolation. All of the implementations find the same fit.</p>
+<table class="table table table-striped" style="margin-left: auto; margin-right: auto;">
+<caption>
+Table 1: Processing time in ms for finding the optimum fit, speed-up
+compared to the single loop method in Python in brackets
+</caption>
+<thead><tr>
+<th scope="col" style="text-align:right;vertical-align:top;">
+Points in search range
+</th>
+<th scope="col" style="text-align:right;vertical-align:top;">
+Single loop method (Python)
+</th>
+<th scope="col" style="text-align:right;vertical-align:top;">
+Eq. (3) (Python)
+</th>
+<th scope="col" style="text-align:right;vertical-align:top;">
+sdar() (R)
+</th>
+</tr></thead>
+<tbody>
+<tr>
+<td style="text-align:right;">
+220
+</td>
+<td style="text-align:right;">
+7.1
+</td>
+<td style="text-align:right;">
+1.2 (6x)
+</td>
+<td style="text-align:right;">
+1.1 (6.2x)
+</td>
+</tr>
+<tr>
+<td style="text-align:right;">
+800
+</td>
+<td style="text-align:right;">
+55
+</td>
+<td style="text-align:right;">
+5.4 (10x)
+</td>
+<td style="text-align:right;">
+8.2 (6.7x)
+</td>
+</tr>
+<tr>
+<td style="text-align:right;">
+3,200
+</td>
+<td style="text-align:right;">
+870
+</td>
+<td style="text-align:right;">
+35 (25x)
+</td>
+<td style="text-align:right;">
+120 (7.5x)
+</td>
+</tr>
+<tr>
+<td style="text-align:right;">
+6,000
+</td>
+<td style="text-align:right;">
+3,900
+</td>
+<td style="text-align:right;">
+93 (41x)
+</td>
+<td style="text-align:right;">
+390 (9.8x)
+</td>
+</tr>
+</tbody>
+</table>
+<p>The speed-up increases with the number of points: the number of
+windows with an estimate close to the minimum increases as well, and
+each of them has to be evaluated by eq. (2). It also depends on the
+data, e.g. on noise. The time for all other steps of <code><a href="../reference/sdar.html">sdar()</a></code>
+is not included here.</p>
 </div>
 <div class="section level2">
 <h2 id="sub-sampling-modifications">Sub-Sampling Modifications<a class="anchor" aria-label="anchor" href="#sub-sampling-modifications"></a>
@@ -126,7 +221,8 @@ reduced:</p>
 <code><a href="../reference/sdar_downsample.html">sdar_downsample()</a></code> evaluates windows with limits on an
 equidistant grid only and refines the best of them to single data
 points. It is deterministic and uses all points for each of the
-regressions.</li>
+regressions. The method of a constant number of increments by <a href="https://doi.org/10.1520/STP165420240028" class="external-link">Kozar (2025)</a> uses a
+grid as well, but without the refinement.</li>
 <li>
 <code><a href="../reference/sdar_lazy.html">sdar_lazy()</a></code> was the first approach to accelerate the
 algorithm. It estimates the fit range from several random sub-samples of
@@ -141,11 +237,11 @@ implemented now, it is kept for compatibility only.</li>
 AW-6060-T66) with a toe region and some minor noise in the stress data
 are created in different resolutions. The benchmark is run when creating
 this article, using one core. The processing time is given in the plot
-and in table 1.</p>
+and in table 2.</p>
 <div class="plotly html-widget html-fill-item" id="htmlwidget-ac96cb3ee4656e2e9ec3" style="width:100%;height:384px;"></div>
-<script type="application/json" data-for="htmlwidget-ac96cb3ee4656e2e9ec3">{"x":{"data":[{"x":[1.9777236052888478,2.1271047983648077,2.2764618041732443,2.4232458739368079,2.576341350205793,2.7242758696007892,2.8750612633917001,3.0273496077747564,3.1763806922432702,3.327563260187278,3.4766867429456449,3.6283889300503116,3.77757180469141],"y":[-1.6197887582883936,-1.5850266520291854,-1.5376020021010453,-1.5376020021010453,-1.5376020021010453,-1.5528419686577735,-1.5086383061657316,-1.4948500216800937,-1.4559319556497226,-1.420216403383187,-1.337242168318415,-1.3098039199714751,-1.2441251443275056],"text":["points:   95<br />time: 0.024<br />algorithm: sdar_downsample()","points:  134<br />time: 0.026<br />algorithm: sdar_downsample()","points:  189<br />time: 0.029<br />algorithm: sdar_downsample()","points:  265<br />time: 0.029<br />algorithm: sdar_downsample()","points:  377<br />time: 0.029<br />algorithm: sdar_downsample()","points:  530<br />time: 0.028<br />algorithm: sdar_downsample()","points:  750<br />time: 0.031<br />algorithm: sdar_downsample()","points: 1065<br />time: 0.032<br />algorithm: sdar_downsample()","points: 1501<br />time: 0.035<br />algorithm: sdar_downsample()","points: 2126<br />time: 0.038<br />algorithm: sdar_downsample()","points: 2997<br />time: 0.046<br />algorithm: sdar_downsample()","points: 4250<br />time: 0.049<br />algorithm: sdar_downsample()","points: 5992<br />time: 0.057<br />algorithm: sdar_downsample()"],"type":"scatter","mode":"lines+markers","line":{"width":1.8897637795275593,"color":"rgba(248,118,109,1)","dash":"solid"},"hoveron":"points","name":"sdar_downsample()","legendgroup":"sdar_downsample()","showlegend":true,"xaxis":"x","yaxis":"y","hoverinfo":"text","marker":{"autocolorscale":false,"color":"rgba(248,118,109,1)","opacity":1,"size":5.6692913385826778,"symbol":"circle","line":{"width":1.8897637795275593,"color":"rgba(248,118,109,1)"}},"frame":null},{"x":[1.9777236052888478,2.1271047983648077,2.2764618041732443,2.4232458739368079,2.576341350205793,2.7242758696007892,2.8750612633917001,3.0273496077747564,3.1763806922432702,3.327563260187278,3.4766867429456449,3.6283889300503116,3.77757180469141],"y":[-0.66756154008439494,-0.66958622665080925,-0.66154350639539528,-0.38510278396686548,-0.40893539297350112,-0.40230481407448782,-0.40671393297954239,-0.39361863488939319,-0.37161106994968773,-0.34872198600185561,-0.33818731446273909,-0.33818731446273909,-0.29929628285498006],"text":["points:   95<br />time: 0.215<br />algorithm: sdar_lazy()","points:  134<br />time: 0.214<br />algorithm: sdar_lazy()","points:  189<br />time: 0.218<br />algorithm: sdar_lazy()","points:  265<br />time: 0.412<br />algorithm: sdar_lazy()","points:  377<br />time: 0.390<br />algorithm: sdar_lazy()","points:  530<br />time: 0.396<br />algorithm: sdar_lazy()","points:  750<br />time: 0.392<br />algorithm: sdar_lazy()","points: 1065<br />time: 0.404<br />algorithm: sdar_lazy()","points: 1501<br />time: 0.425<br />algorithm: sdar_lazy()","points: 2126<br />time: 0.448<br />algorithm: sdar_lazy()","points: 2997<br />time: 0.459<br />algorithm: sdar_lazy()","points: 4250<br />time: 0.459<br />algorithm: sdar_lazy()","points: 5992<br />time: 0.502<br />algorithm: sdar_lazy()"],"type":"scatter","mode":"lines+markers","line":{"width":1.8897637795275593,"color":"rgba(0,186,56,1)","dash":"solid"},"hoveron":"points","name":"sdar_lazy()","legendgroup":"sdar_lazy()","showlegend":true,"xaxis":"x","yaxis":"y","hoverinfo":"text","marker":{"autocolorscale":false,"color":"rgba(0,186,56,1)","opacity":1,"size":5.6692913385826778,"symbol":"circle","line":{"width":1.8897637795275593,"color":"rgba(0,186,56,1)"}},"frame":null},{"x":[1.9777236052888478,2.1271047983648077,2.2764618041732443,2.4232458739368079,2.576341350205793,2.7242758696007892,2.8750612633917001,3.0273496077747564,3.1763806922432702,3.327563260187278,3.4766867429456449,3.6283889300503116,3.77757180469141],"y":[-1.6382721639824047,-1.6020599913279563,-1.5228787452803341,-1.4814860601221078,-1.420216403383187,-1.3010299956639828,-1.1870866433571419,-1.0222763947111493,-0.86646109162978502,-0.66756154008439494,-0.44733178388780759,-0.14630178822382534,0.00043407747931840024],"text":["points:   95<br />time: 0.023<br />algorithm: sdar()","points:  134<br />time: 0.025<br />algorithm: sdar()","points:  189<br />time: 0.030<br />algorithm: sdar()","points:  265<br />time: 0.033<br />algorithm: sdar()","points:  377<br />time: 0.038<br />algorithm: sdar()","points:  530<br />time: 0.050<br />algorithm: sdar()","points:  750<br />time: 0.065<br />algorithm: sdar()","points: 1065<br />time: 0.095<br />algorithm: sdar()","points: 1501<br />time: 0.136<br />algorithm: sdar()","points: 2126<br />time: 0.215<br />algorithm: sdar()","points: 2997<br />time: 0.357<br />algorithm: sdar()","points: 4250<br />time: 0.714<br />algorithm: sdar()","points: 5992<br />time: 1.001<br />algorithm: sdar()"],"type":"scatter","mode":"lines+markers","line":{"width":1.8897637795275593,"color":"rgba(97,156,255,1)","dash":"solid"},"hoveron":"points","name":"sdar()","legendgroup":"sdar()","showlegend":true,"xaxis":"x","yaxis":"y","hoverinfo":"text","marker":{"autocolorscale":false,"color":"rgba(97,156,255,1)","opacity":1,"size":5.6692913385826778,"symbol":"circle","line":{"width":1.8897637795275593,"color":"rgba(97,156,255,1)"}},"frame":null}],"layout":{"margin":{"t":40.840182648401829,"r":7.3059360730593621,"b":37.260273972602747,"l":48.949771689497723},"plot_bgcolor":"rgba(255,255,255,1)","paper_bgcolor":"rgba(255,255,255,1)","font":{"color":"rgba(0,0,0,1)","family":"var(--bs-body-font-family)","size":14.611872146118724},"title":{"text":"Processing Time over Number of Points in Search Range","font":{"color":"rgba(0,0,0,1)","family":"var(--bs-body-font-family)","size":17.534246575342465},"x":0,"xref":"paper"},"xaxis":{"domain":[0,1],"automargin":true,"type":"linear","autorange":false,"range":[1.8877311953187197,3.8675642146615381],"tickmode":"array","ticktext":["100","300","1000","3000"],"tickvals":[2,2.4771212547196626,3,3.4771212547196626],"categoryorder":"array","categoryarray":["100","300","1000","3000"],"nticks":null,"ticks":"outside","tickcolor":"rgba(51,51,51,1)","ticklen":3.6529680365296811,"tickwidth":0.66417600664176002,"showticklabels":true,"tickfont":{"color":"rgba(77,77,77,1)","family":"var(--bs-body-font-family)","size":11.689497716894984},"tickangle":-0,"showline":false,"linecolor":null,"linewidth":0,"showgrid":true,"gridcolor":"rgba(235,235,235,1)","gridwidth":0.66417600664176002,"zeroline":false,"anchor":"y","title":{"text":"Points in search range","font":{"color":"rgba(0,0,0,1)","family":"var(--bs-body-font-family)","size":14.611872146118724}},"hoverformat":".2f"},"yaxis":{"domain":[0,1],"automargin":true,"type":"linear","autorange":false,"range":[-1.7202074760554908,0.082369389552404554],"tickmode":"array","ticktext":["0.03","0.10","0.30","1.00"],"tickvals":[-1.5228787452803376,-1,-0.5228787452803374,0],"categoryorder":"array","categoryarray":["0.03","0.10","0.30","1.00"],"nticks":null,"ticks":"outside","tickcolor":"rgba(51,51,51,1)","ticklen":3.6529680365296811,"tickwidth":0.66417600664176002,"showticklabels":true,"tickfont":{"color":"rgba(77,77,77,1)","family":"var(--bs-body-font-family)","size":11.68949771689498},"tickangle":-0,"showline":false,"linecolor":null,"linewidth":0,"showgrid":true,"gridcolor":"rgba(235,235,235,1)","gridwidth":0.66417600664176002,"zeroline":false,"anchor":"x","title":{"text":"Time (in seconds)","font":{"color":"rgba(0,0,0,1)","family":"var(--bs-body-font-family)","size":14.611872146118724}},"hoverformat":".2f"},"shapes":[{"type":"rect","fillcolor":"rgba(255,255,255,1)","line":{"color":"rgba(51,51,51,1)","width":0.66417600664176002,"linetype":"solid"},"yref":"paper","xref":"paper","layer":"below","x0":0,"x1":1,"y0":0,"y1":1}],"showlegend":true,"legend":{"bgcolor":"rgba(255,255,255,1)","bordercolor":"transparent","borderwidth":1.8897637795275593,"font":{"color":"rgba(0,0,0,1)","family":"var(--bs-body-font-family)","size":11.689497716894984},"title":{"text":"algorithm","font":{"color":"rgba(0,0,0,1)","family":"var(--bs-body-font-family)","size":14.611872146118724}}},"hovermode":"closest","barmode":"relative"},"config":{"doubleClick":"reset","modeBarButtonsToAdd":["hoverclosest","hovercompare"],"showSendToCloud":false,"displaylogo":false},"source":"A","attrs":{"1b0d63769eed":{"x":{},"y":{},"colour":{},"type":"scatter"},"1b0d5b09f31c":{"x":{},"y":{},"colour":{}}},"cur_data":"1b0d63769eed","visdat":{"1b0d63769eed":["function (y) ","x"],"1b0d5b09f31c":["function (y) ","x"]},"highlight":{"on":"plotly_click","persistent":false,"dynamic":false,"selectize":false,"opacityDim":0.20000000000000001,"selected":{"opacity":1},"debounce":0},"shinyEvents":["plotly_hover","plotly_click","plotly_selected","plotly_relayout","plotly_brushed","plotly_brushing","plotly_clickannotation","plotly_doubleclick","plotly_deselect","plotly_afterplot","plotly_sunburstclick"],"base_url":"https://plot.ly"},"evals":[],"jsHooks":[]}</script><table class="table table table-striped" style="margin-left: auto; margin-right: auto;">
+<script type="application/json" data-for="htmlwidget-ac96cb3ee4656e2e9ec3">{"x":{"data":[{"x":[1.9777236052888478,2.1271047983648077,2.2764618041732443,2.4232458739368079,2.576341350205793,2.7259116322950483,2.8762178405916421,3.0261245167454502,3.1772478362556233,3.327563260187278,3.4771212547196626,3.6285932558512592,3.7780064614235083],"y":[-1.6777807052660827,-1.6777807052660734,-1.6575773191777978,-1.5376020021010453,-1.5228787452803467,-1.5228787452803467,-1.4948500216800937,-1.4317982759330059,-1.468521082957736,-1.408935392973504,-1.3279021420642769,-1.3372421683184319,-1.2518119729937922],"text":["points:   95<br />time: 0.021<br />algorithm: sdar_downsample()","points:  134<br />time: 0.021<br />algorithm: sdar_downsample()","points:  189<br />time: 0.022<br />algorithm: sdar_downsample()","points:  265<br />time: 0.029<br />algorithm: sdar_downsample()","points:  377<br />time: 0.030<br />algorithm: sdar_downsample()","points:  532<br />time: 0.030<br />algorithm: sdar_downsample()","points:  752<br />time: 0.032<br />algorithm: sdar_downsample()","points: 1062<br />time: 0.037<br />algorithm: sdar_downsample()","points: 1504<br />time: 0.034<br />algorithm: sdar_downsample()","points: 2126<br />time: 0.039<br />algorithm: sdar_downsample()","points: 3000<br />time: 0.047<br />algorithm: sdar_downsample()","points: 4252<br />time: 0.046<br />algorithm: sdar_downsample()","points: 5998<br />time: 0.056<br />algorithm: sdar_downsample()"],"type":"scatter","mode":"lines+markers","line":{"width":1.8897637795275593,"color":"rgba(248,118,109,1)","dash":"solid"},"hoveron":"points","name":"sdar_downsample()","legendgroup":"sdar_downsample()","showlegend":true,"xaxis":"x","yaxis":"y","hoverinfo":"text","marker":{"autocolorscale":false,"color":"rgba(248,118,109,1)","opacity":1,"size":5.6692913385826778,"symbol":"circle","line":{"width":1.8897637795275593,"color":"rgba(248,118,109,1)"}},"frame":null},{"x":[1.9777236052888478,2.1271047983648077,2.2764618041732443,2.4232458739368079,2.576341350205793,2.7259116322950483,2.8762178405916421,3.0261245167454502,3.1772478362556233,3.327563260187278,3.4771212547196626,3.6285932558512592,3.7780064614235083],"y":[-0.68613277963084673,-0.67571754470230672,-0.68193666503723904,-0.67571754470230672,-0.35457773065090881,-0.3695721249749756,-0.3914739664228053,-0.3736596326249576,-0.37468754903832552,-0.34486156518861794,-0.32605800136591268,-0.32790214206428192,-0.28988263488818383],"text":["points:   95<br />time: 0.206<br />algorithm: sdar_lazy()","points:  134<br />time: 0.211<br />algorithm: sdar_lazy()","points:  189<br />time: 0.208<br />algorithm: sdar_lazy()","points:  265<br />time: 0.211<br />algorithm: sdar_lazy()","points:  377<br />time: 0.442<br />algorithm: sdar_lazy()","points:  532<br />time: 0.427<br />algorithm: sdar_lazy()","points:  752<br />time: 0.406<br />algorithm: sdar_lazy()","points: 1062<br />time: 0.423<br />algorithm: sdar_lazy()","points: 1504<br />time: 0.422<br />algorithm: sdar_lazy()","points: 2126<br />time: 0.452<br />algorithm: sdar_lazy()","points: 3000<br />time: 0.472<br />algorithm: sdar_lazy()","points: 4252<br />time: 0.470<br />algorithm: sdar_lazy()","points: 5998<br />time: 0.513<br />algorithm: sdar_lazy()"],"type":"scatter","mode":"lines+markers","line":{"width":1.8897637795275593,"color":"rgba(0,186,56,1)","dash":"solid"},"hoveron":"points","name":"sdar_lazy()","legendgroup":"sdar_lazy()","showlegend":true,"xaxis":"x","yaxis":"y","hoverinfo":"text","marker":{"autocolorscale":false,"color":"rgba(0,186,56,1)","opacity":1,"size":5.6692913385826778,"symbol":"circle","line":{"width":1.8897637795275593,"color":"rgba(0,186,56,1)"}},"frame":null},{"x":[1.9777236052888478,2.1271047983648077,2.2764618041732443,2.4232458739368079,2.576341350205793,2.7259116322950483,2.8762178405916421,3.0261245167454502,3.1772478362556233,3.327563260187278,3.4771212547196626,3.6285932558512592,3.7780064614235083],"y":[-1.6777807052660827,-1.6575773191777978,-1.6197887582883936,-1.6382721639823963,-1.6197887582883936,-1.6020599913279716,-1.5086383061657316,-1.420216403383187,-1.251811972993806,-1.0655015487564308,-0.84163750790475,-0.47755576649367987,-0.38827669199265935],"text":["points:   95<br />time: 0.021<br />algorithm: sdar()","points:  134<br />time: 0.022<br />algorithm: sdar()","points:  189<br />time: 0.024<br />algorithm: sdar()","points:  265<br />time: 0.023<br />algorithm: sdar()","points:  377<br />time: 0.024<br />algorithm: sdar()","points:  532<br />time: 0.025<br />algorithm: sdar()","points:  752<br />time: 0.031<br />algorithm: sdar()","points: 1062<br />time: 0.038<br />algorithm: sdar()","points: 1504<br />time: 0.056<br />algorithm: sdar()","points: 2126<br />time: 0.086<br />algorithm: sdar()","points: 3000<br />time: 0.144<br />algorithm: sdar()","points: 4252<br />time: 0.333<br />algorithm: sdar()","points: 5998<br />time: 0.409<br />algorithm: sdar()"],"type":"scatter","mode":"lines+markers","line":{"width":1.8897637795275593,"color":"rgba(97,156,255,1)","dash":"solid"},"hoveron":"points","name":"sdar()","legendgroup":"sdar()","showlegend":true,"xaxis":"x","yaxis":"y","hoverinfo":"text","marker":{"autocolorscale":false,"color":"rgba(97,156,255,1)","opacity":1,"size":5.6692913385826778,"symbol":"circle","line":{"width":1.8897637795275593,"color":"rgba(97,156,255,1)"}},"frame":null}],"layout":{"margin":{"t":40.840182648401829,"r":7.3059360730593621,"b":37.260273972602747,"l":48.949771689497723},"plot_bgcolor":"rgba(255,255,255,1)","paper_bgcolor":"rgba(255,255,255,1)","font":{"color":"rgba(0,0,0,1)","family":"var(--bs-body-font-family)","size":14.611872146118724},"title":{"text":"Processing Time over Number of Points in Search Range","font":{"color":"rgba(0,0,0,1)","family":"var(--bs-body-font-family)","size":17.534246575342465},"x":0,"xref":"paper"},"xaxis":{"domain":[0,1],"automargin":true,"type":"linear","autorange":false,"range":[1.8877094624821149,3.8680206042302414],"tickmode":"array","ticktext":["100","300","1000","3000"],"tickvals":[2,2.4771212547196626,3,3.4771212547196626],"categoryorder":"array","categoryarray":["100","300","1000","3000"],"nticks":null,"ticks":"outside","tickcolor":"rgba(51,51,51,1)","ticklen":3.6529680365296811,"tickwidth":0.66417600664176002,"showticklabels":true,"tickfont":{"color":"rgba(77,77,77,1)","family":"var(--bs-body-font-family)","size":11.689497716894984},"tickangle":-0,"showline":false,"linecolor":null,"linewidth":0,"showgrid":true,"gridcolor":"rgba(235,235,235,1)","gridwidth":0.66417600664176002,"zeroline":false,"anchor":"y","title":{"text":"Points in search range","font":{"color":"rgba(0,0,0,1)","family":"var(--bs-body-font-family)","size":14.611872146118724}},"hoverformat":".2f"},"yaxis":{"domain":[0,1],"automargin":true,"type":"linear","autorange":false,"range":[-1.7471756087849777,-0.2204877313692889],"tickmode":"array","ticktext":["0.03","0.10","0.30"],"tickvals":[-1.5228787452803376,-1,-0.52287874528033762],"categoryorder":"array","categoryarray":["0.03","0.10","0.30"],"nticks":null,"ticks":"outside","tickcolor":"rgba(51,51,51,1)","ticklen":3.6529680365296811,"tickwidth":0.66417600664176002,"showticklabels":true,"tickfont":{"color":"rgba(77,77,77,1)","family":"var(--bs-body-font-family)","size":11.68949771689498},"tickangle":-0,"showline":false,"linecolor":null,"linewidth":0,"showgrid":true,"gridcolor":"rgba(235,235,235,1)","gridwidth":0.66417600664176002,"zeroline":false,"anchor":"x","title":{"text":"Time (in seconds)","font":{"color":"rgba(0,0,0,1)","family":"var(--bs-body-font-family)","size":14.611872146118724}},"hoverformat":".2f"},"shapes":[{"type":"rect","fillcolor":"rgba(255,255,255,1)","line":{"color":"rgba(51,51,51,1)","width":0.66417600664176002,"linetype":"solid"},"yref":"paper","xref":"paper","layer":"below","x0":0,"x1":1,"y0":0,"y1":1}],"showlegend":true,"legend":{"bgcolor":"rgba(255,255,255,1)","bordercolor":"transparent","borderwidth":1.8897637795275593,"font":{"color":"rgba(0,0,0,1)","family":"var(--bs-body-font-family)","size":11.689497716894984},"title":{"text":"algorithm","font":{"color":"rgba(0,0,0,1)","family":"var(--bs-body-font-family)","size":14.611872146118724}}},"hovermode":"closest","barmode":"relative"},"config":{"doubleClick":"reset","modeBarButtonsToAdd":["hoverclosest","hovercompare"],"showSendToCloud":false,"displaylogo":false},"source":"A","attrs":{"1b8eab174d0":{"x":{},"y":{},"colour":{},"type":"scatter"},"1b8e4287c2a9":{"x":{},"y":{},"colour":{}}},"cur_data":"1b8eab174d0","visdat":{"1b8eab174d0":["function (y) ","x"],"1b8e4287c2a9":["function (y) ","x"]},"highlight":{"on":"plotly_click","persistent":false,"dynamic":false,"selectize":false,"opacityDim":0.20000000000000001,"selected":{"opacity":1},"debounce":0},"shinyEvents":["plotly_hover","plotly_click","plotly_selected","plotly_relayout","plotly_brushed","plotly_brushing","plotly_clickannotation","plotly_doubleclick","plotly_deselect","plotly_afterplot","plotly_sunburstclick"],"base_url":"https://plot.ly"},"evals":[],"jsHooks":[]}</script><table class="table table table-striped" style="margin-left: auto; margin-right: auto;">
 <caption>
-Table 1: Processing time and resulting slope
+Table 2: Processing time and resulting slope
 </caption>
 <thead><tr>
 <th scope="col" style="text-align:center;vertical-align:top;">
@@ -179,7 +275,7 @@ Deviation from sdar() (in %)
 sdar()
 </td>
 <td style="text-align:center;">
-0.023
+0.021
 </td>
 <td style="text-align:center;">
 68.999
@@ -197,32 +293,52 @@ sdar()
 </td>
 <td style="text-align:left;">
 sdar_downsample()
+</td>
+<td style="text-align:center;">
+0.021
+</td>
+<td style="text-align:center;">
+68.999
+</td>
+<td style="text-align:center;">
+0.0000
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+95
+</td>
+<td style="text-align:right;">
+3,003
+</td>
+<td style="text-align:left;">
+sdar_lazy()
+</td>
+<td style="text-align:center;">
+0.206
+</td>
+<td style="text-align:center;">
+68.999
+</td>
+<td style="text-align:center;">
+0.0000
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+377
+</td>
+<td style="text-align:right;">
+45,753
+</td>
+<td style="text-align:left;">
+sdar()
 </td>
 <td style="text-align:center;">
 0.024
 </td>
 <td style="text-align:center;">
-68.999
-</td>
-<td style="text-align:center;">
-0.0000
-</td>
-</tr>
-<tr>
-<td style="text-align:center;">
-95
-</td>
-<td style="text-align:right;">
-3,003
-</td>
-<td style="text-align:left;">
-sdar_lazy()
-</td>
-<td style="text-align:center;">
-0.215
-</td>
-<td style="text-align:center;">
-68.999
+69.000
 </td>
 <td style="text-align:center;">
 0.0000
@@ -233,36 +349,16 @@ sdar_lazy()
 377
 </td>
 <td style="text-align:right;">
-46,056
-</td>
-<td style="text-align:left;">
-sdar()
-</td>
-<td style="text-align:center;">
-0.038
-</td>
-<td style="text-align:center;">
-68.998
-</td>
-<td style="text-align:center;">
-0.0000
-</td>
-</tr>
-<tr>
-<td style="text-align:center;">
-377
-</td>
-<td style="text-align:right;">
-46,056
+45,753
 </td>
 <td style="text-align:left;">
 sdar_downsample()
 </td>
 <td style="text-align:center;">
-0.029
+0.030
 </td>
 <td style="text-align:center;">
-68.998
+69.000
 </td>
 <td style="text-align:center;">
 0.0000
@@ -273,33 +369,33 @@ sdar_downsample()
 377
 </td>
 <td style="text-align:right;">
-46,056
+45,753
 </td>
 <td style="text-align:left;">
 sdar_lazy()
 </td>
 <td style="text-align:center;">
-0.390
+0.442
 </td>
 <td style="text-align:center;">
-68.997
+69.000
 </td>
 <td style="text-align:center;">
--0.0010
+-0.0001
 </td>
 </tr>
 <tr>
 <td style="text-align:center;">
-1501
+1504
 </td>
 <td style="text-align:right;">
-723,003
+725,410
 </td>
 <td style="text-align:left;">
 sdar()
 </td>
 <td style="text-align:center;">
-0.136
+0.056
 </td>
 <td style="text-align:center;">
 68.998
@@ -310,16 +406,16 @@ sdar()
 </tr>
 <tr>
 <td style="text-align:center;">
-1501
+1504
 </td>
 <td style="text-align:right;">
-723,003
+725,410
 </td>
 <td style="text-align:left;">
 sdar_downsample()
 </td>
 <td style="text-align:center;">
-0.035
+0.034
 </td>
 <td style="text-align:center;">
 68.998
@@ -330,19 +426,19 @@ sdar_downsample()
 </tr>
 <tr>
 <td style="text-align:center;">
-1501
+1504
 </td>
 <td style="text-align:right;">
-723,003
+725,410
 </td>
 <td style="text-align:left;">
 sdar_lazy()
 </td>
 <td style="text-align:center;">
-0.425
+0.422
 </td>
 <td style="text-align:center;">
-68.999
+68.998
 </td>
 <td style="text-align:center;">
 0.0008
@@ -350,16 +446,16 @@ sdar_lazy()
 </tr>
 <tr>
 <td style="text-align:center;">
-5992
+5998
 </td>
 <td style="text-align:right;">
-11,498,410
+11,517,600
 </td>
 <td style="text-align:left;">
 sdar()
 </td>
 <td style="text-align:center;">
-1.001
+0.409
 </td>
 <td style="text-align:center;">
 68.998
@@ -370,16 +466,16 @@ sdar()
 </tr>
 <tr>
 <td style="text-align:center;">
-5992
+5998
 </td>
 <td style="text-align:right;">
-11,498,410
+11,517,600
 </td>
 <td style="text-align:left;">
 sdar_downsample()
 </td>
 <td style="text-align:center;">
-0.057
+0.056
 </td>
 <td style="text-align:center;">
 68.998
@@ -390,22 +486,22 @@ sdar_downsample()
 </tr>
 <tr>
 <td style="text-align:center;">
-5992
+5998
 </td>
 <td style="text-align:right;">
-11,498,410
+11,517,600
 </td>
 <td style="text-align:left;">
 sdar_lazy()
 </td>
 <td style="text-align:center;">
-0.502
+0.513
 </td>
 <td style="text-align:center;">
-68.999
+68.998
 </td>
 <td style="text-align:center;">
-0.0012
+0.0003
 </td>
 </tr>
 </tbody>
@@ -416,7 +512,7 @@ sdar_lazy()
 </h2>
 <ul>
 <li>Use <code><a href="../reference/sdar.html">sdar()</a></code> by default. It evaluates all windows as
-required in ASTM E3076-18.</li>
+required in ASTM E3076.</li>
 <li>Use <code><a href="../reference/sdar_downsample.html">sdar_downsample()</a></code> for test records with several
 thousand points in the search range.</li>
 <li>To reproduce evaluations made with previous versions, install the

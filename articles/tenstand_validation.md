@@ -123,7 +123,7 @@ The largest deviation from the agreed range is 0.08%.
 Table 1: Slope of the linear region {.table .table .table-striped
 style="margin-left: auto; margin-right: auto;"}
 
-The quality checks of ASTM E3076-18 fail for 11 of 15 files, i.e. the
+The quality checks of ASTM E3076-25 fail for 11 of 15 files, i.e. the
 test records do not fulfill the requirements of this standard for the
 determination of the slope. The agreed ranges are wide, as the results
 of the laboratories differed as well.
@@ -207,5 +207,5 @@ gives a warning in this case.
     DEPC MPE 015, National Physical Laboratory, Teddington.
     [npl.co.uk](https://www.npl.co.uk/products-services/advanced-materials/tensile-testing)
 2.  Standard Practice for Determination of the Slope in the Linear
-    Region of a Test Record (ASTM E3076-18). (2018). [doi:
-    10.1520/E3076-18](https://doi.org/10.1520/E3076-18)
+    Region of a Test Record (ASTM E3076-25). (2025). [doi:
+    10.1520/E3076-25](https://doi.org/10.1520/E3076-25)

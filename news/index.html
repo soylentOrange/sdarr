@@ -13,7 +13,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">sdarr</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.10.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -45,6 +45,31 @@
       <small>Source: <a href="https://github.com/soylentOrange/sdarr/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.10.0" id="sdarr-0100">sdarr 0.10.0<a class="anchor" aria-label="anchor" href="#sdarr-0100"></a></h2>
+<div class="section level3">
+<h3 id="breaking-changes-0-10-0">Breaking changes<a class="anchor" aria-label="anchor" href="#breaking-changes-0-10-0"></a></h3>
+<ul><li>ASTM E3076-25 is used by default now. Set <code>edition = "2018"</code> to use ASTM E3076-18 as before. The slopes of <code><a href="../reference/sdar.html">sdar()</a></code> and <code><a href="../reference/sdar_downsample.html">sdar_downsample()</a></code> are the same for both editions. The metric for the digital resolution differs, so the quality checks may give another result: the limited resolution of noisy data is detected by the edition of 2025 now. <code><a href="../reference/sdar_lazy.html">sdar_lazy()</a></code> may find a slightly different fit range, as it uses the quality checks.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="new-features-0-10-0">New features<a class="anchor" aria-label="anchor" href="#new-features-0-10-0"></a></h3>
+<ul><li>Added the parameter <code>edition</code> to <code><a href="../reference/sdar.html">sdar()</a></code>, <code><a href="../reference/sdar_downsample.html">sdar_downsample()</a></code>, and <code><a href="../reference/sdar_lazy.html">sdar_lazy()</a></code>. It can also be passed to <code><a href="../reference/fit_ramberg_osgood.html">fit_ramberg_osgood()</a></code>.</li>
+<li>Edition 2025: the digital resolution is given in bits (<code>Resolution_in_bits</code>). At least 11 bits are required.</li>
+<li>Edition 2025: test records without a knee can be analyzed, e.g. of brittle materials, which fail within the linear region.</li>
+<li>
+<code><a href="../reference/sdar_report.html">sdar_report()</a></code> follows the edition used for the analysis. A remark is given for less than 20 points in the fit range.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="bug-fixes-0-10-0">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-0-10-0"></a></h3>
+<ul><li>The minimum number of points in the fit range is rounded up now, as clarified in ASTM E3076-25. It was rounded down before, e.g. to 39 of 197 points (19.8 %). This only affects results, when the optimum fit has the minimum number of points, i.e. for test records without a sufficient linear region or for ideal curves without any noise.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="other-changes-0-10-0">Other changes<a class="anchor" aria-label="anchor" href="#other-changes-0-10-0"></a></h3>
+<ul><li>The search for the optimum fit is faster, e.g. by a factor of 2 for 6,000 points in the search range. The results are identical.</li>
+<li>Added the data sets of the ASTM round robin to the article on the validation. The slopes of <code><a href="../reference/sdar.html">sdar()</a></code> are identical to the slopes of pySDAR.</li>
+<li>Added a comparison with the single loop method by Kozar (2025) to the article on the processing time.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.9.0" id="sdarr-090">sdarr 0.9.0<a class="anchor" aria-label="anchor" href="#sdarr-090"></a></h2>
 <div class="section level3">

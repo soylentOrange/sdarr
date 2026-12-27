@@ -5,10 +5,12 @@
       fontURL: "https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/output/chtml/fonts/woff-v2"
     }
   };
-</script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"><link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet"><script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet"><link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet"><script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="sdarr: Slope Determination by Analysis of Residuals — sdarr-package"><meta name="description" content="Slope Determination by Analysis of Residuals (SDAR) for automated and objective linear-fitting of mechanical test-data as standardized in &quot;ASTM E3076-18&quot;, see ASTM International (2018) doi:10.1520/E3076-18
- and Lucon (2019) doi:10.6028/NIST.TN.2050
-. Deterministic and random sub-sampling modifications of the SDAR algorithm are additionally implemented for large test records. Yield point and hardening exponent can be determined by fitting the Ramberg-Osgood equation, see Hill (1944) https://ntrs.nasa.gov/citations/19930081673. Test data can be evaluated in terms of engineering or true stress and strain, and synthetic test data can be created."><meta property="og:description" content="Slope Determination by Analysis of Residuals (SDAR) for automated and objective linear-fitting of mechanical test-data as standardized in &quot;ASTM E3076-18&quot;, see ASTM International (2018) doi:10.1520/E3076-18
- and Lucon (2019) doi:10.6028/NIST.TN.2050
+</script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"><link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet"><script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet"><link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet"><script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="sdarr: Slope Determination by Analysis of Residuals — sdarr-package"><meta name="description" content="Slope Determination by Analysis of Residuals (SDAR) for automated and objective linear-fitting of mechanical test-data as standardized in &quot;ASTM E3076&quot;, see ASTM International (2025) doi:10.1520/E3076-25
+, ASTM International (2018) doi:10.1520/E3076-18
+, and Lucon (2019) doi:10.6028/NIST.TN.2050
+. Deterministic and random sub-sampling modifications of the SDAR algorithm are additionally implemented for large test records. Yield point and hardening exponent can be determined by fitting the Ramberg-Osgood equation, see Hill (1944) https://ntrs.nasa.gov/citations/19930081673. Test data can be evaluated in terms of engineering or true stress and strain, and synthetic test data can be created."><meta property="og:description" content="Slope Determination by Analysis of Residuals (SDAR) for automated and objective linear-fitting of mechanical test-data as standardized in &quot;ASTM E3076&quot;, see ASTM International (2025) doi:10.1520/E3076-25
+, ASTM International (2018) doi:10.1520/E3076-18
+, and Lucon (2019) doi:10.6028/NIST.TN.2050
 . Deterministic and random sub-sampling modifications of the SDAR algorithm are additionally implemented for large test records. Yield point and hardening exponent can be determined by fitting the Ramberg-Osgood equation, see Hill (1944) https://ntrs.nasa.gov/citations/19930081673. Test data can be evaluated in terms of engineering or true stress and strain, and synthetic test data can be created."></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
@@ -17,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">sdarr</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.10.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -51,8 +53,9 @@
     </div>
 
     <div class="ref-description section level2">
-    <p>Slope Determination by Analysis of Residuals (SDAR) for automated and objective linear-fitting of mechanical test-data as standardized in "ASTM E3076-18", see ASTM International (2018) <a href="https://doi.org/10.1520/E3076-18" class="external-link">doi:10.1520/E3076-18</a>
- and Lucon (2019) <a href="https://doi.org/10.6028/NIST.TN.2050" class="external-link">doi:10.6028/NIST.TN.2050</a>
+    <p>Slope Determination by Analysis of Residuals (SDAR) for automated and objective linear-fitting of mechanical test-data as standardized in "ASTM E3076", see ASTM International (2025) <a href="https://doi.org/10.1520/E3076-25" class="external-link">doi:10.1520/E3076-25</a>
+, ASTM International (2018) <a href="https://doi.org/10.1520/E3076-18" class="external-link">doi:10.1520/E3076-18</a>
+, and Lucon (2019) <a href="https://doi.org/10.6028/NIST.TN.2050" class="external-link">doi:10.6028/NIST.TN.2050</a>
 . Deterministic and random sub-sampling modifications of the SDAR algorithm are additionally implemented for large test records. Yield point and hardening exponent can be determined by fitting the Ramberg-Osgood equation, see Hill (1944) <a href="https://ntrs.nasa.gov/citations/19930081673" class="external-link">https://ntrs.nasa.gov/citations/19930081673</a>. Test data can be evaluated in terms of engineering or true stress and strain, and synthetic test data can be created.</p>
     </div>
 

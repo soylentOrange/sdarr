@@ -336,7 +336,7 @@ Table 3: Deviation from the input parameters, mean (SD) {.table .table
 .table-striped style="margin-left: auto; margin-right: auto;"}
 
 A relative noise above 1 indicates excessive noise according to ASTM
-E3076-18.
+E3076.
 
 The default `interval` contains few data points only, so the exponent is
 sensitive to noise. Table 4 shows the effect of a wider range for the
@@ -358,7 +358,7 @@ style="margin-left: auto; margin-right: auto;"}
 ## Report
 
 [`sdar_report()`](https://soylentorange.github.io/sdarr/reference/sdar_report.md)
-creates a report with all information required by ASTM E3076-18
+creates a report with all information required by ASTM E3076-25
 \[[8](#references)\]. The results of the Ramberg-Osgood fitting are
 added, when available. Use the parameter `file` to write the report to a
 file (txt, md, html, pdf, or docx).
@@ -366,21 +366,15 @@ file (txt, md, html, pdf, or docx).
 ``` r
 
 sdar_report(plate.result, specimen = "Plate 1", lab = "My Lab")
-#> Slope Determination in the Linear Region of a Test Record (ASTM E3076-18)
+#> Slope Determination in the Linear Region of a Test Record (ASTM E3076-25)
 #> 
 #> Lab:      My Lab
-#> Date:     2026-12-26
+#> Date:     2026-12-27
 #> Specimen: Plate 1
 #> 
 #> Digital Resolution
-#>   Relative x-resolution                 0.33              (<= 1)      PASS
-#>   Bin number z (x)                      1
-#>   % at this resolution (x)              0.0
-#>   % in zeroth bin (x)                   100.0
-#>   Relative y-resolution                 0.33              (<= 1)      PASS
-#>   Bin number z (y)                      1
-#>   % at this resolution (y)              46.5
-#>   % in zeroth bin (y)                   45.7
+#>   Relative x-resolution                 0.917             (<= 1)      PASS
+#>   Relative y-resolution                 0.917             (<= 1)      PASS
 #> 
 #> Noise
 #>   Relative x-noise                      0.000             (<= 1)      PASS
@@ -409,9 +403,9 @@ sdar_report(plate.result, specimen = "Plate 1", lab = "My Lab")
 #> 
 #> Remarks
 #> * All quality metrics passed.
-#> * Procedure according to ASTM E3076-18.
+#> * Procedure according to ASTM E3076-25.
 #> * The offset point was set to 15 % of the maximum y-value.
-#> * Analyzed with R-package sdarr, version 0.9.0.
+#> * Analyzed with R-package sdarr, version 0.10.0.
 ```
 
 ## Nomenclature
@@ -456,5 +450,5 @@ sdar_report(plate.result, specimen = "Plate 1", lab = "My Lab")
     (ASTM F382-14). (2014). [doi:
     10.1520/F0382-14](https://doi.org/10.1520/F0382-14)
 8.  Standard Practice for Determination of the Slope in the Linear
-    Region of a Test Record (ASTM E3076-18). (2018). [doi:
-    10.1520/E3076-18](https://doi.org/10.1520/E3076-18)
+    Region of a Test Record (ASTM E3076-25). (2025). [doi:
+    10.1520/E3076-25](https://doi.org/10.1520/E3076-25)

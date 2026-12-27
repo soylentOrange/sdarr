@@ -6,11 +6,11 @@
     }
   };
 </script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"><link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet"><script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet"><link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet"><script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Report the Results of the SDAR-Algorithm — sdar_report"><meta name="description" content="Create a report with all information required by chapter 7 of ASTM
-E3076-18: results of all quality metrics and results of the slope
-determination. The report can be printed, converted to a data.frame, or
+E3076: results of all quality metrics and results of the slope determination.
+The report follows the edition of the standard used for the analysis. The report can be printed, converted to a data.frame, or
 written to a file."><meta property="og:description" content="Create a report with all information required by chapter 7 of ASTM
-E3076-18: results of all quality metrics and results of the slope
-determination. The report can be printed, converted to a data.frame, or
+E3076: results of all quality metrics and results of the slope determination.
+The report follows the edition of the standard used for the analysis. The report can be printed, converted to a data.frame, or
 written to a file."></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
@@ -19,7 +19,7 @@ written to a file."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">sdarr</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.10.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -54,8 +54,8 @@ written to a file."></head><body>
 
     <div class="ref-description section level2">
     <p>Create a report with all information required by chapter 7 of ASTM
-E3076-18: results of all quality metrics and results of the slope
-determination. The report can be printed, converted to a data.frame, or
+E3076: results of all quality metrics and results of the slope determination.
+The report follows the edition of the standard used for the analysis. The report can be printed, converted to a data.frame, or
 written to a file.</p>
     </div>
 
@@ -126,8 +126,8 @@ and <code>check</code>. When <code>file</code> is given, the object is returned 
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>Modifications of the standard procedure (sub-sampling, smoothing, or a
 different minimum size of the fit range) are listed as remarks. When a quality
-metric has failed, the analyst should examine the plots of the final fit and
-the residuals to determine how to proceed (6.9 in ASTM E3076-18). Both plots
+metric does not pass, the analyst should examine the plots of the final fit and
+the residuals to determine how to proceed (6.9 in ASTM E3076). Both plots
 are included in the report when writing to a html-, pdf-, or docx-file.</p>
 <p>When the package
 <a href="https://easystats.github.io/report/" class="external-link">report</a> is loaded, <code>report()</code> can be
@@ -136,6 +136,8 @@ used instead of <code>sdar_report()</code>.</p>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
     <p>Standard Practice for Determination of the Slope in the Linear
+Region of a Test Record (ASTM E3076-25). (2025). <a href="https://doi.org/10.1520/E3076-25" class="external-link">doi:10.1520/E3076-25</a></p>
+<p>Standard Practice for Determination of the Slope in the Linear
 Region of a Test Record (ASTM E3076-18). (2018). <a href="https://doi.org/10.1520/E3076-18" class="external-link">doi:10.1520/E3076-18</a></p>
     </div>
 
@@ -148,21 +150,15 @@ Region of a Test Record (ASTM E3076-18). (2018). <a href="https://doi.org/10.152
 <span class="r-in"><span><span class="va">result</span> <span class="op">&lt;-</span> <span class="fu"><a href="sdar.html">sdar</a></span><span class="op">(</span><span class="va">Al_6060_T66</span>, <span class="va">strain</span>, <span class="va">stress</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span>, plot <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="fu">sdar_report</span><span class="op">(</span><span class="va">result</span>, specimen <span class="op">=</span> <span class="st">"EN AW-6060-T66 (synthetic)"</span>, lab <span class="op">=</span> <span class="st">"My Lab"</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Slope Determination in the Linear Region of a Test Record (ASTM E3076-18)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Slope Determination in the Linear Region of a Test Record (ASTM E3076-25)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Lab:      My Lab</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Date:     2026-12-26</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Date:     2026-12-27</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Specimen: EN AW-6060-T66 (synthetic)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Digital Resolution</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Relative x-resolution                 0.33              (&lt;= 1)      PASS</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Bin number z (x)                      1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   % at this resolution (x)              0.0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   % in zeroth bin (x)                   100.0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Relative y-resolution                 0.33              (&lt;= 1)      PASS</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Bin number z (y)                      1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   % at this resolution (y)              9.7</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   % in zeroth bin (y)                   90.3</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Relative x-resolution                 0.917             (&lt;= 1)      PASS</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Relative y-resolution                 0.917             (&lt;= 1)      PASS</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Noise</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   Relative x-noise                      0.000             (&lt;= 1)      PASS</span>
@@ -185,9 +181,9 @@ Region of a Test Record (ASTM E3076-18). (2018). <a href="https://doi.org/10.152
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Remarks</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> * All quality metrics passed.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> * Procedure according to ASTM E3076-18.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> * Procedure according to ASTM E3076-25.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> * The offset point was set to 15 % of the maximum y-value.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> * Analyzed with R-package sdarr, version 0.9.0.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> * Analyzed with R-package sdarr, version 0.10.0.</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># write to a file</span></span></span>
 <span class="r-in"><span><span class="va">path</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span>fileext <span class="op">=</span> <span class="st">".txt"</span><span class="op">)</span></span></span>
@@ -196,25 +192,19 @@ Region of a Test Record (ASTM E3076-18). (2018). <a href="https://doi.org/10.152
 <span class="r-in"><span><span class="co"># summarize several specimen</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu">sdar_report</span><span class="op">(</span><span class="va">result</span><span class="op">)</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"parameter"</span>, <span class="st">"value"</span>, <span class="st">"check"</span><span class="op">)</span><span class="op">]</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                               parameter         value check</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1                 Relative x-resolution  3.333333e-01  TRUE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2                      Bin number z (x)  1.000000e+00    NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3              % at this resolution (x)  0.000000e+00    NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                   % in zeroth bin (x)  1.000000e+02    NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5                 Relative y-resolution  3.333333e-01  TRUE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6                      Bin number z (y)  1.000000e+00    NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 7              % at this resolution (y)  9.677419e+00    NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 8                   % in zeroth bin (y)  9.032258e+01    NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 9                      Relative x-noise  1.035848e-14  TRUE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 10                     Relative y-noise  1.705589e-01  TRUE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 11 1st Quartile relative residual slope -5.382939e-05  TRUE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 12        1st Quartile number of points  1.400000e+01  TRUE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 13 4th Quartile relative residual slope -3.477379e-03  TRUE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 14        4th Quartile number of points  1.400000e+01  TRUE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 15                   Relative fit range  6.956750e-01  TRUE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 16                          Final slope  6.899871e+04    NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 17                       True intercept  8.253685e-05    NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 18           Lower y bound of fit range  0.000000e+00    NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 19           Upper y bound of fit range  7.009186e+01    NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1                 Relative x-resolution  9.166667e-01  TRUE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2                 Relative y-resolution  9.166667e-01  TRUE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3                      Relative x-noise  1.035848e-14  TRUE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4                      Relative y-noise  1.705589e-01  TRUE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5  1st Quartile relative residual slope -5.382939e-05  TRUE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6         1st Quartile number of points  1.400000e+01  TRUE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7  4th Quartile relative residual slope -3.477379e-03  TRUE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 8         4th Quartile number of points  1.400000e+01  TRUE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 9                    Relative fit range  6.956750e-01  TRUE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 10                          Final slope  6.899871e+04    NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 11                       True intercept  8.253685e-05    NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 12           Lower y bound of fit range  0.000000e+00    NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 13           Upper y bound of fit range  7.009186e+01    NA</span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
     </div>

@@ -16,8 +16,8 @@
 <script src="deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="Slope Determination by Analysis of Residuals">
-<meta name="description" content="Slope Determination by Analysis of Residuals (SDAR) for automated and objective linear-fitting of mechanical test-data as standardized in &quot;ASTM E3076-18&quot;, see ASTM International (2018) &lt;doi:10.1520/E3076-18&gt; and Lucon (2019) &lt;doi:10.6028/NIST.TN.2050&gt;. Deterministic and random sub-sampling modifications of the SDAR algorithm are additionally implemented for large test records. Yield point and hardening exponent can be determined by fitting the Ramberg-Osgood equation, see Hill (1944) &lt;https://ntrs.nasa.gov/citations/19930081673&gt;. Test data can be evaluated in terms of engineering or true stress and strain, and synthetic test data can be created.">
-<meta property="og:description" content="Slope Determination by Analysis of Residuals (SDAR) for automated and objective linear-fitting of mechanical test-data as standardized in &quot;ASTM E3076-18&quot;, see ASTM International (2018) &lt;doi:10.1520/E3076-18&gt; and Lucon (2019) &lt;doi:10.6028/NIST.TN.2050&gt;. Deterministic and random sub-sampling modifications of the SDAR algorithm are additionally implemented for large test records. Yield point and hardening exponent can be determined by fitting the Ramberg-Osgood equation, see Hill (1944) &lt;https://ntrs.nasa.gov/citations/19930081673&gt;. Test data can be evaluated in terms of engineering or true stress and strain, and synthetic test data can be created.">
+<meta name="description" content="Slope Determination by Analysis of Residuals (SDAR) for automated and objective linear-fitting of mechanical test-data as standardized in &quot;ASTM E3076&quot;, see ASTM International (2025) &lt;doi:10.1520/E3076-25&gt;, ASTM International (2018) &lt;doi:10.1520/E3076-18&gt;, and Lucon (2019) &lt;doi:10.6028/NIST.TN.2050&gt;. Deterministic and random sub-sampling modifications of the SDAR algorithm are additionally implemented for large test records. Yield point and hardening exponent can be determined by fitting the Ramberg-Osgood equation, see Hill (1944) &lt;https://ntrs.nasa.gov/citations/19930081673&gt;. Test data can be evaluated in terms of engineering or true stress and strain, and synthetic test data can be created.">
+<meta property="og:description" content="Slope Determination by Analysis of Residuals (SDAR) for automated and objective linear-fitting of mechanical test-data as standardized in &quot;ASTM E3076&quot;, see ASTM International (2025) &lt;doi:10.1520/E3076-25&gt;, ASTM International (2018) &lt;doi:10.1520/E3076-18&gt;, and Lucon (2019) &lt;doi:10.6028/NIST.TN.2050&gt;. Deterministic and random sub-sampling modifications of the SDAR algorithm are additionally implemented for large test records. Yield point and hardening exponent can be determined by fitting the Ramberg-Osgood equation, see Hill (1944) &lt;https://ntrs.nasa.gov/citations/19930081673&gt;. Test data can be evaluated in terms of engineering or true stress and strain, and synthetic test data can be created.">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -27,7 +27,7 @@
 
     <a class="navbar-brand me-2" href="index.html">sdarr</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.10.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -65,7 +65,7 @@
 <div class="section level1">
 <div class="page-header"><h1 id="sdarr">sdarr<a class="anchor" aria-label="anchor" href="#sdarr"></a>
 </h1></div>
-<p>The sdarr-package provides a R implementation of the algorithm for Slope Determination by Analysis of Residuals (SDAR) as standardized in <a href="https://doi.org/10.1520/E3076-18" class="external-link">ASTM E3076-18</a>.<br>
+<p>The sdarr-package provides a R implementation of the algorithm for Slope Determination by Analysis of Residuals (SDAR) as standardized in <a href="https://doi.org/10.1520/E3076-25" class="external-link">ASTM E3076-25</a>. The previous edition <a href="https://doi.org/10.1520/E3076-18" class="external-link">ASTM E3076-18</a> is available by setting <code>edition = "2018"</code>.<br>
 It allows for automated and objective linear-fitting of mechanical test-data. See a detailed description of the algorithm in the <a href="https://doi.org/10.6028/NIST.TN.2050" class="external-link">NIST Technical Note 2050 by E. Lucon</a> or in <a href="https://doi.org/10.1520/JTE103038" class="external-link">Graham &amp; Adler (2011)</a>.</p>
 <p>The standard algorithm is implemented in <code><a href="reference/sdar.html">sdar()</a></code>. For very large test records, <code><a href="reference/sdar_downsample.html">sdar_downsample()</a></code> accelerates finding the optimum region for the final linear regression by deterministic sub-sampling. <code><a href="reference/sdar_lazy.html">sdar_lazy()</a></code> finds an estimate for the optimum region by random sub-sampling within the normalized range of the test-data.</p>
 <p>Yield point and hardening of ductile materials can be determined by Ramberg-Osgood fitting. Data can be evaluated in terms of engineering or true stress and strain, e.g. to get material parameters for finite element analysis.</p>
@@ -108,14 +108,12 @@ It allows for automated and objective linear-fitting of mechanical test-data. Se
 <span><span class="co">#&gt; SDAR-algorithm</span></span>
 <span><span class="co">#&gt;   Data Quality Metric: Digital Resolution</span></span>
 <span><span class="co">#&gt;     x</span></span>
-<span><span class="co">#&gt;       Relative x-Resolution:   0.333333333333333</span></span>
-<span><span class="co">#&gt;       % at this resolution:    0</span></span>
-<span><span class="co">#&gt;       % in zeroth bin:         100</span></span>
+<span><span class="co">#&gt;       Relative x-Resolution:   0.916666666666667</span></span>
+<span><span class="co">#&gt;       Resolution (in bits):    12</span></span>
 <span><span class="co">#&gt;       --&gt; pass</span></span>
 <span><span class="co">#&gt;     y</span></span>
-<span><span class="co">#&gt;       Relative y-Resolution:   0.333333333333333</span></span>
-<span><span class="co">#&gt;       % at this resolution:    0.802139037433155</span></span>
-<span><span class="co">#&gt;       % in zeroth bin:         99.1978609625668</span></span>
+<span><span class="co">#&gt;       Relative y-Resolution:   0.916666666666667</span></span>
+<span><span class="co">#&gt;       Resolution (in bits):    12</span></span>
 <span><span class="co">#&gt;       --&gt; pass</span></span>
 <span><span class="co">#&gt;   Data Quality Metric: Noise</span></span>
 <span><span class="co">#&gt;     x</span></span>
@@ -145,24 +143,18 @@ It allows for automated and objective linear-fitting of mechanical test-data. Se
 <div class="section level3">
 <h3 id="report">Report<a class="anchor" aria-label="anchor" href="#report"></a>
 </h3>
-<p><code><a href="reference/sdar_report.html">sdar_report()</a></code> creates a report with all information required by ASTM E3076-18, which can be printed or written to a file (txt, md, html, pdf, or docx). When the package <a href="https://easystats.github.io/report/" class="external-link">report</a> is loaded, <code>report()</code> can be used as well.</p>
+<p><code><a href="reference/sdar_report.html">sdar_report()</a></code> creates a report with all information required by ASTM E3076, which can be printed or written to a file (txt, md, html, pdf, or docx). When the package <a href="https://easystats.github.io/report/" class="external-link">report</a> is loaded, <code>report()</code> can be used as well.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/sdar_report.html">sdar_report</a></span><span class="op">(</span><span class="va">Al_6060_T66.result</span>, specimen <span class="op">=</span> <span class="st">"EN AW-6060-T66 (synthetic)"</span>, lab <span class="op">=</span> <span class="st">"My Lab"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; Slope Determination in the Linear Region of a Test Record (ASTM E3076-18)</span></span>
+<span><span class="co">#&gt; Slope Determination in the Linear Region of a Test Record (ASTM E3076-25)</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Lab:      My Lab</span></span>
-<span><span class="co">#&gt; Date:     2026-12-26</span></span>
+<span><span class="co">#&gt; Date:     2026-12-27</span></span>
 <span><span class="co">#&gt; Specimen: EN AW-6060-T66 (synthetic)</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Digital Resolution</span></span>
-<span><span class="co">#&gt;   Relative x-resolution                 0.33              (&lt;= 1)      PASS</span></span>
-<span><span class="co">#&gt;   Bin number z (x)                      1</span></span>
-<span><span class="co">#&gt;   % at this resolution (x)              0.0</span></span>
-<span><span class="co">#&gt;   % in zeroth bin (x)                   100.0</span></span>
-<span><span class="co">#&gt;   Relative y-resolution                 0.33              (&lt;= 1)      PASS</span></span>
-<span><span class="co">#&gt;   Bin number z (y)                      1</span></span>
-<span><span class="co">#&gt;   % at this resolution (y)              0.8</span></span>
-<span><span class="co">#&gt;   % in zeroth bin (y)                   99.2</span></span>
+<span><span class="co">#&gt;   Relative x-resolution                 0.917             (&lt;= 1)      PASS</span></span>
+<span><span class="co">#&gt;   Relative y-resolution                 0.917             (&lt;= 1)      PASS</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Noise</span></span>
 <span><span class="co">#&gt;   Relative x-noise                      0.000             (&lt;= 1)      PASS</span></span>
@@ -185,9 +177,9 @@ It allows for automated and objective linear-fitting of mechanical test-data. Se
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Remarks</span></span>
 <span><span class="co">#&gt; * All quality metrics passed.</span></span>
-<span><span class="co">#&gt; * Procedure according to ASTM E3076-18.</span></span>
+<span><span class="co">#&gt; * Procedure according to ASTM E3076-25.</span></span>
 <span><span class="co">#&gt; * The offset point was set to 15 % of the maximum y-value.</span></span>
-<span><span class="co">#&gt; * Analyzed with R-package sdarr, version 0.9.0.</span></span></code></pre></div>
+<span><span class="co">#&gt; * Analyzed with R-package sdarr, version 0.10.0.</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="yield-point-and-ramberg-osgood-fitting">Yield point and Ramberg-Osgood fitting<a class="anchor" aria-label="anchor" href="#yield-point-and-ramberg-osgood-fitting"></a>
@@ -248,21 +240,19 @@ It allows for automated and objective linear-fitting of mechanical test-data. Se
 <span><span class="co">#&gt; Determination of Slope in the Linear Region of a Test Record:</span></span>
 <span><span class="co">#&gt; Random sub-sampling modification of the SDAR-algorithm</span></span>
 <span><span class="co">#&gt;   Random sub-sampling information:</span></span>
-<span><span class="co">#&gt;       50 points of 376 points in the normalized range were used.</span></span>
+<span><span class="co">#&gt;       142 points of 376 points in the normalized range were used.</span></span>
 <span><span class="co">#&gt;       0 % of the sub-samples passed the data quality checks.</span></span>
-<span><span class="co">#&gt;       64 % of the sub-samples passed the fit quality checks.</span></span>
+<span><span class="co">#&gt;       100 % of the sub-samples passed the fit quality checks.</span></span>
 <span><span class="co">#&gt;       0 % of the sub-samples passed all quality checks.</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;   Data Quality Metric: Digital Resolution</span></span>
 <span><span class="co">#&gt;     x</span></span>
-<span><span class="co">#&gt;       Relative x-Resolution:   0.333333333333333</span></span>
-<span><span class="co">#&gt;       % at this resolution:    0</span></span>
-<span><span class="co">#&gt;       % in zeroth bin:         100</span></span>
+<span><span class="co">#&gt;       Relative x-Resolution:   0.916666666666667</span></span>
+<span><span class="co">#&gt;       Resolution (in bits):    12</span></span>
 <span><span class="co">#&gt;       --&gt; pass</span></span>
 <span><span class="co">#&gt;     y</span></span>
-<span><span class="co">#&gt;       Relative y-Resolution:   0.333333333333333</span></span>
-<span><span class="co">#&gt;       % at this resolution:    0.802139037433155</span></span>
-<span><span class="co">#&gt;       % in zeroth bin:         99.1978609625668</span></span>
+<span><span class="co">#&gt;       Relative y-Resolution:   0.916666666666667</span></span>
+<span><span class="co">#&gt;       Resolution (in bits):    12</span></span>
 <span><span class="co">#&gt;       --&gt; pass</span></span>
 <span><span class="co">#&gt;   Data Quality Metric: Noise</span></span>
 <span><span class="co">#&gt;     x</span></span>
@@ -273,20 +263,20 @@ It allows for automated and objective linear-fitting of mechanical test-data. Se
 <span><span class="co">#&gt;       --&gt; pass</span></span>
 <span><span class="co">#&gt;   Fit Quality Metric: Curvature</span></span>
 <span><span class="co">#&gt;     1st Quartile</span></span>
-<span><span class="co">#&gt;       Relative Residual Slope: 0.00346858132036419</span></span>
-<span><span class="co">#&gt;       Number of Points:        43</span></span>
+<span><span class="co">#&gt;       Relative Residual Slope: 0.00337996036307741</span></span>
+<span><span class="co">#&gt;       Number of Points:        42</span></span>
 <span><span class="co">#&gt;       --&gt; pass</span></span>
 <span><span class="co">#&gt;     4th Quartile</span></span>
-<span><span class="co">#&gt;       Relative Residual Slope: -0.00888395904508604</span></span>
-<span><span class="co">#&gt;       Number of Points:        43</span></span>
+<span><span class="co">#&gt;       Relative Residual Slope: -0.00589927487367388</span></span>
+<span><span class="co">#&gt;       Number of Points:        42</span></span>
 <span><span class="co">#&gt;       --&gt; pass</span></span>
 <span><span class="co">#&gt;   Fit Quality Metric: Fit Range</span></span>
-<span><span class="co">#&gt;       relative fit range:      0.833748271092669</span></span>
+<span><span class="co">#&gt;       relative fit range:      0.843666899930021</span></span>
 <span><span class="co">#&gt;       --&gt; pass</span></span>
 <span><span class="co">#&gt;   Un-normalized fit</span></span>
-<span><span class="co">#&gt;       Final Slope:             68995.7451713168 MPa</span></span>
-<span><span class="co">#&gt;       True Intercept:          10.001988910893 MPa</span></span>
-<span><span class="co">#&gt;       y-Range:                 25.8398950131234 MPa - 82.7690288713911 MPa</span></span></code></pre></div>
+<span><span class="co">#&gt;       Final Slope:             68997.4859030882 MPa</span></span>
+<span><span class="co">#&gt;       True Intercept:          10.001092943494 MPa</span></span>
+<span><span class="co">#&gt;       y-Range:                 24.8293963254593 MPa - 81.0892388451444 MPa</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="plot-functions">Plot Functions<a class="anchor" aria-label="anchor" href="#plot-functions"></a>
