@@ -143,7 +143,7 @@ sdar_execute <- function(prepared_data,
     "definition" = definition,
     "smooth" = smooth
   ) %>%
-    labelled::set_variable_labels(.labels = results.labels)
+    set_units(.labels = results.labels)
 
   # return full results
   results <- list(

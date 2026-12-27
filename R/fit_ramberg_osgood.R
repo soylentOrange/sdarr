@@ -240,9 +240,9 @@ fit_ramberg_osgood <- function(data, x, y,
     "Num.Obs.exponent" = nrow(used.exponent),
     "definition" = definition.fit
   ) %>%
-    labelled::set_variable_labels(.labels = list(
+    set_units(.labels = list(
       "yield.y" = input$otr.info$y$unit,
-      "slope" = labelled::var_label(sdar.result$sdar$finalSlope),
+      "slope" = get_unit(sdar.result$sdar$finalSlope),
       "intercept" = input$otr.info$y$unit,
       "offset" = input$otr.info$x$unit,
       "yield.y.offset" = input$otr.info$y$unit,

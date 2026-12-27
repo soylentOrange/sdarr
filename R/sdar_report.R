@@ -147,7 +147,7 @@ report_values <- function(result, ramberg_osgood = NULL) {
   curvature <- result$Fit_Quality_Metrics$Curvature
   range <- result$Fit_Quality_Metrics$Fit_range
   slope <- result$sdar
-  unit <- function(name) labelled::var_label(slope[[name]])
+  unit <- function(name) get_unit(slope[[name]])
 
   axis_resolution <- function(axis) {
     metric <- resolution[[axis]]
@@ -216,7 +216,7 @@ report_values <- function(result, ramberg_osgood = NULL) {
   if (!is.null(ramberg_osgood)) {
     fit <- ramberg_osgood$ramberg_osgood
     section <- "Ramberg-Osgood Fitting"
-    unit <- function(name) labelled::var_label(fit[[name]])
+    unit <- function(name) get_unit(fit[[name]])
     values <- rbind(
       values,
       line(section, "Yield point", fit$yield.y, unit("yield.y")),

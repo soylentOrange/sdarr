@@ -33,11 +33,11 @@ prepare_input <- function(data, x, y, dots, definition.data, definition.fit,
   otr.info <- list(
     "x" = list(
       "name" = names(x.selected),
-      "unit" = labelled::var_label(x.selected[[1]])
+      "unit" = get_unit(x.selected[[1]])
     ),
     "y" = list(
       "name" = names(y.selected),
-      "unit" = labelled::var_label(y.selected[[1]])
+      "unit" = get_unit(y.selected[[1]])
     )
   )
 

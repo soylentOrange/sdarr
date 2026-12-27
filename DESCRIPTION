@@ -1,7 +1,7 @@
 Type: Package
 Package: sdarr
 Title: Slope Determination by Analysis of Residuals
-Version: 0.10.1
+Version: 0.10.2
 Authors@R: c(
     person("Robert", "Wendlandt", , "robert.wendlandt@uksh.de", role = c("aut", "cre"),
            comment = c(ORCID = "0000-0001-6368-1622")),
@@ -27,7 +27,6 @@ Imports:
     carrier,
     dplyr (>= 1.1.0),
     graphics,
-    labelled,
     magrittr,
     MASS,
     rlang,
@@ -37,6 +36,7 @@ Imports:
 Suggests:
     ggplot2,
     knitr,
+    labelled,
     rmarkdown,
     report,
     spelling,
