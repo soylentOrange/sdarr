@@ -1,5 +1,15 @@
 # Changelog
 
+## sdarr 0.10.2
+
+- Test records with decreasing x-values, e.g. in reversed order, are
+  refused with a clear message now. A negative slope could be returned
+  before, which failed the quality checks.
+- The package labelled is no longer required, which reduces the number
+  of packages to install. Units are still read from the attribute
+  `label` of the columns, so labels set with labelled can be used as
+  before.
+
 ## sdarr 0.10.1
 
 - Fixed the fit range for data without noise, e.g. from simulations: the

@@ -115,7 +115,7 @@ sdar_report(sdar_result, specimen = "File 01")
 #> * Procedure according to ASTM E3076-18.
 #> * The offset point is 15 % of the maximum y-value above the first point
 #>   exceeding 5 %.
-#> * Analyzed with R-package sdarr, version 0.10.1.
+#> * Analyzed with R-package sdarr, version 0.10.2.
 ```
 
 ### Validation Result of the standard SDAR-algorithm (sdar)
@@ -196,7 +196,7 @@ sdar_report(sdar_result.2025, specimen = "File 01")
 #> * Procedure according to ASTM E3076-25.
 #> * The offset point is 15 % of the maximum y-value above the first point
 #>   exceeding 5 %.
-#> * Analyzed with R-package sdarr, version 0.10.1.
+#> * Analyzed with R-package sdarr, version 0.10.2.
 ```
 
 The relative resolution of 0.917 (12 bits) for x and y is identical to
@@ -293,14 +293,14 @@ which evaluates all possible windows, is used as reference for
 
 | Resolution (multiple) | Function | Points in search range | Time (in s) | Slope (in kN/mm) | Max. deviation from sdar() (in %) | Identical to sdar() |
 |:--:|:---|:--:|:--:|:--:|:--:|:--:|
-| 2 | sdar | 443 | 0.023 | 331.41 | 0.000 | 10 of 10 |
-| 2 | sdar_downsample | 443 | 0.028 | 331.41 | 0.000 | 10 of 10 |
-| 5 | sdar | 1101 | 0.036 | 331.51 | 0.000 | 10 of 10 |
-| 5 | sdar_downsample | 1101 | 0.029 | 331.51 | 0.000 | 10 of 10 |
-| 10 | sdar | 2214 | 0.092 | 331.55 | 0.000 | 10 of 10 |
-| 10 | sdar_downsample | 2214 | 0.031 | 331.55 | 0.000 | 10 of 10 |
-| 20 | sdar | 4372 | 0.268 | 331.62 | 0.000 | 10 of 10 |
-| 20 | sdar_downsample | 4372 | 0.036 | 331.62 | 0.000 | 10 of 10 |
+| 2 | sdar | 443 | 0.025 | 331.41 | 0.000 | 10 of 10 |
+| 2 | sdar_downsample | 443 | 0.031 | 331.41 | 0.000 | 10 of 10 |
+| 5 | sdar | 1101 | 0.038 | 331.51 | 0.000 | 10 of 10 |
+| 5 | sdar_downsample | 1101 | 0.030 | 331.51 | 0.000 | 10 of 10 |
+| 10 | sdar | 2214 | 0.100 | 331.55 | 0.000 | 10 of 10 |
+| 10 | sdar_downsample | 2214 | 0.033 | 331.55 | 0.000 | 10 of 10 |
+| 20 | sdar | 4372 | 0.296 | 331.62 | 0.000 | 10 of 10 |
+| 20 | sdar_downsample | 4372 | 0.037 | 331.62 | 0.000 | 10 of 10 |
 
 Table 3: Speed and accuracy for the up-sampled Reference Data Set (mean
 of 10 realizations) {.table .table .table-striped

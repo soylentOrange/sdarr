@@ -147,7 +147,7 @@ sdar_report(result, specimen = "EN AW-6060-T66 (synthetic)", lab = "My Lab")
 #> * Procedure according to ASTM E3076-25.
 #> * The offset point is 15 % of the maximum y-value above the first point
 #>   exceeding 5 %.
-#> * Analyzed with R-package sdarr, version 0.10.1.
+#> * Analyzed with R-package sdarr, version 0.10.2.
 
 # write to a file
 path <- tempfile(fileext = ".txt")
