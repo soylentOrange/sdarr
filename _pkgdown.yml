@@ -9,7 +9,6 @@ reference:
   contents:
   - sdar
   - sdar_downsample
-  - sdar_lazy
 - title: Report and plots
   contents:
   - sdar_report

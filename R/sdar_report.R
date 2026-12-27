@@ -15,7 +15,7 @@
 #'   [report](https://easystats.github.io/report/) is loaded, `report()` can be
 #'   used instead of `sdar_report()`.
 #'
-#' @param result Result of [sdar()], [sdar_downsample()], [sdar_lazy()], or
+#' @param result Result of [sdar()], [sdar_downsample()], or
 #'   [fit_ramberg_osgood()].
 #'
 #' @param specimen Identification of the specimen.
@@ -29,6 +29,10 @@
 #'   package rmarkdown, `pdf` also requires LaTeX.
 #'
 #' @param overwrite Set to `TRUE` to overwrite an existing file.
+#'
+#' @param plots Plots within a html-, pdf-, or docx-file: `"fit"` for the final fit and
+#'   the residuals only (default), or `"extended"` to add the original test record with the
+#'   final fit and the tangent construction for truncating the test record.
 #'
 #' @param x Object to be printed or converted.
 #'
@@ -62,7 +66,11 @@
 #'
 #' @export
 sdar_report <- function(result, specimen = "", lab = "", date = Sys.Date(),
-                        file = NULL, overwrite = FALSE) {
+                        file = NULL, overwrite = FALSE, plots = "fit") {
+  if (!is.character(plots) || length(plots) != 1 || !plots %in% c("fit", "extended")) {
+    stop("plots must be either \"fit\" or \"extended\".", call. = FALSE)
+  }
+
   # results of fit_ramberg_osgood() contain the result of the SDAR-algorithm
   ramberg_osgood <- NULL
   if (!is.null(result$ramberg_osgood)) {
@@ -70,7 +78,7 @@ sdar_report <- function(result, specimen = "", lab = "", date = Sys.Date(),
     result <- result$sdar
   }
   if (!is.data.frame(result$sdar) || is.null(result$settings)) {
-    stop("result must be a result of sdar(), sdar_downsample(), sdar_lazy(), ",
+    stop("result must be a result of sdar(), sdar_downsample(), ",
       "or fit_ramberg_osgood().",
       call. = FALSE
     )
@@ -87,6 +95,8 @@ sdar_report <- function(result, specimen = "", lab = "", date = Sys.Date(),
       "passed.check" = as.logical(result$sdar$passed.check),
       "plots" = c(
         result$plots[c("final.fit", "residuals")],
+        # results of versions before 0.10.0 do not contain the tangent construction
+        if (plots == "extended") result$plots[intersect(c("otr", "tangency"), names(result$plots))],
         list("ramberg_osgood" = ramberg_osgood$plots$final.fit)
       )
     ),
@@ -231,7 +241,8 @@ report_remarks <- function(result) {
         " points and refined (deterministic sub-sampling)"
       )
     },
-    if (settings$lazy) "fit range was estimated by random sub-sampling",
+    # only for results of sdar_lazy() of versions before 0.10.0
+    if (isTRUE(settings$lazy)) "fit range was estimated by random sub-sampling",
     if (settings$smooth > 0) {
       paste0(
         "fit range was searched on smoothed data (moving average of ",
@@ -246,6 +257,13 @@ report_remarks <- function(result) {
     }
   )
 
+  # a relative resolution above 1 may be accepted in the edition of 2018 (6.5.6)
+  resolution <- result$Data_Quality_Metrics$digitalResolution
+  accepted <- Filter(function(axis) {
+    result_edition(result) == "2018" && resolution[[axis]]$passed.check &&
+      resolution[[axis]]$Relative_resolution > 1
+  }, c("x", "y"))
+
   c(
     if (isTRUE(as.logical(result$sdar$passed.check))) {
       "All quality metrics passed."
@@ -255,6 +273,12 @@ report_remarks <- function(result) {
         if (result_edition(result) == "2018") "failed." else "does not pass.",
         "Examine the plots of the final fit",
         "and the residuals to determine how to proceed."
+      )
+    },
+    if (length(accepted) > 0) {
+      paste0(
+        "The relative ", accepted, "-resolution exceeds 1, but passes, as neither bin z ",
+        "nor the zeroth bin contains more than 25 % of the values (6.5.6)."
       )
     },
     if (points < 20) {
@@ -275,8 +299,8 @@ report_remarks <- function(result) {
       paste0("Procedure according to ", standard, ".")
     },
     paste0(
-      "The offset point was set to ", 15 + 5 * settings$raise_offset_times,
-      " % of the maximum y-value."
+      "The offset point is ", 15 + 5 * settings$raise_offset_times,
+      " % of the maximum y-value above the first point exceeding 5 %."
     ),
     if (settings$definition != "unspecified") {
       paste0("Results refer to ", settings$definition, " stress and strain.")

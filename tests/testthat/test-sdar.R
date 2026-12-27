@@ -64,7 +64,7 @@ test_that("input is checked", {
 test_that("plots and labels are available", {
   data <- aluminium(x.unit = "mm/mm")
   result <- quiet(sdar(data, strain, stress, plot = FALSE))
-  expect_named(result$plots, c("final.fit", "otr", "normalized", "hist.x", "hist.y", "residuals"))
+  expect_named(result$plots, c("final.fit", "otr", "tangency", "normalized", "hist.x", "hist.y", "residuals"))
   expect_equal(labelled::var_label(result$sdar$finalSlope), "MPa/mm/mm")
   grDevices::pdf(NULL)
   on.exit(grDevices::dev.off())
@@ -106,11 +106,19 @@ test_that("raising the offset ends at the maximum of y (6.6.1 in ASTM E3076-25)"
 test_that("only known editions are accepted", {
   data <- aluminium()
   expect_error(sdar(data, strain, stress, edition = "2020"), "edition must be")
-  expect_error(sdar_lazy(data, strain, stress, edition = c("2018", "2025")), "edition must be")
+  expect_error(sdar_downsample(data, strain, stress, edition = c("2018", "2025")), "edition must be")
   expect_equal(
     summarized(sdar(data, strain, stress, plot = FALSE, edition = 2018)),
     summarized(sdar(data, strain, stress, plot = FALSE, edition = "2018"))
   )
   result <- quiet(fit_ramberg_osgood(data, strain, stress, plot = FALSE, edition = "2018"))
   expect_equal(result$sdar$settings$edition, "2018")
+})
+
+test_that("sdar_lazy() refers to its replacement", {
+  expect_error(sdar_lazy(aluminium(), strain, stress), "sdar_downsample", class = "defunctError")
+  expect_warning(
+    suppressMessages(sdar(aluminium(), strain, stress, plot = FALSE, enforce_subsampling = TRUE)),
+    "Unknown parameters"
+  )
 })

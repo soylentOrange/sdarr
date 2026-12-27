@@ -67,3 +67,18 @@ test_that("resolution is derived from the distance of non-empty bins (edition 20
   expect_equal(evaluate(c(0, 5000))$Relative_resolution, Inf)
   expect_false(evaluate(c(0, 5000))$passed.check)
 })
+
+test_that("plot of the residuals shows the regressions used for the check", {
+  result <- quiet(sdar(aluminium(enob.x = 13, enob.y_noise = 3), strain, stress, plot = FALSE))
+  env <- rlang::fn_env(result$plots$residuals)
+  for (quartile in c("first", "fourth")) {
+    limit <- if (quartile == "first") env$x.end.first_quartile else env$x.start.fourth_quartile
+    data <- env$plot.data
+    data <- data[if (quartile == "first") data$x.normalized <= limit else data$x.normalized >= limit, ]
+    x <- env$data.trend[[paste0("x.", quartile)]]
+    expect_equal(
+      env$data.trend[[paste0("y.", quartile)]],
+      unname(predict(lm(y.residual ~ x.normalized, data), data.frame(x.normalized = x)))
+    )
+  }
+})

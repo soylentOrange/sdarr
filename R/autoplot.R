@@ -12,13 +12,15 @@
 #'   There is no `"regression"`, when the yield point is only available by the offset
 #'   method.
 #'
-#' @param object Result of [sdar()], [sdar_downsample()], [sdar_lazy()], or
+#' @param object Result of [sdar()], [sdar_downsample()], or
 #'   [fit_ramberg_osgood()].
 #'
 #' @param type The plot to show:
 #'   * `"final.fit"`: test record with the final fit (default),
-#'   * `"residuals"`: residuals of the final fit,
+#'   * `"residuals"`: residuals of the final fit with linear regressions for the
+#'     1st and the 4th quartile,
 #'   * `"otr"`: original test record,
+#'   * `"tangency"`: tangent construction for truncating the test record,
 #'   * `"normalized"`: shifted, truncated and normalized test record,
 #'   * `"hist.x"` and `"hist.y"`: histograms for the assessment of the digital
 #'     resolution,
@@ -55,7 +57,7 @@ autoplot.sdarr_result <- function(object, type = "final.fit", ...) {
 
   is.ramberg_osgood <- !is.null(object$ramberg_osgood)
   types <- c(
-    "final.fit", "residuals", "otr", "normalized", "hist.x", "hist.y",
+    "final.fit", "residuals", "otr", "tangency", "normalized", "hist.x", "hist.y",
     if (is.ramberg_osgood) "regression"
   )
   if (!is.character(type) || length(type) != 1 || !(type %in% types)) {
@@ -83,6 +85,7 @@ autoplot.sdarr_result <- function(object, type = "final.fit", ...) {
       autoplot_final_fit(plot.env)
     },
     "residuals" = autoplot_residuals(plot.env),
+    "tangency" = autoplot_tangency(plot.env),
     "regression" = autoplot_regression(plot.env),
     "hist.x" = autoplot_histogram(plot.env, "x"),
     "hist.y" = autoplot_histogram(plot.env, "y"),
@@ -144,6 +147,34 @@ autoplot_residuals <- function(env) {
       x = (c(x.range[1], x.range[2]) + quartiles) / 2,
       y = y.range[2] + 0.1 * diff(y.range),
       label = c("1st Quartile", "4th Quartile")
+    ) +
+    ggplot2::geom_line(ggplot2::aes(x = .data$x.first, y = .data$y.first),
+      data = env$data.trend, color = "red", linewidth = 1
+    ) +
+    ggplot2::geom_line(ggplot2::aes(x = .data$x.fourth, y = .data$y.fourth),
+      data = env$data.trend, color = "red", linewidth = 1
+    ) +
+    autoplot_labels(env)
+}
+
+#' @noRd
+autoplot_tangency <- function(env) {
+  data.tangent <- data.frame(
+    "x.data" = c(env$x.offset, env$x.tangent),
+    "y.data" = c(env$y.offset, env$y.tangent)
+  )
+
+  ggplot2::ggplot(env$plot.data, ggplot2::aes(x = .data$x.data, y = .data$y.data)) +
+    ggplot2::geom_line(ggplot2::aes(color = "test record")) +
+    ggplot2::geom_line(ggplot2::aes(color = "tangent line"), data = data.tangent) +
+    ggplot2::geom_point(ggplot2::aes(color = "offset point"), data = data.tangent[1, ], size = 2) +
+    ggplot2::geom_point(ggplot2::aes(color = "tangency point"), data = data.tangent[2, ], size = 2) +
+    autoplot_colors(
+      c(
+        "test record" = "red", "tangent line" = "black",
+        "offset point" = "darkgrey", "tangency point" = "blue"
+      ),
+      linetype = c("solid", "solid", "blank", "blank"), shape = c(NA, NA, 19, 19)
     ) +
     autoplot_labels(env)
 }

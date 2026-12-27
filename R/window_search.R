@@ -54,7 +54,7 @@ minimum_window <- function(samples, Nmin_factor = 0.2) {
   max(ceiling(samples * Nmin_factor - 1e-9), 10)
 }
 
-#' Search all windows for the best one
+#' Search all windows
 #'
 #' @description
 #' Same calculation as in window_residuals(), but optimized for speed, as this is
@@ -63,7 +63,7 @@ minimum_window <- function(samples, Nmin_factor = 0.2) {
 #'
 #' @returns a data.frame with start, end, and residual of the best window
 #' @noRd
-search_windows.best <- function(x, y, Nmin) {
+search_windows.exact <- function(x, y, Nmin) {
   samples <- length(x)
   sums <- window_sums(x, y)
   c.x <- sums$x
@@ -112,43 +112,6 @@ search_windows.best <- function(x, y, Nmin) {
     start = best.start, end = best.end,
     residual = best.residual[is.finite(best.residual)]
   )
-}
-
-#' Search all windows
-#'
-#' @returns a data.frame with start, end, and residual of the best windows
-#' @noRd
-search_windows.exact <- function(x, y, Nmin, candidates = 1) {
-  if (candidates == 1) {
-    return(search_windows.best(x, y, Nmin))
-  }
-
-  samples <- length(x)
-  sums <- window_sums(x, y)
-
-  best <- data.frame(start = integer(), end = integer(), residual = numeric())
-  threshold <- Inf
-
-  for (start in seq_len(samples - Nmin + 1)) {
-    end <- seq.int(start + Nmin - 1, samples)
-    residual <- window_residuals(sums, start, end)
-    hits <- which(residual < threshold)
-
-    if (length(hits) > 0) {
-      if (length(hits) > candidates) {
-        hits <- hits[order(residual[hits])[seq_len(candidates)]]
-      }
-      best <- rbind(best, data.frame(
-        start = start, end = end[hits], residual = residual[hits]
-      ))
-      best <- best[order(best$residual), ]
-      if (nrow(best) >= candidates) {
-        best <- best[seq_len(candidates), ]
-        threshold <- best$residual[candidates]
-      }
-    }
-  }
-  best
 }
 
 #' Search windows on a deterministic grid and refine

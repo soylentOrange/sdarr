@@ -35,11 +35,25 @@ test_that("modifications of the standard procedure are reported", {
   for (entry in c("not according to", "grid of 200", "average of 5", "30 %", "true stress")) {
     expect_match(modified, entry)
   }
-  set.seed(1)
-  expect_match(
-    remarks(quiet(sdar_lazy(data, strain, stress, plot = FALSE, enforce_subsampling = TRUE))),
-    "random sub-sampling"
-  )
+  # results of sdar_lazy() of previous versions
+  previous$settings$lazy <- TRUE
+  expect_match(remarks(previous), "random sub-sampling")
+})
+
+test_that("an accepted relative resolution above 1 is explained", {
+  remarks <- function(result) paste(sdar_report(result)$remarks, collapse = " ")
+  data <- aluminium(enob.x = 14, enob.y_noise = 5)
+  result <- quiet(sdar(data, strain, stress, plot = FALSE, edition = "2018"))
+  resolution <- result$Data_Quality_Metrics$digitalResolution
+  expect_gt(resolution$y$Relative_resolution, 1)
+  expect_true(resolution$y$passed.check)
+  expect_match(remarks(result), "relative y-resolution exceeds 1")
+  expect_no_match(remarks(result), "relative x-resolution exceeds 1")
+  # neither for a check, which is not passed, nor for the edition of 2025
+  result$Data_Quality_Metrics$digitalResolution$y$passed.check <- FALSE
+  expect_no_match(remarks(result), "exceeds 1")
+  current <- quiet(sdar(data, strain, stress, plot = FALSE))
+  expect_no_match(remarks(current), "exceeds 1")
 })
 
 test_that("failed quality metrics are reported", {
@@ -89,13 +103,25 @@ test_that("report can be rendered", {
   skip_if_not(rmarkdown::pandoc_available())
   result <- quiet(fit_ramberg_osgood(aluminium(), strain, stress, plot = FALSE))
   for (extension in c(".md", ".html", ".docx")) {
-    path <- tempfile(fileext = extension)
-    sdar_report(result, file = path)
-    expect_gt(file.size(path), 1000)
-    unlink(path)
+    sizes <- vapply(c("fit", "extended"), function(plots) {
+      path <- tempfile(fileext = extension)
+      on.exit(unlink(path))
+      sdar_report(result, file = path, plots = plots)
+      # there are no plots within a md-file
+      if (extension == ".md") expect_false(any(grepl("![", readLines(path), fixed = TRUE)))
+      file.size(path)
+    }, 0)
+    expect_gt(sizes[["fit"]], 1000)
+    if (extension == ".md") {
+      expect_equal(sizes[["extended"]], sizes[["fit"]])
+    } else {
+      expect_gt(sizes[["extended"]], sizes[["fit"]])
+    }
   }
 })
 
 test_that("other objects are rejected", {
   expect_error(sdar_report(list()), "result must be")
+  result <- quiet(sdar(aluminium(), strain, stress, plot = FALSE))
+  expect_error(sdar_report(result, plots = "none"), "plots must be")
 })

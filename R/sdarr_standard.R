@@ -68,7 +68,7 @@ sdar_execute <- function(prepared_data,
   # use original data for the final fit and all of the quality metrics
   if (smooth > 0) {
     transferred <- transfer_fit(
-      prepared_data, otr.info, normalized_data, optimum_fit,
+      prepared_data, otr.info, normalized_data, optimum_fit, raise_offset_times,
       verbose = verbose.all, plot = plot.all, plotFun = plotFun.all
     )
     normalized_data <- transferred$normalized_data
@@ -163,6 +163,7 @@ sdar_execute <- function(prepared_data,
   if (plotFun.all) {
     results$plots <- results$plots %>% append(list(
       "otr" = assembled_results$plots$plot.otr,
+      "tangency" = assembled_results$plots$plot.tangency,
       "normalized" = assembled_results$plots$plot.normalized,
       "hist.x" = assembled_results$Data_Quality_Metrics$digitalResolution$plots$hist.x,
       "hist.y" = assembled_results$Data_Quality_Metrics$digitalResolution$plots$hist.y,
@@ -180,7 +181,6 @@ sdar_execute <- function(prepared_data,
     "definition" = definition,
     "smooth" = smooth,
     "n.grid" = n.grid,
-    "lazy" = FALSE,
     "edition" = edition,
     "ends_at_maximum" = ends_at_maximum,
     "version" = as.character(utils::packageVersion("sdarr"))
@@ -279,8 +279,7 @@ sdar_execute <- function(prepared_data,
 #'   or `"2018"` (ASTM E3076-18).
 #'
 #' @seealso [sdar_downsample()] for an accelerated variant for very large test
-#'   records and [sdar_lazy()] for the random sub-sampling modification of the
-#'   SDAR-algorithm.
+#'   records.
 #'
 #' @examples
 #' # Synthesize a test record resembling EN AW-6060-T66

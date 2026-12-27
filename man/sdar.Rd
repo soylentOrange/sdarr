@@ -151,6 +151,5 @@ Evaluation - J TEST EVAL, 39. \doi{10.1520/JTE103038}
 }
 \seealso{
 \code{\link[=sdar_downsample]{sdar_downsample()}} for an accelerated variant for very large test
-records and \code{\link[=sdar_lazy]{sdar_lazy()}} for the random sub-sampling modification of the
-SDAR-algorithm.
+records.
 }
