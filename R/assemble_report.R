@@ -237,6 +237,7 @@ assemble_report <- function(normalized_data,
   if (plotFun.all) {
     results$plots <- results$plots %>% append(list(
       "plot.otr" = normalized_data$plots$plot.otr,
+      "plot.tangency" = normalized_data$plots$plot.tangency,
       "plot.normalized" = normalized_data$plots$plot.normalized
     ))
   }

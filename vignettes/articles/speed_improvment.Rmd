@@ -115,12 +115,9 @@ single_loop %>%
 
 The speed-up increases with the number of points: the number of windows with an estimate close to the minimum increases as well, and each of them has to be evaluated by eq. (2). It also depends on the data, e.g. on noise. The time for all other steps of `sdar()` is not included here.
 
-# Sub-Sampling Modifications
+# Sub-Sampling Modification
 
-For very large test records, the number of windows can be reduced:
-
-* `sdar_downsample()` evaluates windows with limits on an equidistant grid only and refines the best of them to single data points. It is deterministic and uses all points for each of the regressions. The method of a constant number of increments by [Kozar (2025)](https://doi.org/10.1520/STP165420240028) uses a grid as well, but without the refinement.
-* `sdar_lazy()` was the first approach to accelerate the algorithm. It estimates the fit range from several random sub-samples of the data. As a significant speed improvement of `sdar()` is implemented now, it is kept for compatibility only.
+For very large test records, the number of windows can be reduced: `sdar_downsample()` evaluates windows with limits on an equidistant grid only and refines the best of them to single data points. It is deterministic and uses all points for each of the regressions. The method of a constant number of increments by [Kozar (2025)](https://doi.org/10.1520/STP165420240028) uses a grid as well, but without the refinement.
 
 # Benchmark
 
@@ -143,7 +140,7 @@ benchmark <- lapply(c(12, seq(12, 18, 0.5)), function(enob) {
     offset = 10, enob.x = enob, enob.y = 16, enob.y_noise = 0.5,
     toe.start.y = 3, toe.end.y = 10, toe.start.slope = 13600
   )
-  purrr::list_rbind(lapply(c("sdar", "sdar_downsample", "sdar_lazy"), run, data))
+  purrr::list_rbind(lapply(c("sdar", "sdar_downsample"), run, data))
 }) %>%
   # remove first run (loading of packages)
   .[-1] %>%

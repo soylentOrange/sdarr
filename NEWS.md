@@ -6,21 +6,32 @@
   before. The slopes of `sdar()` and `sdar_downsample()` are the same for both editions.
   The metric for the digital resolution differs, so the quality checks may give another
   result: the limited resolution of noisy data is detected by the edition of 2025 now.
-  `sdar_lazy()` may find a slightly different fit range, as it uses the quality checks.
+* Removed `sdar_lazy()`, which only gave an estimate for the fit range from random
+  sub-samples. Use `sdar_downsample()` instead, which is faster and gives reproducible
+  results, or `sdar()`. Install version 0.9.0 to reproduce previous evaluations.
 
 ## New features
 
-* Added the parameter `edition` to `sdar()`, `sdar_downsample()`, and `sdar_lazy()`. It
-  can also be passed to `fit_ramberg_osgood()`.
+* Added the parameter `edition` to `sdar()` and `sdar_downsample()`. It can also be passed
+  to `fit_ramberg_osgood()`.
 * Edition 2025: the digital resolution is given in bits (`Resolution_in_bits`). At least
   11 bits are required.
 * Edition 2025: test records without a knee can be analyzed, e.g. of brittle materials,
   which fail within the linear region.
 * `sdar_report()` follows the edition used for the analysis. A remark is given for less
-  than 20 points in the fit range.
+  than 20 points in the fit range, and for a relative resolution above 1, which passes the
+  check of the edition of 2018.
+* `sdar_report()`: set `plots = "extended"` to add the original test record and the tangent
+  construction to the report.
+* Added a plot of the tangent construction, which is used for truncating the test record
+  (`plots$tangency()` and `autoplot(result, "tangency")`).
+* The plot of the residuals shows the linear regressions for the 1st and the 4th quartile.
+  Their slopes are limited by the quality metric for the curvature.
 
 ## Bug fixes
 
+* `sdar_report()`: a report written to a md-file does not contain links to missing plots
+  anymore.
 * The minimum number of points in the fit range is rounded up now, as clarified in ASTM
   E3076-25. It was rounded down before, e.g. to 39 of 197 points (19.8 %). This only
   affects results, when the optimum fit has the minimum number of points, i.e. for test
@@ -34,6 +45,7 @@
   slopes of `sdar()` are identical to the slopes of pySDAR.
 * Added a comparison with the single loop method by Kozar (2025) to the article on the
   processing time.
+* The packages purrr and tidyr are not required anymore.
 
 # sdarr 0.9.0
 

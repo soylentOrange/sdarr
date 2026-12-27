@@ -82,7 +82,4 @@ test_that("smooth is checked", {
     expect_error(quiet(sdar(data, strain, stress, plot = FALSE, smooth = smooth)), "smooth")
   }
   expect_error(quiet(sdar(data, strain, stress, plot = FALSE, smooth = 99999)), "exceeds")
-  expect_warning(
-    suppressMessages(sdar_lazy(data, strain, stress, plot = FALSE, smooth = 5)), "smooth"
-  )
 })

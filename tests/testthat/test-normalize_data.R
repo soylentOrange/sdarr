@@ -26,3 +26,21 @@ test_that("unfit data gives informative errors", {
   expect_error(quiet(sdar(negative, x, y, plot = FALSE)), "positive values")
   expect_error(normalize(aluminium(), raise = 20), "unfit")
 })
+
+test_that("plot of the tangent construction uses the coordinates of the test record", {
+  data <- aluminium(offset = 10, enob.y_noise = 4)
+  for (smooth in c(0, 7)) {
+    result <- quiet(sdar(data, strain, stress, plot = FALSE, smooth = smooth))
+    env <- rlang::fn_env(result$plots$tangency)
+    x <- as.numeric(data$strain)
+    y <- as.numeric(data$stress)
+    # offset point: 15 % above the first point exceeding 5 % of the maximum
+    first <- which(y - y[1] > 0.05 * max(y - y[1]))[1]
+    expect_equal(result$settings$raise_offset_times, 0)
+    expect_equal(env$x.offset, x[first])
+    expect_equal(env$y.offset, y[first] + 0.15 * max(y - y[1]))
+    # tangency point is the last point of the truncated test record
+    last <- as.numeric(result$sdar$Num.Obs.normalized)
+    expect_equal(c(env$x.tangent, env$y.tangent), c(x[last], y[last]))
+  }
+})

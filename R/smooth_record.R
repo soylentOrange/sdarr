@@ -84,10 +84,11 @@ search_range_size <- function(prepared_data, edition = "2018") {
 #' @returns a list with normalized data and the fit
 #' @noRd
 transfer_fit <- function(prepared_data, otr.info, smoothed_normalized, fit,
-                         verbose, plot, plotFun) {
+                         raise_offset_times, verbose, plot, plotFun) {
   normalized_data <- normalize_data(
     data = prepared_data,
     otr.info = otr.info,
+    raise_offset_times = raise_offset_times,
     otr.idx.tangent = smoothed_normalized$tangency.point$otr.idx.tangent,
     verbose = verbose,
     plot = plot,

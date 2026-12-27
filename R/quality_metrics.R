@@ -267,31 +267,6 @@ check_data_quality <- function(data.normalized,
     }
 }
 
-# simplified version of check_data_quality, will return only the (boolean)
-# result of the checks
-check_data_quality.lazy <- function(data.normalized, edition = "2018") {
-  # satisfy pipe addiction...
-  `%>%` <- magrittr::`%>%`
-
-  # get and check both data quality metrics
-  digitalResolution <- check_data_quality.resolution(data.normalized,
-    warn = FALSE,
-    edition = edition
-  )
-  Noise <- check_data_quality.noise(data.normalized,
-    warn = FALSE
-  )
-
-  list(
-    "passed.check" = digitalResolution$passed.check && Noise$passed.check,
-    "passed.check.resolution.x" = digitalResolution$x$passed.check,
-    "passed.check.resolution.y" = digitalResolution$y$passed.check,
-    "passed.check.noise.x" = Noise$x$passed.check,
-    "passed.check.noise.y" = Noise$y$passed.check
-  )
-}
-
-
 #' Fit Quality Metrics
 #'
 #' @note
@@ -335,18 +310,20 @@ check_fit_quality <- function(data.normalized,
   data.first_quartile <- data.filtered %>%
     dplyr::filter(.data$x.normalized <= (x.min + 0.25 * x.range))
 
-  slope.first_quartile <- stats::.lm.fit(
+  line.first_quartile <- stats::.lm.fit(
     cbind(1, data.first_quartile$x.normalized),
     data.first_quartile$y.residual
-  )$coefficients[2]
+  )$coefficients
+  slope.first_quartile <- line.first_quartile[2]
 
   data.fourth_quartile <- data.filtered %>%
     dplyr::filter(.data$x.normalized >= (x.min + 0.75 * x.range))
 
-  slope.fourth_quartile <- stats::.lm.fit(
+  line.fourth_quartile <- stats::.lm.fit(
     cbind(1, data.fourth_quartile$x.normalized),
     data.fourth_quartile$y.residual
-  )$coefficients[2]
+  )$coefficients
+  slope.fourth_quartile <- line.fourth_quartile[2]
 
   # Assemble first fit quality metrics
   number_of_points.first_quartile <- nrow(data.first_quartile)
@@ -494,6 +471,10 @@ check_fit_quality <- function(data.normalized,
           y.residual.max + 0.1 * y.residual.range,
           "4th Quartile"
         )
+
+        # add linear regressions, the slope is limited for both quartiles
+        graphics::lines(data.trend$x.first, data.trend$y.first, col = "red", lwd = 2)
+        graphics::lines(data.trend$x.fourth, data.trend$y.fourth, col = "red", lwd = 2)
       },
       plot.data = data.frame(
         "x.normalized" = data.filtered$x.normalized %>%
@@ -507,7 +488,15 @@ check_fit_quality <- function(data.normalized,
       plot.ylab = "normalized y residual",
       plot.main = "Residuals for Final Fit Test Record",
       x.end.first_quartile = x.min + 0.25 * x.range,
-      x.start.fourth_quartile = x.min + 0.75 * x.range
+      x.start.fourth_quartile = x.min + 0.75 * x.range,
+      data.trend = data.frame(
+        "x.first" = x.min + c(0, 0.25) * x.range,
+        "y.first" = line.first_quartile[1] +
+          line.first_quartile[2] * (x.min + c(0, 0.25) * x.range),
+        "x.fourth" = x.min + c(0.75, 1) * x.range,
+        "y.fourth" = line.fourth_quartile[1] +
+          line.fourth_quartile[2] * (x.min + c(0.75, 1) * x.range)
+      )
     )
 
     # Plot Residuals
@@ -546,31 +535,4 @@ check_fit_quality <- function(data.normalized,
 
   # return results
   return(results)
-}
-
-#' Fit Quality Metrics
-#'
-#' @note
-#' lazy variant
-#'
-#' @description
-#' check fit quality and only return only the (boolean) result
-#'
-#' @noRd
-check_fit_quality.lazy <- function(data.normalized, fit) {
-  fit_quality_metrics <- check_fit_quality(
-    data.normalized = data.normalized,
-    fit = fit,
-    verbose = FALSE,
-    plot = FALSE,
-    plotFun = FALSE,
-    warn = FALSE
-  )
-
-  list(
-    "passed.check" = fit_quality_metrics$passed.check,
-    "fit.quality.passed.first_quartile" = fit_quality_metrics$Curvature$first_quartile$passed.check,
-    "fit.quality.passed.fourth_quartile" = fit_quality_metrics$Curvature$fourth_quartile$passed.check,
-    "fit.quality.passed.Fit_range" = fit_quality_metrics$Fit_range$passed.check
-  )
 }

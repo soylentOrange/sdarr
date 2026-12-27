@@ -2,149 +2,22 @@
 % Please edit documentation in R/sdarr_lazy.R
 \name{sdar_lazy}
 \alias{sdar_lazy}
-\title{Random Sub-Sampling Variant of the SDAR-Algorithm}
+\title{Removed: Random Sub-Sampling Variant of the SDAR-Algorithm}
 \usage{
-sdar_lazy(
-  data,
-  x,
-  y,
-  verbose = TRUE,
-  plot = TRUE,
-  n.fit = 5,
-  cutoff_probability = 0.5,
-  ...,
-  definition.data = "unspecified",
-  definition.fit = definition.data,
-  edition = "2025"
-)
+sdar_lazy(...)
 }
 \arguments{
-\item{data}{Data record to analyze. Labels of the data columns will be used
-as units.}
-
-\item{x, y}{<\code{\link[dplyr:dplyr_tidy_select]{tidy-select}}> Columns with x and y
-within data.}
-
-\item{verbose, plot}{Give a summarizing report / show a plot of the final fit.}
-
-\item{n.fit}{Repetitions of drawing a random sub-sample from the data in the
-normalized range and finding a fitting range to find an estimate for the
-final fitting range.}
-
-\item{cutoff_probability}{Cut-off probability for estimating optimum size of
-sub-sampled data range via logistic regression, which is predicting if
-sub-sampled data will pass the quality checks. Given relative to the maximum
-of the predicted probability.}
-
-\item{...}{<\code{\link[rlang:dyn-dots]{dynamic-dots}}> Pass additional parameters. In
-addition to the ones given in \code{\link[=sdar]{sdar()}}:
-\itemize{
-\item \code{enforce_subsampling}: set to \code{TRUE} to run the random sub-sampling
-algorithm even though it requires more fits than the standard
-SDAR-algorithm.
-\item \code{n.candidates}: number of fits used from each of the sub-samples.
-Defaults to 5.
-\item \code{quality_penalty}: factor to down-weight fits with inferior data- and
-fit-quality metrics. Defaults to 0.1.
-}}
-
-\item{definition.data}{Definition of stress and strain in the data. One of
-\code{"unspecified"}, \code{"engineering"}, or \code{"true"}.}
-
-\item{definition.fit}{Definition of stress and strain to be used for the
-analysis. Defaults to the definition of the data.}
-
-\item{edition}{Edition of the standard, either \code{"2025"} (ASTM E3076-25, default)
-or \code{"2018"} (ASTM E3076-18).}
+\item{...}{Not used.}
 }
 \value{
-A list containing a data.frame with the results of the final fit,
-lists with the quality- and fit-metrics, a list containing the crated
-plot-functions, and a list with the settings.
+No value, an error is given.
 }
 \description{
-Run a random sub-sampling modification of the SDAR algorithm as
-standardized in "ASTM E3076". The lazy variant of the algorithm will use
-several random sub-samples of the data to find an estimate for the fit-range
-within the data. The final fit uses all data points within this range.
+\code{sdar_lazy()} was removed in version 0.10.0. It only gave an estimate
+for the fit range. Use \code{\link[=sdar_downsample]{sdar_downsample()}} instead, which is faster and gives
+reproducible results, or \code{\link[=sdar]{sdar()}}, which evaluates all possible windows.
+
+To reproduce previous evaluations, install version 0.9.0, e.g. by
+\code{remotes::install_github("soylentOrange/sdarr@v0.9.0")}.
 }
-\details{
-The variant was introduced, when \code{\link[=sdar]{sdar()}} was slow for test data with
-high resolution. This is not the case anymore, so prefer \code{\link[=sdar]{sdar()}}, which
-always finds the optimum fit range, or \code{\link[=sdar_downsample]{sdar_downsample()}} for very large
-test records.
-}
-\note{
-As random values are drawn, set a \code{\link[base:Random]{random seed}} beforehand to
-get reproducible results.
-}
-\section{Editions of the standard}{
-
-By default, the edition ASTM E3076-25 is used. Set \code{edition = "2018"} for ASTM
-E3076-18, e.g. to reproduce previous results. The slope is found by the same
-procedure. The editions differ in:
-\itemize{
-\item the digital resolution (6.5), which is given in bits (\code{Resolution_in_bits})
-with at least 11 bits required for the edition of 2025. The relative
-resolution is 11 divided by this value. The result is limited to 12 bits.
-\item test records without a knee, e.g. of brittle materials (6.6.1): the edition of
-2025 gives a result, when the linear region extends to the maximum of y. An
-error is given for the edition of 2018.
-}
-}
-
-\section{Engineering vs. true stress and strain}{
-
-The algorithm itself does not depend on the definition of the data, but the
-resulting slope does (see \code{\link[=engineering_to_true]{engineering_to_true()}}). By default, data is used
-as is. Set \code{definition.data} to the definition of your data to have it
-reported in the results. Set \code{definition.fit} to have the data converted
-before the analysis, e.g. use \code{definition.data = "engineering"} and
-\code{definition.fit = "true"} to get a Young's modulus for finite element
-analysis from a tensile test. Data beyond the maximum engineering stress is
-removed before a conversion.
-
-Do not use the conversion for force-displacement data and bending tests.
-}
-
-\examples{
-# Synthesize a test record resembling EN AW-6060-T66.
-# Explicitly set names to "strain" and "stress".
-
-Al_6060_T66 <- synthesize_test_data(
-  slope = 69000,
-  yield.y = 160,
-  ultimate.y = 215,
-  ultimate.x = 0.08,
-  x.name = "strain",
-  y.name = "stress",
-  toe.start.y = 3, toe.end.y = 10,
-  toe.start.slope = 13600
-)
-
-
-# use sdar_lazy() to analyze the (noise-free) synthetic test record
-# will print a report and give a plot of the final fit
-set.seed(50041180)
-result <- sdar_lazy(Al_6060_T66, strain, stress)
-
-}
-\references{
-Lucon, E. (2019). Use and validation of the slope determination
-by the analysis of residuals (SDAR) algorithm (NIST TN 2050; p. NIST TN
-2050). National Institute of Standards and Technology.
-\doi{10.6028/NIST.TN.2050}
-
-Standard Practice for Determination of the Slope in the Linear
-Region of a Test Record (ASTM E3076-25). (2025). \doi{10.1520/E3076-25}
-
-Standard Practice for Determination of the Slope in the Linear
-Region of a Test Record (ASTM E3076-18). (2018). \doi{10.1520/E3076-18}
-
-Graham, S., & Adler, M. (2011). Determining the Slope and Quality
-of Fit for the Linear Part of a Test Record. Journal of Testing and
-Evaluation - J TEST EVAL, 39. \doi{10.1520/JTE103038}
-}
-\seealso{
-\code{\link[=sdar]{sdar()}} for the standard SDAR-algorithm.
-}
+\keyword{internal}

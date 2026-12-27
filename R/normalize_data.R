@@ -28,7 +28,9 @@ normalize_data.execute <- function(data, otr.info = NULL,
   otr.idx.tangency <- data.offset$otr.idx[idx.tangency]
 
   # assemble results
+  offset <- find_offset_point(data.offset$x.data, data.offset$y.data, raise_offset_times)
   results <- list(
+    "offset.point" = list("x.offset" = offset$x, "y.offset" = offset$y),
     "tangency.point" = list(
       "x.tangent" = x.tangent,
       "y.tangent" = y.tangent,
@@ -59,6 +61,24 @@ normalize_data.execute <- function(data, otr.info = NULL,
   }
 }
 
+#' Find the offset point (chapters 6.2.2 and 6.2.3 in ASTM E3076)
+#'
+#' @param x.data,y.data shifted data
+#'
+#' @returns a list with x and y of the offset point (in shifted data)
+#' @noRd
+find_offset_point <- function(x.data, y.data, raise_offset_times = 0) {
+  # find first point exceeding 5 % of the maximum (6.2.2)
+  y.max <- max(y.data)
+  idx.offset <- which(y.data > 0.05 * y.max)[1]
+
+  # find offset point (6.2.3), possibly raised (6.6.1)
+  list(
+    "x" = x.data[idx.offset],
+    "y" = y.data[idx.offset] + (0.15 + 0.05 * raise_offset_times) * y.max
+  )
+}
+
 #' Find the tangency point (chapters 6.2.2 to 6.2.4 in ASTM E3076)
 #'
 #' @param x.data,y.data shifted data
@@ -70,7 +90,6 @@ normalize_data.execute <- function(data, otr.info = NULL,
 #' @noRd
 find_tangency_point <- function(x.data, y.data, raise_offset_times = 0,
                                 edition = "2018") {
-  # find first point exceeding 5 % of the maximum (6.2.2)
   y.max <- max(y.data)
   if (y.max <= 0) {
     stop("Data is unfit for processing: y-values do not increase from the first point. ",
@@ -78,12 +97,9 @@ find_tangency_point <- function(x.data, y.data, raise_offset_times = 0,
       call. = FALSE
     )
   }
-  idx.offset <- which(y.data > 0.05 * y.max)[1]
-  x.offset <- x.data[idx.offset]
-
-  # find offset point (6.2.3), possibly raised (6.6.1)
-  y.offset <- y.data[idx.offset] +
-    (0.15 + 0.05 * raise_offset_times) * y.max
+  offset <- find_offset_point(x.data, y.data, raise_offset_times)
+  x.offset <- offset$x
+  y.offset <- offset$y
 
   if (y.offset >= y.max) {
     stop("Data is unfit for processing: no optimum fit region was found ",
@@ -205,6 +221,53 @@ normalize_data <- function(data,
       plot.otr()
     }
 
+    # create function for plot of the Tangent Construction
+    offset.point <- normalized_data$offset.point
+    tangency.point <- normalized_data$tangency.point
+    shift <- normalized_data$shift
+    plot.tangency <- carrier::crate(
+      function(value) {
+        plot(
+          x = plot.data$x.data,
+          y = plot.data$y.data,
+          type = "l",
+          col = "red",
+          lwd = 1.25,
+          main = plot.main,
+          xlab = plot.xlab,
+          ylab = plot.ylab,
+          ylim = c(min(plot.data$y.data), max(plot.data$y.data, y.offset, y.tangent))
+        )
+
+        # add the line from the offset point to the tangency point
+        graphics::lines(c(x.offset, x.tangent), c(y.offset, y.tangent), lwd = 1.25)
+        graphics::points(c(x.offset, x.tangent), c(y.offset, y.tangent),
+          pch = c(1, 19)
+        )
+        graphics::legend("bottomright",
+          legend = c("offset point", "tangency point", "tangent line"),
+          pch = c(1, 19, NA), lty = c(NA, NA, "solid"), bty = "n"
+        )
+      },
+      # show some data beyond the tangency point
+      plot.data = data.frame("x.data" = data$x.data, "y.data" = data$y.data)[
+        data$x.data <= shift$x.shift + 1.25 * tangency.point$x.tangent, ],
+      plot.x = "x.data",
+      plot.y = "y.data",
+      plot.xlab = x.lab,
+      plot.ylab = y.lab,
+      plot.main = "Tangent Construction to Truncate the Test Record",
+      x.offset = offset.point$x.offset + shift$x.shift,
+      y.offset = offset.point$y.offset + shift$y.shift,
+      x.tangent = tangency.point$x.tangent + shift$x.shift,
+      y.tangent = tangency.point$y.tangent + shift$y.shift
+    )
+
+    # Plot Tangent Construction
+    if (plot) {
+      plot.tangency()
+    }
+
     # create function for plot of Shifted, Truncated and Normalized Test Record
     plot.normalized <- carrier::crate(
       function(value) {
@@ -243,6 +306,7 @@ normalize_data <- function(data,
     results <- results %>% append(list(
       "plots" = list(
         "plot.otr" = plot.otr,
+        "plot.tangency" = plot.tangency,
         "plot.normalized" = plot.normalized
       )
     ))

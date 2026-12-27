@@ -38,7 +38,7 @@ multiples of \code{offset}.}
 exponent, given as multiples of \code{offset}. Defaults to \code{interval}, i.e. yield
 point and exponent are found by the same linear regression.}
 
-\item{sdar.result}{Result of \code{\link[=sdar]{sdar()}}, \code{\link[=sdar_downsample]{sdar_downsample()}}, or \code{\link[=sdar_lazy]{sdar_lazy()}}
+\item{sdar.result}{Result of \code{\link[=sdar]{sdar()}} or \code{\link[=sdar_downsample]{sdar_downsample()}}
 for the same data. \code{\link[=sdar]{sdar()}} will be run, when not given.}
 
 \item{...}{<\code{\link[rlang:dyn-dots]{dynamic-dots}}> Pass additional parameters to

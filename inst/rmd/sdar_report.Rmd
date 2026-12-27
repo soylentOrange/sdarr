@@ -43,9 +43,10 @@ table$check <- ifelse(is.na(table$check), "", ifelse(table$check, "PASS",
   if (report$edition == "2018") "**FAIL**" else "**DOES NOT PASS**"
 ))
 table$parameter <- gsub("%", "\\\\%", table$parameter)
+table$value.numeric <- table$value
 table$value <- trimws(paste(trimws(table$text), table$unit))
 results <- c("Slope Determination Results", "Ramberg-Osgood Fitting")
-is_markdown <- identical(knitr::opts_knit$get("rmarkdown.pandoc.to"), "gfm")
+is_markdown <- isTRUE(startsWith(knitr::opts_knit$get("rmarkdown.pandoc.to"), "gfm"))
 
 # print a table, column widths are only needed for Word
 print_table <- function(x, align, col.names, widths) {
@@ -75,7 +76,7 @@ metrics$section[duplicated(metrics$section)] <- ""
 print_table(metrics[c("section", "parameter", "value", "limit", "check")],
   align = c("l", "l", "r", "c", "c"),
   col.names = c("Metric", "Parameter", "Value", "Limit", "Check"),
-  widths = c(24, 42, 14, 12, 12)
+  widths = c(22, 38, 12, 11, 21)
 )
 ```
 
@@ -107,11 +108,27 @@ cat(paste("*", gsub("%", "\\\\%", report$remarks)), sep = "\n")
 cat("# Plots\n\n")
 ```
 
-```{r plot-final-fit, eval = !is_markdown}
+```{r plots-extended, eval = !is_markdown && is.function(report$plots$otr), fig.height = 5.5}
+# extended set of plots in a single figure
+graphics::par(mfrow = c(2, 2), cex = 0.6)
+
+report$plots$otr()
+# add the final fit
+graphics::abline(
+  a = table$value.numeric[table$parameter == "True intercept"],
+  b = table$value.numeric[table$parameter == "Final slope"],
+  lty = "dashed"
+)
+if (is.function(report$plots$tangency)) report$plots$tangency()
+report$plots$residuals()
 report$plots$final.fit()
 ```
 
-```{r plot-residuals, eval = !is_markdown}
+```{r plot-final-fit, eval = !is_markdown && !is.function(report$plots$otr)}
+report$plots$final.fit()
+```
+
+```{r plot-residuals, eval = !is_markdown && !is.function(report$plots$otr)}
 report$plots$residuals()
 ```
 

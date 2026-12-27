@@ -12,7 +12,8 @@ sdar_report(
   lab = "",
   date = Sys.Date(),
   file = NULL,
-  overwrite = FALSE
+  overwrite = FALSE,
+  plots = "fit"
 )
 
 \method{print}{sdar_report}(x, ...)
@@ -20,7 +21,7 @@ sdar_report(
 \method{as.data.frame}{sdar_report}(x, ...)
 }
 \arguments{
-\item{result}{Result of \code{\link[=sdar]{sdar()}}, \code{\link[=sdar_downsample]{sdar_downsample()}}, \code{\link[=sdar_lazy]{sdar_lazy()}}, or
+\item{result}{Result of \code{\link[=sdar]{sdar()}}, \code{\link[=sdar_downsample]{sdar_downsample()}}, or
 \code{\link[=fit_ramberg_osgood]{fit_ramberg_osgood()}}.}
 
 \item{specimen}{Identification of the specimen.}
@@ -34,6 +35,10 @@ extension: \code{txt}, \code{md}, \code{html}, \code{pdf}, or \code{docx}. All b
 package rmarkdown, \code{pdf} also requires LaTeX.}
 
 \item{overwrite}{Set to \code{TRUE} to overwrite an existing file.}
+
+\item{plots}{Plots within a html-, pdf-, or docx-file: \code{"fit"} for the final fit and
+the residuals only (default), or \code{"extended"} to add the original test record with the
+final fit and the tangent construction for truncating the test record.}
 
 \item{x}{Object to be printed or converted.}
 

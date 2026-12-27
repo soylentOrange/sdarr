@@ -14,6 +14,11 @@ utils::globalVariables(c(
   "otr.idx",
   "x.end.first_quartile",
   "x.start.fourth_quartile",
+  "data.trend",
+  "x.offset",
+  "y.offset",
+  "x.tangent",
+  "y.tangent",
   "data.used",
   "exponent",
   "intercept",
@@ -22,9 +27,5 @@ utils::globalVariables(c(
   "plot.ylim",
   "slope",
   "yield.x",
-  "yield.y",
-  "size",
-  "data.normalized",
-  "shift",
-  "tangency.point"
+  "yield.y"
 ))

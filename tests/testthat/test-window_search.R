@@ -28,10 +28,10 @@ test_that("exact search finds the global optimum of all windows", {
   expect_equal(nrow(brute), 0.5 * ((45 - Nmin + 1)^2 + (45 - Nmin + 1)))
 
   brute <- brute[order(brute$residual), ]
-  found <- search_windows.exact(x, y, Nmin, candidates = 5)
-  expect_equal(found$start, brute$start[1:5])
-  expect_equal(found$end, brute$end[1:5])
-  expect_equal(found$residual, brute$residual[1:5], tolerance = 1e-9)
+  found <- search_windows.exact(x, y, Nmin)
+  expect_equal(found$start, brute$start[1])
+  expect_equal(found$end, brute$end[1])
+  expect_equal(found$residual, brute$residual[1], tolerance = 1e-9)
 })
 
 test_that("minimum size of windows follows ASTM E3076-18", {
@@ -64,7 +64,7 @@ test_that("search on a grid respects limits and minimum size", {
   expect_gte(found$end - found$start + 1, 600)
 })
 
-test_that("search for the best window equals the search for several candidates", {
+test_that("optimized search equals the evaluation of all windows", {
   for (seed in 1:40) {
     set.seed(seed)
     n <- sample(20:150, 1)
@@ -76,12 +76,14 @@ test_that("search for the best window equals the search for several candidates",
       c(rep(0, n %/% 3), x[(n %/% 3 + 1):n]) # preload is held
     )
     Nmin <- minimum_window(n)
+    all <- expand.grid(end = seq_len(n), start = seq_len(n))
+    all <- all[all$end - all$start + 1 >= Nmin, c("start", "end")]
+    all$residual <- window_residuals(window_sums(x, y), all$start, all$end)
     expect_equal(
-      search_windows.best(x, y, Nmin),
-      search_windows.exact(x, y, Nmin, candidates = 2)[1, ],
+      search_windows.exact(x, y, Nmin), all[which.min(all$residual), ],
       tolerance = 1e-15, ignore_attr = TRUE
     )
   }
   # no valid window at all
-  expect_equal(nrow(search_windows.best(1:20, rep(1, 20), 10)), 0)
+  expect_equal(nrow(search_windows.exact(1:20, rep(1, 20), 10)), 0)
 })

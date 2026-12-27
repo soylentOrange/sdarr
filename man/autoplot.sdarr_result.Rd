@@ -7,14 +7,16 @@
 \method{autoplot}{sdarr_result}(object, type = "final.fit", ...)
 }
 \arguments{
-\item{object}{Result of \code{\link[=sdar]{sdar()}}, \code{\link[=sdar_downsample]{sdar_downsample()}}, \code{\link[=sdar_lazy]{sdar_lazy()}}, or
+\item{object}{Result of \code{\link[=sdar]{sdar()}}, \code{\link[=sdar_downsample]{sdar_downsample()}}, or
 \code{\link[=fit_ramberg_osgood]{fit_ramberg_osgood()}}.}
 
 \item{type}{The plot to show:
 \itemize{
 \item \code{"final.fit"}: test record with the final fit (default),
-\item \code{"residuals"}: residuals of the final fit,
+\item \code{"residuals"}: residuals of the final fit with linear regressions for the
+1st and the 4th quartile,
 \item \code{"otr"}: original test record,
+\item \code{"tangency"}: tangent construction for truncating the test record,
 \item \code{"normalized"}: shifted, truncated and normalized test record,
 \item \code{"hist.x"} and \code{"hist.y"}: histograms for the assessment of the digital
 resolution,

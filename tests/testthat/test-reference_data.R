@@ -50,15 +50,6 @@ test_that("sdar_downsample() reproduces the Reference Data Set", {
   }
 })
 
-test_that("sdar_lazy() is close to the Reference Data Set", {
-  data <- reference_data()
-  set.seed(50041180)
-  result <- quiet(sdar_lazy(data, extensometer, force,
-    plot = FALSE, enforce_subsampling = TRUE
-  ))
-  expect_equal(unlabel(result$sdar)$finalSlope, 328.1, tolerance = 0.01)
-})
-
 test_that("smoothing hardly affects the low-noise Reference Data Set", {
   data <- reference_data()
   result <- summarized(sdar(data, extensometer, force, plot = FALSE, smooth = 5))

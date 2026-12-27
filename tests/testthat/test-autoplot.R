@@ -3,10 +3,10 @@ test_that("autoplot() provides all plots of the results", {
   data <- synthesize_ramberg_osgood(
     slope = 69000, yield.y = 160, exponent = 12.35, ultimate.x = 0.03, enob.y = 11
   )
-  types <- c("final.fit", "residuals", "otr", "normalized", "hist.x", "hist.y")
+  types <- c("final.fit", "residuals", "otr", "tangency", "normalized", "hist.x", "hist.y")
   results <- list(
-    sdar(data, strain, stress, verbose = FALSE, plot = FALSE),
-    sdar_downsample(data, strain, stress, verbose = FALSE, plot = FALSE)
+    quiet(sdar(data, strain, stress, plot = FALSE)),
+    quiet(sdar_downsample(data, strain, stress, plot = FALSE))
   )
   for (result in results) {
     for (type in types) {
@@ -27,7 +27,7 @@ test_that("autoplot() shows the Ramberg-Osgood fit and the plots of the SDAR-alg
   )
   result <- fit_ramberg_osgood(data, strain, stress, verbose = FALSE, plot = FALSE)
 
-  for (type in c("final.fit", "regression", "residuals", "otr", "normalized", "hist.x", "hist.y")) {
+  for (type in c("final.fit", "regression", "residuals", "otr", "tangency", "normalized", "hist.x", "hist.y")) {
     expect_no_warning(ggplot2::ggplot_build(ggplot2::autoplot(result, type)))
   }
   # the yield point is part of the plot

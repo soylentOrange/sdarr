@@ -83,7 +83,7 @@
 #'   exponent, given as multiples of `offset`. Defaults to `interval`, i.e. yield
 #'   point and exponent are found by the same linear regression.
 #'
-#' @param sdar.result Result of [sdar()], [sdar_downsample()], or [sdar_lazy()]
+#' @param sdar.result Result of [sdar()] or [sdar_downsample()]
 #'   for the same data. [sdar()] will be run, when not given.
 #'
 #' @param ... <[`dynamic-dots`][rlang::dyn-dots]> Pass additional parameters to
@@ -162,7 +162,7 @@ fit_ramberg_osgood <- function(data, x, y,
       smooth = smooth, edition = edition
     )
   } else if (is.null(sdar.result$sdar$definition)) {
-    stop("sdar.result must be a result of sdar(), sdar_downsample(), or sdar_lazy().",
+    stop("sdar.result must be a result of sdar() or sdar_downsample().",
       call. = FALSE
     )
   } else if (sdar.result$sdar$definition != definition.fit) {
