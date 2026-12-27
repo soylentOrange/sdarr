@@ -19,7 +19,7 @@ authors:
   - family-names: Wendlandt
     given-names: Robert
     orcid: "https://orcid.org/0000-0001-6368-1622"
-    affiliation: "Department of Orthopedic and Trauma Surgery, University of Luebeck, Luebeck, Germany"
+    affiliation: "Department of Orthopedics and Trauma Surgery, University of Luebeck, Luebeck, Germany"
 abstract: >-
   R package for Slope Determination by Analysis of Residuals (SDAR), an algorithm
   for automated and objective linear-fitting of mechanical test data as
