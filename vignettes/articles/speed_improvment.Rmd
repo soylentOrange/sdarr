@@ -29,7 +29,7 @@ The SDAR-algorithm as standardized in [ASTM E3076-18](https://doi.org/10.1520/E3
 
 $$N_{fits} = \frac{1}{2}\cdot\left[(N - N_{min} + 1)^2 + (N - N_{min} + 1)\right] \tag{1}$$
 
-So the number of linear regressions scales with the square of the number of points: `r format(0.5 * (177^2 + 177), big.mark = ",")` regressions are required for the 220 points of the Reference Data Set, and nearly 2 million for 2,000 points. This made the algorithm painfully slow for test data with high resolution.
+So the number of linear regressions scales with the square of the number of points: `r format(0.5 * (177^2 + 177), big.mark = ",")` regressions are required for the 220 points of the Reference Data Set, and `r format(0.5 * (1601^2 + 1601), big.mark = ",")` for 2,000 points. This made the algorithm painfully slow for test data with high resolution.
 
 # Evaluating Windows by Cumulated Sums
 
@@ -51,11 +51,13 @@ $$\sum_{k=i}^{j} x_k = C_j - C_{i-1} \quad\textrm{with}\quad C_j = \sum_{k=1}^{j
 
 Hence, the effort for a window does not depend on the number of points within the window. `sdar()` still evaluates all possible windows as required by the standard. The final fit is a common linear regression.
 
+Fast implementations of this step were also described by [Kozar (2025)](https://doi.org/10.1520/STP165420240028). The regressions are calculated from sums as well, which are updated point by point (as suggested by S. M. Graham) or cumulated for all windows with the same first point. The normalized residual is estimated from the sums and calculated by eq. (2) for promising windows only. With eq. (3), the exact residual of every window is obtained directly from the sums, so neither an estimate nor a threshold is required.
+
 # Sub-Sampling Modifications
 
 For very large test records, the number of windows can be reduced:
 
-* `sdar_downsample()` evaluates windows with limits on an equidistant grid only and refines the best of them to single data points. It is deterministic and uses all points for each of the regressions.
+* `sdar_downsample()` evaluates windows with limits on an equidistant grid only and refines the best of them to single data points. It is deterministic and uses all points for each of the regressions. The method of a constant number of increments by [Kozar (2025)](https://doi.org/10.1520/STP165420240028) uses a grid as well, but without the refinement.
 * `sdar_lazy()` was the first approach to accelerate the algorithm. It estimates the fit range from several random sub-samples of the data. As a significant speed improvement of `sdar()` is implemented now, it is kept for compatibility only.
 
 # Benchmark
@@ -107,14 +109,16 @@ benchmark %>%
   dplyr::filter(points %in% unique(points)[c(1, 5, 9, 13)]) %>%
   dplyr::transmute(
     "Points in search range" = points,
+    "Nmin" = ceiling(0.2 * points - 1e-9), # rounded up as in sdar()
     "Number of windows" = format(
-      0.5 * ((points - floor(0.2 * points) + 1)^2 + points - floor(0.2 * points) + 1),
+      0.5 * ((points - Nmin + 1)^2 + points - Nmin + 1),
       big.mark = ",", scientific = FALSE),
     "Function" = algorithm,
     "Time (in s)" = sprintf("%.3f", time),
     "Slope (in GPa)" = sprintf("%.3f", slope / 1000),
     "Deviation from sdar() (in %)" = sprintf("%.4f", deviation)
   ) %>%
+  dplyr::select(-"Nmin") %>%
   show_table(align = c("c", "r", "l", "c", "c", "c"),
                   caption = "Table 1: Processing time and resulting slope")
 ```

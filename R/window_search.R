@@ -45,9 +45,13 @@ window_residuals <- function(sums, start, end) {
 }
 
 #' Minimum number of points for a linear fit (chapter 6.6 in ASTM E3076-18)
+#'
+#' @note rounded up, as a fit requires at least 20 % of the points. A tolerance is
+#'   used for products like 0.2 * 55, which are slightly larger than an integer.
+#'
 #' @noRd
 minimum_window <- function(samples, Nmin_factor = 0.2) {
-  max(floor(samples * Nmin_factor), 10)
+  max(ceiling(samples * Nmin_factor - 1e-9), 10)
 }
 
 #' Search all windows

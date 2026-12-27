@@ -37,7 +37,7 @@ test_that("Young's modulus is found in terms of true values", {
   }
   expect_equal(modulus(aluminium.exact)$finalSlope, 69000, tolerance = 1e-7)
   result <- modulus(aluminium.exact, definition.fit = "true")
-  expect_equal(result$finalSlope, 69163.63, tolerance = 1e-6)
+  expect_equal(result$finalSlope, 69163.63, tolerance = 1e-5)
   expect_equal(result$definition, "true")
   expect_equal(modulus(titanium.exact, definition.fit = "true")$finalSlope, 105182, tolerance = 1e-5)
 })

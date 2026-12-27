@@ -1,3 +1,18 @@
+# sdarr 0.9.1
+
+## Bug fixes
+
+* The minimum number of points in the fit range is rounded up now, as at least 20 % of
+  the points in the search range are required. It was rounded down before, e.g. to 39 of
+  197 points (19.8 %). This only affects results, when the optimum fit has the minimum
+  number of points, i.e. for test records without a sufficient linear region or for
+  ideal curves without any noise.
+
+## Other changes
+
+* Added the data sets of the ASTM round robin to the article on the validation. The
+  slopes of `sdar()` are identical to the slopes of pySDAR.
+
 # sdarr 0.9.0
 
 ## New features

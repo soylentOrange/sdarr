@@ -161,7 +161,7 @@ sdar_report(Al_6060_T66.result, specimen = "EN AW-6060-T66 (synthetic)", lab = "
 #> * All quality metrics passed.
 #> * Procedure according to ASTM E3076-18.
 #> * The offset point was set to 15 % of the maximum y-value.
-#> * Analyzed with R-package sdarr, version 0.9.0.
+#> * Analyzed with R-package sdarr, version 0.9.1.
 ```
 
 ### Yield point and Ramberg-Osgood fitting
