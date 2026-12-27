@@ -33,5 +33,37 @@ test_that("zeroth bin is not considered for z <= 3 (6.5.6)", {
 })
 
 test_that("perfectly equidistant data does not fail", {
-  expect_no_error(check_data_quality.resolution(record((0:64) / 64), warn = FALSE))
+  for (edition in c("2018", "2025")) {
+    resolution <- check_data_quality.resolution(record((0:64) / 64), warn = FALSE, edition = edition)
+    expect_true(resolution$passed.check)
+  }
+  expect_equal(resolution$x$Resolution_in_bits, 12)
+})
+
+test_that("resolution in bits is found for quantized data (edition 2025)", {
+  set.seed(1)
+  x <- cumsum(runif(500, 0.5, 1.5))
+  x <- x / x[500]
+  for (bits in c(6, 8, 10, 11, 12, 14)) {
+    quantized <- record(round(x * 2^bits) / 2^bits)
+    resolution <- check_data_quality.resolution(quantized, warn = FALSE, edition = "2025")$x
+    # limited to 12 bits
+    expect_equal(resolution$Resolution_in_bits, min(bits, 12))
+    expect_equal(resolution$Relative_resolution, 11 / min(bits, 12))
+    expect_equal(resolution$passed.check, bits >= 11)
+  }
+})
+
+test_that("resolution is derived from the distance of non-empty bins (edition 2025)", {
+  evaluate <- function(filled) {
+    counts <- numeric(max(filled) + 1)
+    counts[filled + 1] <- 1
+    evaluate_resolution(counts, length(filled), "2025")
+  }
+  expect_equal(evaluate(c(0, 4, 8, 12, 13))$Distance_of_bins, 4)
+  # the smallest distance is used, when several are equally frequent
+  expect_equal(evaluate(c(0, 2, 4, 9, 14))$Distance_of_bins, 2)
+  # not even a single bit
+  expect_equal(evaluate(c(0, 5000))$Relative_resolution, Inf)
+  expect_false(evaluate(c(0, 5000))$passed.check)
 })

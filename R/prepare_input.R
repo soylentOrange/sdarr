@@ -90,6 +90,17 @@ prepare_input <- function(data, x, y, dots, definition.data, definition.fit,
   )
 }
 
+#' Check the edition of the standard
+#'
+#' @returns the edition, either "2025" or "2018"
+#' @noRd
+check_edition <- function(edition) {
+  if (length(edition) != 1 || !as.character(edition) %in% c("2025", "2018")) {
+    stop("edition must be either \"2025\" or \"2018\".", call. = FALSE)
+  }
+  as.character(edition)
+}
+
 #' Get additional parameters from dynamic dots
 #'
 #' @description

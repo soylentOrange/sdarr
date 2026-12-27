@@ -1,6 +1,6 @@
 #' First Data Quality Metric
 #'
-#' @note Refer to chapter 6.4 in ASTM E3076-18
+#' @note Refer to chapter 6.4 in ASTM E3076
 #'
 #' @description Check for noise and resolution of the normalized data pass the
 #' normalized test-data and make sure that x and y are in columns "x.normalized"
@@ -70,11 +70,55 @@ check_data_quality.noise <- function(data.normalized,
   )
 }
 
+#' Evaluate the digital resolution of x or y
+#'
+#' @description
+#' Edition 2018 (6.5.4 to 6.5.6): the resolution is the number of the bin with
+#' the most values (without the zeroth bin), and should not exceed 3. Otherwise,
+#' at most 25 % of the values are allowed in this bin and in the zeroth bin.
+#'
+#' Edition 2025 (6.5.4 and 6.5.5): the resolution in bits is derived from the most
+#' frequent distance of successive non-empty bins, and should be at least 11.
+#'
+#' @param counts number of values in the bins of the histogram
+#' @param samples number of all values
+#'
+#' @returns a list with the results
+#' @noRd
+evaluate_resolution <- function(counts, samples, edition = "2018") {
+  if (edition == "2018") {
+    z <- which.max(utils::tail(counts, -1))
+    percent <- counts[c(z + 1, 1)] / samples * 100
+    return(list(
+      "Relative_resolution" = z / 3,
+      "Percent_at_this_resolution" = percent[1],
+      "Percent_in_zeroth_bin" = percent[2],
+      "passed.check" = z <= 3 || all(percent <= 25)
+    ))
+  }
+
+  distances <- diff(which(counts > 0))
+  # all values are within the same bin, i.e. no limited resolution is visible
+  distance <- if (length(distances) == 0) {
+    NA_real_
+  } else {
+    # the smallest distance is used, when several are equally frequent
+    as.numeric(which.max(tabulate(distances)))
+  }
+  bits <- if (is.na(distance)) 12 else 12 - log2(distance)
+  list(
+    "Relative_resolution" = if (bits > 0) 11 / bits else Inf,
+    "Resolution_in_bits" = bits,
+    "Distance_of_bins" = distance,
+    "passed.check" = bits >= 11
+  )
+}
+
 #' Second Data Quality Metric
 #'
-#' @note Refer to chapter 6.5 in ASTM E3076-18
+#' @note Refer to chapter 6.5 in ASTM E3076
 #'
-#' @description Check for noise and resolution of the normalized data pass the
+#' @description Check the digital resolution of the normalized data. Pass the
 #' normalized test-data and make sure that x and y are in columns "x.normalized"
 #' and "y.normalized"
 #'
@@ -85,119 +129,64 @@ check_data_quality.resolution <- function(data.normalized,
                                           verbose = FALSE,
                                           plot = FALSE,
                                           plotFun = FALSE,
-                                          warn = TRUE) {
+                                          warn = TRUE,
+                                          edition = "2018") {
   # The optimum digital resolution, δ (delta.optimal), for the normalized data
   # set is:
   delta.optimal <- 2^-12
 
-  # calculate resolution for x and y
-  normalized.resolution <- data.frame(
-    "delta.delta.x" = abs(diff(data.normalized$x.normalized, differences = 2)),
-    "delta.delta.y" = abs(diff(data.normalized$y.normalized, differences = 2))
-  )
+  # number of samples after calculation of the second differences (N-2)
+  samples <- nrow(data.normalized) - 2
 
-  # number of samples after calculation (N-2)
-  samples <- normalized.resolution %>% nrow()
-
-  # Analyze x-resolution
-  max.delta.delta.x <- normalized.resolution$delta.delta.x %>% max()
-  n_bins.delta.delta.x <- max(1, ceiling(max.delta.delta.x / delta.optimal))
-  bin.breaks.x <- seq(-.5, n_bins.delta.delta.x + 1, 1)
-
-  sdar.hist.x <- graphics::hist(
-    normalized.resolution$delta.delta.x / delta.optimal,
-    breaks = bin.breaks.x, plot = plot,
-    main = "Histogram for assessment of x-Resolution",
-    xlab = expression(Delta * Delta * x[i] ~ "(binned by " * delta * ")"), warn.unused = FALSE
-  )
-
-  z.delta.delta.x <- sdar.hist.x[["counts"]] %>%
-    utils::tail(-1) %>%
-    which.max()
-  relativeResolution.x <- z.delta.delta.x / 3
-  passed.check.resolution.x <- ifelse(relativeResolution.x <= 1, TRUE, FALSE)
-  passed.check.binz.ratio.x <- ifelse(
-    (sdar.hist.x[["counts"]][z.delta.delta.x + 1]) / samples > 0.25, FALSE, TRUE
-  )
-  passed.check.bin0.ratio.x <- ifelse(
-    (sdar.hist.x[["counts"]][1]) / samples > 0.25, FALSE, TRUE
-  )
-
-  # Analyze y-resolution
-  max.delta.delta.y <- normalized.resolution$delta.delta.y %>% max()
-  n_bins.delta.delta.y <- max(1, ceiling(max.delta.delta.y / delta.optimal))
-  bin.breaks.y <- seq(-.5, n_bins.delta.delta.y + 1, 1)
-
-  sdar.hist.y <- graphics::hist(
-    normalized.resolution$delta.delta.y / delta.optimal,
-    breaks = bin.breaks.y, plot = plot,
-    main = "Histogram for assessment of y-Resolution",
-    xlab = expression(Delta * Delta * y[i] ~ "(binned by " * delta * ")"), warn.unused = FALSE
-  )
-
-  z.delta.delta.y <- sdar.hist.y[["counts"]] %>%
-    utils::tail(-1) %>%
-    which.max()
-  relativeResolution.y <- z.delta.delta.y / 3
-  passed.check.resolution.y <- ifelse(relativeResolution.y <= 1, TRUE, FALSE)
-  passed.check.binz.ratio.y <- ifelse(
-    (sdar.hist.y[["counts"]][z.delta.delta.y + 1]) / samples > 0.25, FALSE, TRUE
-  )
-  passed.check.bin0.ratio.y <- ifelse(
-    (sdar.hist.y[["counts"]][1]) / samples > 0.25, FALSE, TRUE
-  )
-
-  # if z > 3, resolution is insufficient when either the percentage in bin z or
-  # the percentage in the zeroth bin exceeds 25 % (6.5.6)
-  if (!passed.check.resolution.x) {
-    passed.check.resolution.x <- passed.check.binz.ratio.x && passed.check.bin0.ratio.x
+  analyze <- function(axis) {
+    # second differences in units of the optimum digital resolution
+    values <- abs(diff(data.normalized[[paste0(axis, ".normalized")]],
+      differences = 2
+    )) / delta.optimal
+    breaks <- seq(-.5, max(1, ceiling(max(values))) + 1, 1)
+    label <- if (axis == "x") {
+      expression(Delta * Delta * x[i] ~ "(binned by " * delta * ")")
+    } else {
+      expression(Delta * Delta * y[i] ~ "(binned by " * delta * ")")
+    }
+    histogram <- graphics::hist(values,
+      breaks = breaks, plot = plot, xlab = label, warn.unused = FALSE,
+      main = paste0("Histogram for assessment of ", axis, "-Resolution")
+    )
+    list(
+      "values" = values, "breaks" = breaks, "label" = label,
+      "metric" = evaluate_resolution(histogram$counts, samples, edition)
+    )
   }
-  if (!passed.check.resolution.y) {
-    passed.check.resolution.y <- passed.check.binz.ratio.y && passed.check.bin0.ratio.y
-  }
+  x <- analyze("x")
+  y <- analyze("y")
 
   # print messages
   if (verbose) {
     message("  Data Quality Metric: Digital Resolution")
-    message(paste0("      Relative x-Resolution:   ", relativeResolution.x))
-    message(paste0("      Relative y-Resolution:   ", relativeResolution.y, "\n"))
+    message(paste0("      Relative x-Resolution:   ", x$metric$Relative_resolution))
+    message(paste0("      Relative y-Resolution:   ", y$metric$Relative_resolution, "\n"))
   }
 
   # Warn in case of insufficient resolution
   if (warn) {
-    if (!passed.check.resolution.x) {
-      warning(paste0(
-        "Relative digital resolution of x-values might be insufficient (",
-        round(relativeResolution.x * 100, 1), " %)\n"
-      ), call. = FALSE)
-    }
-
-    if (!passed.check.resolution.y) {
-      warning(paste0(
-        "Relative digital resolution of y-values might be insufficient (",
-        round(relativeResolution.y * 100, 1), " %)\n"
-      ), call. = FALSE)
+    for (axis in c("x", "y")) {
+      metric <- if (axis == "x") x$metric else y$metric
+      if (!metric$passed.check) {
+        warning("Relative digital resolution of ", axis,
+          "-values might be insufficient (",
+          round(metric$Relative_resolution * 100, 1), " %)\n",
+          call. = FALSE
+        )
+      }
     }
   }
 
-  # passed all checks for resolution?
-  passed.check.resolution <- passed.check.resolution.x && passed.check.resolution.y
-
   # assemble quality metrics
   results <- list(
-    "passed.check" = passed.check.resolution,
-    "x" = list(
-      "Relative_resolution" = relativeResolution.x,
-      "Percent_at_this_resolution" = sdar.hist.x[["counts"]][z.delta.delta.x + 1] / samples * 100,
-      "Percent_in_zeroth_bin" = sdar.hist.x[["counts"]][1] / samples * 100,
-      "passed.check" = passed.check.resolution.x
-    ),
-    "y" = list(
-      "Relative_resolution" = relativeResolution.y,
-      "Percent_at_this_resolution" = sdar.hist.y[["counts"]][z.delta.delta.y + 1] / samples * 100,
-      "Percent_in_zeroth_bin" = sdar.hist.y[["counts"]][1] / samples * 100,
-      "passed.check" = passed.check.resolution.y
-    )
+    "passed.check" = x$metric$passed.check && y$metric$passed.check,
+    "x" = x$metric,
+    "y" = y$metric
   )
 
   # add plots if requested
@@ -211,10 +200,10 @@ check_data_quality.resolution <- function(data.normalized,
           xlab = plot.xlab
         )
       },
-      breaks = bin.breaks.x,
-      ddx.scaled = normalized.resolution$delta.delta.x / delta.optimal,
+      breaks = x$breaks,
+      ddx.scaled = x$values,
       plot.main = "Histogram for assessment of x-Resolution",
-      plot.xlab = expression(Delta * Delta * x[i] ~ "(binned by " * delta * ")")
+      plot.xlab = x$label
     )
 
     hist.y <- carrier::crate(
@@ -226,18 +215,13 @@ check_data_quality.resolution <- function(data.normalized,
           xlab = plot.xlab
         )
       },
-      breaks = bin.breaks.y,
-      ddy.scaled = normalized.resolution$delta.delta.y / delta.optimal,
+      breaks = y$breaks,
+      ddy.scaled = y$values,
       plot.main = "Histogram for assessment of y-Resolution",
-      plot.xlab = expression(Delta * Delta * y[i] ~ "(binned by " * delta * ")")
+      plot.xlab = y$label
     )
 
-    results <- results %>% append(list(
-      "plots" = list(
-        "hist.x" = hist.x,
-        "hist.y" = hist.y
-      )
-    ))
+    results$plots <- list("hist.x" = hist.x, "hist.y" = hist.y)
   }
 
   # return results
@@ -248,7 +232,7 @@ check_data_quality.resolution <- function(data.normalized,
 #' Data Quality Metrics
 #'
 #' @note
-#' Refer to chapters 6.4 & 6.5 in ASTM E3076-18
+#' Refer to chapters 6.4 & 6.5 in ASTM E3076
 #'
 #' @description
 #' Check for noise and resolution of the normalized data
@@ -258,7 +242,8 @@ check_data_quality <- function(data.normalized,
                                verbose = FALSE,
                                plot = FALSE,
                                plotFun = FALSE,
-                               warn = TRUE) {
+                               warn = TRUE,
+                               edition = "2018") {
   # get and check data quality metrics
   list(
     "Num.Obs.normalized" = nrow(data.normalized),
@@ -266,7 +251,8 @@ check_data_quality <- function(data.normalized,
       verbose = verbose,
       plot = plot,
       plotFun = plotFun,
-      warn = warn
+      warn = warn,
+      edition = edition
     ),
     "Noise" = check_data_quality.noise(data.normalized,
       verbose = verbose,
@@ -283,13 +269,14 @@ check_data_quality <- function(data.normalized,
 
 # simplified version of check_data_quality, will return only the (boolean)
 # result of the checks
-check_data_quality.lazy <- function(data.normalized) {
+check_data_quality.lazy <- function(data.normalized, edition = "2018") {
   # satisfy pipe addiction...
   `%>%` <- magrittr::`%>%`
 
   # get and check both data quality metrics
   digitalResolution <- check_data_quality.resolution(data.normalized,
-    warn = FALSE
+    warn = FALSE,
+    edition = edition
   )
   Noise <- check_data_quality.noise(data.normalized,
     warn = FALSE
@@ -308,7 +295,7 @@ check_data_quality.lazy <- function(data.normalized) {
 #' Fit Quality Metrics
 #'
 #' @note
-#' Refer to chapters 6.7 & 6.8 in ASTM E3076-18
+#' Refer to chapters 6.7 & 6.8 in ASTM E3076
 #'
 #' @description
 #' Check for curvature in the vicinity of the fit range

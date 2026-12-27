@@ -13,7 +13,8 @@ sdar(
   ...,
   definition.data = "unspecified",
   definition.fit = definition.data,
-  smooth = 0
+  smooth = 0,
+  edition = "2025"
 )
 }
 \arguments{
@@ -30,7 +31,7 @@ within data.}
 \item \code{verbose.all}, \code{plot.all}: set to \code{TRUE} to get additional diagnostic
 information during processing data.
 \item \code{Nmin_factor}: minimum size of the fit range as fraction of the search
-range. Defaults to 0.2 as given in ASTM E3076-18.
+range. Defaults to 0.2 as given in ASTM E3076.
 \item \code{nu}, \code{loading}: see \code{\link[=engineering_to_true]{engineering_to_true()}}.
 \item \code{strain.scale}: factor to get dimensionless strain from x, e.g. 0.01 when
 strain is given in percent. Only used for converting data.
@@ -44,7 +45,10 @@ analysis. Defaults to the definition of the data.}
 
 \item{smooth}{Number of points (odd) for smoothing the data when searching for
 the fit range or \code{"auto"}. Defaults to 0, i.e. no smoothing as given in ASTM
-E3076-18.}
+E3076.}
+
+\item{edition}{Edition of the standard, either \code{"2025"} (ASTM E3076-25, default)
+or \code{"2018"} (ASTM E3076-18).}
 }
 \value{
 A list containing a data.frame with the results of the final fit,
@@ -53,11 +57,26 @@ plot-functions, and a list with the settings. See \code{\link[=sdar_report]{sdar
 creating a report.
 }
 \description{
-Run the SDAR-algorithm as standardized in "ASTM E3076-18". All
+Run the SDAR-algorithm as standardized in "ASTM E3076". All
 possible windows within the search range are evaluated. The linear
 regressions are calculated from cumulated sums, so also test data with high
 resolution can be analyzed in reasonable time.
 }
+\section{Editions of the standard}{
+
+By default, the edition ASTM E3076-25 is used. Set \code{edition = "2018"} for ASTM
+E3076-18, e.g. to reproduce previous results. The slope is found by the same
+procedure. The editions differ in:
+\itemize{
+\item the digital resolution (6.5), which is given in bits (\code{Resolution_in_bits})
+with at least 11 bits required for the edition of 2025. The relative
+resolution is 11 divided by this value. The result is limited to 12 bits.
+\item test records without a knee, e.g. of brittle materials (6.6.1): the edition of
+2025 gives a result, when the linear region extends to the maximum of y. An
+error is given for the edition of 2018.
+}
+}
+
 \section{Engineering vs. true stress and strain}{
 
 The algorithm itself does not depend on the definition of the data, but the
@@ -79,7 +98,7 @@ too long, as noise hides the beginning of the curvature. Set \code{smooth} to ha
 the fit range searched on smoothed data (moving average of x and y). The final
 linear regression and all quality metrics always use the original data. The
 number of points used for smoothing is given in the results. Note that
-smoothing is not part of ASTM E3076-18.
+smoothing is not part of ASTM E3076.
 
 The number of points should be 2 \% to 3 \% of the points in the search range,
 which is used for \code{smooth = "auto"}. Smoothing over too many points increases
@@ -119,6 +138,9 @@ Lucon, E. (2019). Use and validation of the slope determination
 by the analysis of residuals (SDAR) algorithm (NIST TN 2050; p. NIST TN
 2050). National Institute of Standards and Technology.
 \doi{10.6028/NIST.TN.2050}
+
+Standard Practice for Determination of the Slope in the Linear
+Region of a Test Record (ASTM E3076-25). (2025). \doi{10.1520/E3076-25}
 
 Standard Practice for Determination of the Slope in the Linear
 Region of a Test Record (ASTM E3076-18). (2018). \doi{10.1520/E3076-18}

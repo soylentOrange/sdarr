@@ -46,15 +46,15 @@ and \code{check}. When \code{file} is given, the object is returned invisibly.
 }
 \description{
 Create a report with all information required by chapter 7 of ASTM
-E3076-18: results of all quality metrics and results of the slope
-determination. The report can be printed, converted to a data.frame, or
+E3076: results of all quality metrics and results of the slope determination.
+The report follows the edition of the standard used for the analysis. The report can be printed, converted to a data.frame, or
 written to a file.
 }
 \details{
 Modifications of the standard procedure (sub-sampling, smoothing, or a
 different minimum size of the fit range) are listed as remarks. When a quality
-metric has failed, the analyst should examine the plots of the final fit and
-the residuals to determine how to proceed (6.9 in ASTM E3076-18). Both plots
+metric does not pass, the analyst should examine the plots of the final fit and
+the residuals to determine how to proceed (6.9 in ASTM E3076). Both plots
 are included in the report when writing to a html-, pdf-, or docx-file.
 
 When the package
@@ -79,6 +79,9 @@ as.data.frame(sdar_report(result))[c("parameter", "value", "check")]
 
 }
 \references{
+Standard Practice for Determination of the Slope in the Linear
+Region of a Test Record (ASTM E3076-25). (2025). \doi{10.1520/E3076-25}
+
 Standard Practice for Determination of the Slope in the Linear
 Region of a Test Record (ASTM E3076-18). (2018). \doi{10.1520/E3076-18}
 }

@@ -34,6 +34,7 @@ subsampling_viability <- function(rangeSize.original,
 #' @noRd
 optimum_size_for_subsampling <- function(data.normalized,
                                          cutoff_probability,
+                                         edition = "2018",
                                          verbose = FALSE,
                                          plot = FALSE,
                                          plotFun = FALSE) {
@@ -86,7 +87,7 @@ optimum_size_for_subsampling <- function(data.normalized,
           # select data by index
           data.normalized %>%
             dplyr::filter(.data$otr.idx %in% value$otr.idx) %>%
-            check_data_quality.lazy() %>%
+            check_data_quality.lazy(edition) %>%
             {
               1.0 - ifelse(.$passed.check.resolution.y == TRUE, 0, 0.25) -
                 ifelse(.$passed.check.resolution.x == TRUE, 0, 0.25) -
@@ -95,7 +96,8 @@ optimum_size_for_subsampling <- function(data.normalized,
             }
         },
         data.normalized = data.normalized,
-        check_data_quality.lazy = check_data_quality.lazy
+        check_data_quality.lazy = check_data_quality.lazy,
+        edition = edition
       )
     )) %>%
     dplyr::select(c("idx", "range.size", "data.quality.passed")) %>%

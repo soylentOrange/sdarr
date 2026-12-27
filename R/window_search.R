@@ -18,7 +18,7 @@ window_sums <- function(x, y) {
   )
 }
 
-#' Normalized residuals (eq. 1 in ASTM E3076-18) for windows
+#' Normalized residuals (eq. 1 in ASTM E3076) for windows
 #'
 #' @param sums result of window_sums()
 #' @param start,end first and last position of the windows (vectorized)
@@ -44,14 +44,74 @@ window_residuals <- function(sums, start, end) {
   pmax(residual, 0)
 }
 
-#' Minimum number of points for a linear fit (chapter 6.6 in ASTM E3076-18)
+#' Minimum number of points for a linear fit (chapter 6.6 in ASTM E3076)
 #'
-#' @note rounded up, as a fit requires at least 20 % of the points. A tolerance is
-#'   used for products like 0.2 * 55, which are slightly larger than an integer.
+#' @note rounded up as clarified in the edition of 2025. A tolerance is used
+#'   for products like 0.2 * 55, which are slightly larger than an integer.
 #'
 #' @noRd
 minimum_window <- function(samples, Nmin_factor = 0.2) {
   max(ceiling(samples * Nmin_factor - 1e-9), 10)
+}
+
+#' Search all windows for the best one
+#'
+#' @description
+#' Same calculation as in window_residuals(), but optimized for speed, as this is
+#' the most demanding step of the algorithm: checks of the residuals are reduced
+#' and the best window is only stored as single values.
+#'
+#' @returns a data.frame with start, end, and residual of the best window
+#' @noRd
+search_windows.best <- function(x, y, Nmin) {
+  samples <- length(x)
+  sums <- window_sums(x, y)
+  c.x <- sums$x
+  c.y <- sums$y
+  c.xx <- sums$xx
+  c.yy <- sums$yy
+  c.xy <- sums$xy
+
+  # limits for windows without any variation in x or y, see window_residuals()
+  limit.xx <- 1e-12 * c.xx[samples + 1]
+  limit.yy <- 1e-12 * c.yy[samples + 1]
+
+  best.start <- integer()
+  best.end <- integer()
+  best.residual <- Inf
+
+  for (start in seq_len(samples - Nmin + 1)) {
+    # all windows beginning at start
+    upper <- (start + Nmin):(samples + 1)
+    n <- upper - start
+    s.x <- c.x[upper] - c.x[start]
+    s.y <- c.y[upper] - c.y[start]
+    s.xx <- c.xx[upper] - c.xx[start] - s.x * s.x / n
+    s.yy <- c.yy[upper] - c.yy[start] - s.y * s.y / n
+    s.xy <- c.xy[upper] - c.xy[start] - s.x * s.y / n
+    residual <- 1 - s.xy * s.xy / (s.xx * s.yy)
+
+    if (min(s.xx) <= limit.xx || min(s.yy) <= limit.yy) {
+      residual[s.xx <= limit.xx | s.yy <= limit.yy] <- Inf
+    }
+
+    idx <- which.min(residual)
+    if (length(idx) > 0 && residual[idx] < 0) {
+      # negative values are round-off, use the first one
+      idx <- which(residual <= 0)[1]
+      residual[idx] <- 0
+    }
+    if (length(idx) > 0 && residual[idx] < best.residual) {
+      best.start <- start
+      best.end <- start + Nmin + idx - 2
+      best.residual <- residual[idx]
+    }
+  }
+
+  data.frame(
+    start = best.start, end = best.end,
+    residual = best.residual[is.finite(best.residual)]
+  )
 }
 
 #' Search all windows
@@ -59,6 +119,10 @@ minimum_window <- function(samples, Nmin_factor = 0.2) {
 #' @returns a data.frame with start, end, and residual of the best windows
 #' @noRd
 search_windows.exact <- function(x, y, Nmin, candidates = 1) {
+  if (candidates == 1) {
+    return(search_windows.best(x, y, Nmin))
+  }
+
   samples <- length(x)
   sums <- window_sums(x, y)
 

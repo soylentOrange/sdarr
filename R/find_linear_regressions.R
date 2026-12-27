@@ -1,7 +1,7 @@
 #' 2nd step of SDAR-algorithm: successive linear regressions
 #'
 #' @note
-#' Refer to chapter 6.6 in ASTM E3076-18
+#' Refer to chapter 6.6 in ASTM E3076
 #'
 #' @description
 #' the actual implementation
@@ -73,7 +73,7 @@ execute_find_linear_regressions <- function(data.normalized,
 #' 2nd step of SDAR-algorithm: successive linear regressions
 #'
 #' @note
-#' Refer to chapter 6.6 in ASTM E3076-18
+#' Refer to chapter 6.6 in ASTM E3076
 #'
 #' @description
 #' A wrapper for the actual implementation
@@ -141,7 +141,7 @@ find_linear_regressions <- function(normalized_data,
 #' 2nd step of SDAR-algorithm: successive linear regressions
 #'
 #' @note
-#' Refer to chapter 6.6 in ASTM E3076-18
+#' Refer to chapter 6.6 in ASTM E3076
 #'
 #' @description
 #' A wrapper for the actual implementation in a lazy variant
@@ -151,7 +151,8 @@ find_linear_regressions.subsampled <- function(normalized_data,
                                                fit.rep,
                                                fit.candidates,
                                                range.size,
-                                               Nmin_factor) {
+                                               Nmin_factor,
+                                               edition = "2018") {
   # do the fitting (several times) on sub-sampled data
   best.fits <- seq.int(fit.rep) %>%
     purrr::map(carrier::crate(
@@ -185,11 +186,12 @@ find_linear_regressions.subsampled <- function(normalized_data,
           # select data by index
           normalized_data$data.normalized %>%
             dplyr::filter(.data$otr.idx %in% value$otr.idx) %>%
-            check_data_quality.lazy() %>%
+            check_data_quality.lazy(edition) %>%
             as.data.frame()
         },
         normalized_data = normalized_data,
-        check_data_quality.lazy = check_data_quality.lazy
+        check_data_quality.lazy = check_data_quality.lazy,
+        edition = edition
       )
     )) %>%
     dplyr::mutate("fit" = purrr::map(.data$otr.idcs, carrier::crate(

@@ -117,10 +117,10 @@ E3076_DS1_2018 %>% {
 # Validation of the standard SDAR-algorithm (sdar) {#link_to_standard_sdar}
 
 ```{r sdar_check, fig.height=4, fig.width=6}
-# Run the algorithm
+# Run the algorithm, results are compared to ASTM E3076-18
 sdar_result <- E3076_DS1_2018 %>%
   sdar(extensometer, force,
-    plot = FALSE, plotFun = TRUE)
+    plot = FALSE, edition = "2018")
 ```
 
 ```{r sdar_check_plot, echo=FALSE, message=FALSE, warning=FALSE, fig.height=4, fig.width=6}
@@ -224,6 +224,31 @@ sdar_result.table %>%
                   caption = "Table 1: Result comparison for the standard SDAR-algorithm")
 ```
 
+## Edition ASTM E3076-25
+
+The current edition [ASTM E3076-25](https://doi.org/10.1520/E3076-25) uses another metric for the digital resolution. It is given in bits: at least 11 bits are required, and the relative resolution is 11 divided by this value. This edition is used by default. All other results for the Reference Data Set are the same for both of the editions.
+
+```{r sdar_2025}
+sdar_result.2025 <- E3076_DS1_2018 %>%
+  sdar(extensometer, force, verbose = FALSE, plot = FALSE)
+
+sdar_report(sdar_result.2025, specimen = "File 01")
+```
+
+```{r sdar_2025_check, include = FALSE}
+# results given in ASTM E3076-25
+resolution.2025 <- sdar_result.2025$Data_Quality_Metrics$digitalResolution
+stopifnot(
+  resolution.2025$x$Resolution_in_bits == 12, resolution.2025$y$Resolution_in_bits == 12,
+  round(resolution.2025$x$Relative_resolution, 3) == 0.917,
+  round(resolution.2025$y$Relative_resolution, 3) == 0.917,
+  identical(as.numeric(sdar_result.2025$sdar$finalSlope), as.numeric(sdar_result$sdar$finalSlope)),
+  identical(as.numeric(sdar_result.2025$sdar$trueIntercept), as.numeric(sdar_result$sdar$trueIntercept))
+)
+```
+
+The relative resolution of `r round(resolution.2025$x$Relative_resolution, 3)` (`r resolution.2025$x$Resolution_in_bits` bits) for x and y is identical to the values given in the standard.
+
 # Validation of the Random Sub-sampling Modification of the SDAR-algorithm (sdar_lazy) {#link_to_lazy_sdar}
 
 ```{r sdar.lazy_check}
@@ -234,7 +259,7 @@ set.seed(50041180)
 # Enforce by setting enforce_subsampling = TRUE.
 
 lazy_result <- E3076_DS1_2018 %>%
-  sdar_lazy(extensometer, force,
+  sdar_lazy(extensometer, force, edition = "2018",
     plot = FALSE, plotFun = TRUE,
     enforce_subsampling = TRUE)
 ```
@@ -419,7 +444,7 @@ lazy_result.table %>%
 ```{r sdar_downsample_check}
 # no random seed required, as the algorithm is deterministic
 downsample_result <- E3076_DS1_2018 %>%
-  sdar_downsample(extensometer, force, plot = FALSE, n.grid = 50)
+  sdar_downsample(extensometer, force, plot = FALSE, n.grid = 50, edition = "2018")
 ```
 
 ## Validation Result of the Deterministic Sub-Sampling Modification of the SDAR-algorithm (sdar_downsample)
@@ -554,7 +579,7 @@ Note that the conversion is only valid for homogeneous, uniaxial stress up to th
 
 # Smoothing for Noisy Data
 
-ASTM E3076-18 selects the window with the lowest normalized residual. For noisy data, this window tends to be too long, as noise hides the beginning of the curvature. The slope is underestimated in this case. Using the parameter `smooth`, the fit range is searched on smoothed data (moving average of x and y). The final linear regression and all quality metrics always use the original data, so excessive noise is still detected. Smoothing is not part of ASTM E3076-18 and thus is switched off by default.
+ASTM E3076 selects the window with the lowest normalized residual. For noisy data, this window tends to be too long, as noise hides the beginning of the curvature. The slope is underestimated in this case. Using the parameter `smooth`, the fit range is searched on smoothed data (moving average of x and y). The final linear regression and all quality metrics always use the original data, so excessive noise is still detected. Smoothing is not part of ASTM E3076-18 and thus is switched off by default.
 
 ```{r smoothing, message=FALSE, warning=FALSE, echo=FALSE}
 set.seed(50041180)
@@ -592,7 +617,7 @@ smoothing %>%
   show_table(align = "c", caption = "Table 6: Error of the slope with and without smoothing (synthetic data with a slope of 69 GPa, 40 test records each)")
 ```
 
-A relative noise above 1 fails the data quality check of ASTM E3076-18, whether smoothing is used or not.
+A relative noise above 1 fails the data quality check of ASTM E3076, whether smoothing is used or not.
 
 # Data Sets of the ASTM Round Robin
 
@@ -676,7 +701,7 @@ The quality checks fail for `r sum(round_robin$failed != "")` of the 8 data sets
 
 # Conclusions
 
-Even though this is more a benchmarking than a *real* validation, the results of `sdar()` are practically identical to the results listed in [ASTM E3076-18](https://doi.org/10.1520/E3076-18) and in [NIST Technical Note 2050 by E. Lucon](https://doi.org/10.6028/NIST.TN.2050). This also holds for the eight data sets of the ASTM round robin. The deterministic sub-sampling modification used in `sdar_downsample()` gives the same results. The random sub-sampling modification used in `sdar_lazy()` gives an estimate, which depends on the random seed.
+Even though this is more a benchmarking than a *real* validation, the results of `sdar()` are practically identical to the results listed in [ASTM E3076-18](https://doi.org/10.1520/E3076-18), [ASTM E3076-25](https://doi.org/10.1520/E3076-25), and in [NIST Technical Note 2050 by E. Lucon](https://doi.org/10.6028/NIST.TN.2050). This also holds for the eight data sets of the ASTM round robin. The deterministic sub-sampling modification used in `sdar_downsample()` gives the same results. The random sub-sampling modification used in `sdar_lazy()` gives an estimate, which depends on the random seed.
 
 ## Final Remark
   

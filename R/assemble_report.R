@@ -1,7 +1,7 @@
 #' report results
 #'
 #' @note
-#' Refer to chapter 7 in ASTM E3076-18
+#' Refer to chapter 7 in ASTM E3076
 #'
 #' @noRd
 assemble_report <- function(normalized_data,
@@ -9,54 +9,30 @@ assemble_report <- function(normalized_data,
                             dataQualityMetrics,
                             fit,
                             fitQualityMetrics,
+                            edition = "2018",
                             verbose = FALSE,
                             plot = FALSE,
                             plotFun.all = FALSE,
                             plotFun = FALSE) {
   # print messages
   if (verbose) {
+    failed <- failed_label(edition)
     message("  Data Quality Metric: Digital Resolution")
-    message("    x")
-    message(paste0(
-      "      Relative x-Resolution:   ",
-      dataQualityMetrics[["digitalResolution"]][["x"]][["Relative_resolution"]]
-    ))
-    message(paste0(
-      "      % at this resolution:    ",
-      dataQualityMetrics[["digitalResolution"]][["x"]][["Percent_at_this_resolution"]]
-    ))
-    message(paste0(
-      "      % in zeroth bin:         ",
-      dataQualityMetrics[["digitalResolution"]][["x"]][["Percent_in_zeroth_bin"]]
-    ))
-    message(paste0(
-      "      --> ",
-      ifelse(dataQualityMetrics[["digitalResolution"]][["x"]][["passed.check"]],
-        "pass",
-        "fail"
+    for (axis in c("x", "y")) {
+      metric <- dataQualityMetrics$digitalResolution[[axis]]
+      message("    ", axis)
+      message("      Relative ", axis, "-Resolution:   ", metric$Relative_resolution)
+      if (edition == "2018") {
+        message("      % at this resolution:    ", metric$Percent_at_this_resolution)
+        message("      % in zeroth bin:         ", metric$Percent_in_zeroth_bin)
+      } else {
+        message("      Resolution (in bits):    ", metric$Resolution_in_bits)
+      }
+      message(
+        "      --> ", ifelse(metric$passed.check, "pass", failed),
+        if (axis == "y") "\n"
       )
-    ))
-
-    message("    y")
-    message(paste0(
-      "      Relative y-Resolution:   ",
-      dataQualityMetrics[["digitalResolution"]][["y"]][["Relative_resolution"]]
-    ))
-    message(paste0(
-      "      % at this resolution:    ",
-      dataQualityMetrics[["digitalResolution"]][["y"]][["Percent_at_this_resolution"]]
-    ))
-    message(paste0(
-      "      % in zeroth bin:         ",
-      dataQualityMetrics[["digitalResolution"]][["y"]][["Percent_in_zeroth_bin"]]
-    ))
-    message(paste0(
-      "      --> ",
-      ifelse(dataQualityMetrics[["digitalResolution"]][["y"]][["passed.check"]],
-        "pass",
-        "fail"
-      )
-    ), "\n")
+    }
 
     message("  Data Quality Metric: Noise")
     message("    x")
@@ -68,7 +44,7 @@ assemble_report <- function(normalized_data,
       "      --> ",
       ifelse(dataQualityMetrics[["Noise"]][["x"]][["passed.check"]],
         "pass",
-        "fail"
+        failed
       )
     ))
 
@@ -81,7 +57,7 @@ assemble_report <- function(normalized_data,
       "      --> ",
       ifelse(dataQualityMetrics[["Noise"]][["y"]][["passed.check"]],
         "pass",
-        "fail"
+        failed
       )
     ), "\n")
 
@@ -100,7 +76,7 @@ assemble_report <- function(normalized_data,
       "      --> ",
       ifelse(fitQualityMetrics[["Curvature"]][["first_quartile"]][["passed.check"]],
         "pass",
-        "fail"
+        failed
       )
     ))
 
@@ -117,7 +93,7 @@ assemble_report <- function(normalized_data,
       "      --> ",
       ifelse(fitQualityMetrics[["Curvature"]][["fourth_quartile"]][["passed.check"]],
         "pass",
-        "fail"
+        failed
       )
     ), "\n")
 
@@ -130,7 +106,7 @@ assemble_report <- function(normalized_data,
       "      --> ",
       ifelse(fitQualityMetrics[["Fit_range"]][["passed.check"]],
         "pass",
-        "fail"
+        failed
       )
     ), "\n")
   }
@@ -267,4 +243,14 @@ assemble_report <- function(normalized_data,
 
   # return results
   return(results)
+}
+
+#' Label for quality metrics, which are not passed
+#'
+#' @description
+#' "fail" was replaced in the edition of 2025
+#'
+#' @noRd
+failed_label <- function(edition) {
+  if (edition == "2018") "fail" else "does not pass"
 }

@@ -15,7 +15,8 @@ sdar_execute.lazy <- function(prepared_data,
                               plotFun.all = FALSE,
                               plotFun = FALSE,
                               Nmin_factor = 0.2,
-                              definition = "unspecified") {
+                              definition = "unspecified",
+                              edition = "2018") {
   # Give a (long) welcome message
   if (verbose) {
     message("Random sub-sampling modification of the SDAR-algorithm\n")
@@ -39,6 +40,7 @@ sdar_execute.lazy <- function(prepared_data,
         data = prepared_data,
         otr.info = otr.info,
         raise_offset_times = raise_offset_times,
+        edition = edition,
         verbose = verbose.all,
         plot = plot.all,
         plotFun = plotFun.all
@@ -51,7 +53,8 @@ sdar_execute.lazy <- function(prepared_data,
       n.fit,
       n.candidates,
       optimum.range.size,
-      Nmin_factor = Nmin_factor) %>%
+      Nmin_factor = Nmin_factor,
+      edition = edition) %>%
 
       # penalize result by data quality metrics
       dplyr::mutate(data.quality.penalty = 1.0) %>%
@@ -72,7 +75,11 @@ sdar_execute.lazy <- function(prepared_data,
         TRUE ~ data.quality.penalty))
 
     # judge by weighed majority decision if an offset raise is required
-    if (mean(optimum_fits$offset_raise.weighed) >= 0) {
+    raise_required <- mean(optimum_fits$offset_raise.weighed) < 0
+    # raising the offset ends at the maximum of y in the edition of 2025 (6.6.1)
+    ends_at_maximum <- edition != "2018" && raise_required &&
+      normalized_data$tangency.point$is.maximum
+    if (!raise_required || ends_at_maximum) {
       optimum_fits_are_found <- TRUE
     }
 
@@ -85,7 +92,7 @@ sdar_execute.lazy <- function(prepared_data,
   # discard fits when offset raise would be required or numerical problem in fitting occurred
   optimum_fits.nrow <- nrow(optimum_fits)
   optimum_fits <- optimum_fits %>%
-    dplyr::filter(.data$offset_raise_required == FALSE) %>%
+    dplyr::filter(.data$offset_raise_required == FALSE | ends_at_maximum) %>%
     dplyr::mutate("norm.residual" = dplyr::case_when(
       .data$norm.residual < 10 * .Machine$double.eps ~ 10 * .Machine$double.eps,
       TRUE ~ .data$norm.residual
@@ -150,7 +157,8 @@ sdar_execute.lazy <- function(prepared_data,
     data.normalized = normalized_data$data.normalized,
     verbose = verbose.all,
     plot = plot.all,
-    plotFun = plotFun.all
+    plotFun = plotFun.all,
+    edition = edition
   )
 
   # linear regression on (complete) normalized data
@@ -197,6 +205,7 @@ sdar_execute.lazy <- function(prepared_data,
     dataQualityMetrics = data_quality_metrics,
     fit = optimum_fit,
     fitQualityMetrics = fit_quality_metrics,
+    edition = edition,
     verbose = verbose,
     plot = plot,
     plotFun.all = plotFun.all,
@@ -275,6 +284,8 @@ sdar_execute.lazy <- function(prepared_data,
     "smooth" = 0,
     "n.grid" = NULL,
     "lazy" = TRUE,
+    "edition" = edition,
+    "ends_at_maximum" = ends_at_maximum,
     "version" = as.character(utils::packageVersion("sdarr"))
   )
 
@@ -285,7 +296,7 @@ sdar_execute.lazy <- function(prepared_data,
 #' @title Random Sub-Sampling Variant of the SDAR-Algorithm
 #'
 #' @description Run a random sub-sampling modification of the SDAR algorithm as
-#'   standardized in "ASTM E3076-18". The lazy variant of the algorithm will use
+#'   standardized in "ASTM E3076". The lazy variant of the algorithm will use
 #'   several random sub-samples of the data to find an estimate for the fit-range
 #'   within the data. The final fit uses all data points within this range.
 #'
@@ -298,6 +309,7 @@ sdar_execute.lazy <- function(prepared_data,
 #'   get reproducible results.
 #'
 #' @inherit sdar references
+#' @inheritSection sdar Editions of the standard
 #' @inheritSection sdar Engineering vs. true stress and strain
 #' @inheritParams sdar
 #'
@@ -355,7 +367,9 @@ sdar_lazy <- function(data, x, y,
                       cutoff_probability = 0.5,
                       ...,
                       definition.data = "unspecified",
-                      definition.fit = definition.data) {
+                      definition.fit = definition.data,
+                      edition = "2025") {
+  edition <- check_edition(edition)
   input <- prepare_input(
     data, rlang::enquo(x), rlang::enquo(y), rlang::list2(...),
     definition.data, definition.fit, verbose, plot
@@ -366,6 +380,7 @@ sdar_lazy <- function(data, x, y,
     data = input$prepared_data,
     otr.info = input$otr.info,
     raise_offset_times = 0,
+    edition = edition,
     verbose = input$parameters$verbose.all,
     plot = input$parameters$plot.all,
     plotFun = TRUE
@@ -375,6 +390,7 @@ sdar_lazy <- function(data, x, y,
   optimum_size <- optimum_size_for_subsampling(
     data.normalized = normalized_data$data.normalized,
     cutoff_probability = cutoff_probability,
+    edition = edition,
     verbose = input$parameters$verbose.all,
     plot = input$parameters$plot.all,
     plotFun = TRUE
@@ -416,7 +432,8 @@ sdar_lazy <- function(data, x, y,
         plotFun.all = TRUE,
         plotFun = TRUE,
         Nmin_factor = input$parameters$Nmin_factor,
-        definition = input$definition
+        definition = input$definition,
+        edition = edition
       )
       result$sdar$method <- "SDAR"
       return(result)
@@ -440,7 +457,8 @@ sdar_lazy <- function(data, x, y,
     plotFun.all = TRUE,
     plotFun = TRUE,
     Nmin_factor = input$parameters$Nmin_factor,
-    definition = input$definition
+    definition = input$definition,
+    edition = edition
   )
 
   # append plot and settings to the results

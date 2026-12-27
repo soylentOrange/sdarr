@@ -320,7 +320,7 @@ show_table(accuracy, align = c("c", "c", "r", "r", "r"),
              caption = "Table 3: Deviation from the input parameters, mean (SD)")
 ```
 
-A relative noise above 1 indicates excessive noise according to ASTM E3076-18.
+A relative noise above 1 indicates excessive noise according to ASTM E3076.
 
 The default `interval` contains few data points only, so the exponent is sensitive to noise. Table 4 shows the effect of a wider range for the highest level of noise. As the synthetic test records follow the Ramberg-Osgood equation exactly, there is no drawback in using a wide range here. For real materials, the yield point may be affected by a wide `interval`, as the equation is an approximation only.
 
@@ -360,7 +360,7 @@ show_table(accuracy, align = c("l", "r", "r"),
 
 # Report
 
-`sdar_report()` creates a report with all information required by ASTM E3076-18 [[8](#references)]. The results of the Ramberg-Osgood fitting are added, when available. Use the parameter `file` to write the report to a file (txt, md, html, pdf, or docx).
+`sdar_report()` creates a report with all information required by ASTM E3076-25 [[8](#references)]. The results of the Ramberg-Osgood fitting are added, when available. Use the parameter `file` to write the report to a file (txt, md, html, pdf, or docx).
 
 ```{r report}
 sdar_report(plate.result, specimen = "Plate 1", lab = "My Lab")
@@ -387,4 +387,4 @@ sdar_report(plate.result, specimen = "Plate 1", lab = "My Lab")
 5. Hyun, H. C., Lee, J. H., & Lee, H. (2008). Mathematical expressions for stress-strain curve of metallic material. Transactions of the Korean Society of Mechanical Engineers A, 32(1), 21-28. [doi: 10.3795/KSME-A.2008.32.1.021](https://doi.org/10.3795/KSME-A.2008.32.1.021)
 6. Matusevich, A. E., Massa, J. C., & Mancini, R. A. (2013). Computation and uncertainty evaluation of offset yield strength. Journal of Testing and Evaluation, 41(2), 217-230. [doi: 10.1520/JTE20120100](https://doi.org/10.1520/JTE20120100)
 7. Standard Specification and Test Method for Metallic Bone Plates (ASTM F382-14). (2014). [doi: 10.1520/F0382-14](https://doi.org/10.1520/F0382-14)
-8. Standard Practice for Determination of the Slope in the Linear Region of a Test Record (ASTM E3076-18). (2018). [doi: 10.1520/E3076-18](https://doi.org/10.1520/E3076-18)
+8. Standard Practice for Determination of the Slope in the Linear Region of a Test Record (ASTM E3076-25). (2025). [doi: 10.1520/E3076-25](https://doi.org/10.1520/E3076-25)
