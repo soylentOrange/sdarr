@@ -26,11 +26,7 @@ execute_find_linear_regressions <- function(data.normalized,
   }
 
   # find the window with the lowest normalized residual
-  window <- if (is.null(n.grid)) {
-    search_windows.exact(x, y, Nmin)
-  } else {
-    search_windows.grid(x, y, Nmin, n.grid)
-  }
+  window <- search_windows(x, y, Nmin, n.grid)
 
   if (nrow(window) == 0) {
     stop("Data is unfit for processing: no fit was found in the normalized data range.",
