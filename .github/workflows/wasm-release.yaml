@@ -1,0 +1,39 @@
+# Add WebAssembly files to a release, they are needed to use sdarr in web browsers
+name: wasm-release
+
+on:
+  release:
+    types: [published]
+  # for releases published before
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag of the release, e.g. v0.10.1"
+        required: true
+
+jobs:
+  wasm-release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ inputs.tag || github.event.release.tag_name }}
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+
+      - uses: r-wasm/actions/build-rwasm@v3
+        with:
+          packages: "."
+          strip: "demo, doc, examples, help, html, include, tests, vignette"
+          image-path: _image
+          repo-path: _repo
+          # version of webR used by shinylive 0.11.2
+          webr-image: ghcr.io/r-wasm/webr:v0.6.0
+
+      - name: Add the files to the release
+        run: |
+          ls -l _image
+          gh release upload "$TAG" _image/library* --clobber
