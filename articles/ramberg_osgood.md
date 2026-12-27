@@ -404,7 +404,8 @@ sdar_report(plate.result, specimen = "Plate 1", lab = "My Lab")
 #> Remarks
 #> * All quality metrics passed.
 #> * Procedure according to ASTM E3076-25.
-#> * The offset point was set to 15 % of the maximum y-value.
+#> * The offset point is 15 % of the maximum y-value above the first point
+#>   exceeding 5 %.
 #> * Analyzed with R-package sdarr, version 0.10.0.
 ```
 

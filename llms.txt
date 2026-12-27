@@ -16,9 +16,6 @@ very large test records,
 [`sdar_downsample()`](https://soylentorange.github.io/sdarr/reference/sdar_downsample.md)
 accelerates finding the optimum region for the final linear regression
 by deterministic sub-sampling.
-[`sdar_lazy()`](https://soylentorange.github.io/sdarr/reference/sdar_lazy.md)
-finds an estimate for the optimum region by random sub-sampling within
-the normalized range of the test-data.
 
 Yield point and hardening of ductile materials can be determined by
 Ramberg-Osgood fitting. Data can be evaluated in terms of engineering or
@@ -117,9 +114,12 @@ Al_6060_T66.result <- sdar(Al_6060_T66,
 
 [`sdar_report()`](https://soylentorange.github.io/sdarr/reference/sdar_report.md)
 creates a report with all information required by ASTM E3076, which can
-be printed or written to a file (txt, md, html, pdf, or docx). When the
-package [report](https://easystats.github.io/report/) is loaded,
-`report()` can be used as well.
+be printed or written to a file (txt, md, html, pdf, or docx). Such a
+file (except txt and md) shows the final fit and the residuals. Set
+`plots = "extended"` to add the original test record and the tangent
+construction. When the package
+[report](https://easystats.github.io/report/) is loaded, `report()` can
+be used as well.
 
 ``` r
 
@@ -156,7 +156,8 @@ sdar_report(Al_6060_T66.result, specimen = "EN AW-6060-T66 (synthetic)", lab = "
 #> Remarks
 #> * All quality metrics passed.
 #> * Procedure according to ASTM E3076-25.
-#> * The offset point was set to 15 % of the maximum y-value.
+#> * The offset point is 15 % of the maximum y-value above the first point
+#>   exceeding 5 %.
 #> * Analyzed with R-package sdarr, version 0.10.0.
 ```
 
@@ -225,77 +226,10 @@ Al_6060_T66.result_downsample$sdar$finalSlope
 #> [1] "MPa"
 ```
 
-### Random sub-sampling modification of the SDAR-algorithm
-
-A basic example of
-[`sdar_lazy()`](https://soylentorange.github.io/sdarr/reference/sdar_lazy.md),
-a random sub-sampling modification of the SDAR-algorithm on a synthetic
-data set, which is based on the properties of aluminium (EN
-AW-6060-T66). A toe-region and a non-zero intercept are added to make
-the test data less boring (see above).
-
-[`sdar_lazy()`](https://soylentorange.github.io/sdarr/reference/sdar_lazy.md)
-analyzes the data for the optimum size of the fitting region via random
-sub-sampling. It will give a small report as a message after finding the
-optimum fit. It should confirm the Young’s-modulus of 69 GPa and an
-intercept of 10 MPa. As the synthetic data set is noise-free (except for
-quantization-noise), only one random sub-sampling run would do.
-
-``` r
-
-# set a random seed
-set.seed(50041180)
-
-# Analyze the test record
-# (with enforced random sub-sampling)
-Al_6060_T66.result_lazy <- sdar_lazy(Al_6060_T66,
-  x = strain, y = stress, plot = FALSE, enforce_subsampling = TRUE)
-#> Determination of Slope in the Linear Region of a Test Record:
-#> Random sub-sampling modification of the SDAR-algorithm
-#>   Random sub-sampling information:
-#>       142 points of 376 points in the normalized range were used.
-#>       0 % of the sub-samples passed the data quality checks.
-#>       100 % of the sub-samples passed the fit quality checks.
-#>       0 % of the sub-samples passed all quality checks.
-#> 
-#>   Data Quality Metric: Digital Resolution
-#>     x
-#>       Relative x-Resolution:   0.916666666666667
-#>       Resolution (in bits):    12
-#>       --> pass
-#>     y
-#>       Relative y-Resolution:   0.916666666666667
-#>       Resolution (in bits):    12
-#>       --> pass
-#>   Data Quality Metric: Noise
-#>     x
-#>       Relative x-Noise:        1.10082740397172e-14
-#>       --> pass
-#>     y
-#>       Relative y-Noise:        0.0713471822005224
-#>       --> pass
-#>   Fit Quality Metric: Curvature
-#>     1st Quartile
-#>       Relative Residual Slope: 0.00337996036307741
-#>       Number of Points:        42
-#>       --> pass
-#>     4th Quartile
-#>       Relative Residual Slope: -0.00589927487367388
-#>       Number of Points:        42
-#>       --> pass
-#>   Fit Quality Metric: Fit Range
-#>       relative fit range:      0.843666899930021
-#>       --> pass
-#>   Un-normalized fit
-#>       Final Slope:             68997.4859030882 MPa
-#>       True Intercept:          10.001092943494 MPa
-#>       y-Range:                 24.8293963254593 MPa - 81.0892388451444 MPa
-```
-
 ### Plot Functions
 
 [`sdar()`](https://soylentorange.github.io/sdarr/reference/sdar.md) and
-[`sdar_lazy()`](https://soylentorange.github.io/sdarr/reference/sdar_lazy.md)
+[`sdar_downsample()`](https://soylentorange.github.io/sdarr/reference/sdar_downsample.md)
 will create diagnostic plots throughout calculations, which will only be
 shown when requested (i.e. set `plot = TRUE` for showing a plot of the
 final fit, or `plot.all = TRUE` for showing all additional diagnostic
@@ -313,7 +247,7 @@ full control, tap the environment of the plot-functions, which are
 ``` r
 
 # show plot of final fit using the plot function from the result (see above)
-Al_6060_T66.result_lazy$plots$final.fit()
+Al_6060_T66.result$plots$final.fit()
 ```
 
 ![](reference/figures/README-example-plot-fun-1.png)
@@ -326,7 +260,7 @@ library(magrittr)
 library(ggplot2)
 
 # plot the final fit using ggplot2
-Al_6060_T66.result_lazy %>% {
+Al_6060_T66.result %>% {
   
   # tap the environment of the crated plot-function
   plot.env <- rlang::fn_env(.$plots$final.fit)
@@ -346,7 +280,7 @@ Al_6060_T66.result_lazy %>% {
     geom_line() +
     geom_line(data = plot.data %>%
                 dplyr::filter(y.fit <= plot.y.data.max),
-              aes(x = x.data, y = y.fit, color = "fit (sdar_lazy)")) +
+              aes(x = x.data, y = y.fit, color = "fit (sdar)")) +
     geom_hline(aes(color = "fit range",
                    yintercept = plot.y.lowerBound),
                linetype = "dashed", show.legend = TRUE) +
@@ -357,7 +291,7 @@ Al_6060_T66.result_lazy %>% {
     labs(title = plot.main,
          x = plot.xlab,
          y = plot.ylab,
-         caption = paste0("Result of the random sub-sampling SDAR-algorithm:",
+         caption = paste0("Result of the SDAR-algorithm:",
                           "\n\nFinal Slope: ",
                           round(.$sdar$finalSlope / 1000, 1), " GPa",
                           "\nTrue Intercept: ",
@@ -400,8 +334,6 @@ Determine the slope in the linear region of a test record.
   SDAR-Algorithm
 - [`sdar_downsample()`](https://soylentorange.github.io/sdarr/reference/sdar_downsample.md)
   : Deterministic Sub-Sampling Variant of the SDAR-Algorithm
-- [`sdar_lazy()`](https://soylentorange.github.io/sdarr/reference/sdar_lazy.md)
-  : Random Sub-Sampling Variant of the SDAR-Algorithm
 
 ## Report and plots
 

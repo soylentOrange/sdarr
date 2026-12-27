@@ -149,9 +149,7 @@ Evaluation - J TEST EVAL, 39.
 ## See also
 
 [`sdar_downsample()`](https://soylentorange.github.io/sdarr/reference/sdar_downsample.md)
-for an accelerated variant for very large test records and
-[`sdar_lazy()`](https://soylentorange.github.io/sdarr/reference/sdar_lazy.md)
-for the random sub-sampling modification of the SDAR-algorithm.
+for an accelerated variant for very large test records.
 
 ## Examples
 
@@ -194,7 +192,7 @@ result <- sdar(Al_6060_T66, strain, stress)
 #>       --> pass
 #>   Fit Quality Metric: Curvature
 #>     1st Quartile
-#>       Relative Residual Slope: -0.000897641788074078
+#>       Relative Residual Slope: -0.000897641788074076
 #>       Number of Points:        12
 #>       --> pass
 #>     4th Quartile

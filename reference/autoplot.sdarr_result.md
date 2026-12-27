@@ -19,7 +19,6 @@ autoplot(object, type = "final.fit", ...)
   Result of
   [`sdar()`](https://soylentorange.github.io/sdarr/reference/sdar.md),
   [`sdar_downsample()`](https://soylentorange.github.io/sdarr/reference/sdar_downsample.md),
-  [`sdar_lazy()`](https://soylentorange.github.io/sdarr/reference/sdar_lazy.md),
   or
   [`fit_ramberg_osgood()`](https://soylentorange.github.io/sdarr/reference/fit_ramberg_osgood.md).
 
@@ -29,9 +28,12 @@ autoplot(object, type = "final.fit", ...)
 
   - `"final.fit"`: test record with the final fit (default),
 
-  - `"residuals"`: residuals of the final fit,
+  - `"residuals"`: residuals of the final fit with linear regressions
+    for the 1st and the 4th quartile,
 
   - `"otr"`: original test record,
+
+  - `"tangency"`: tangent construction for truncating the test record,
 
   - `"normalized"`: shifted, truncated and normalized test record,
 

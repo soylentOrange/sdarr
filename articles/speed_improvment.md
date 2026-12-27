@@ -79,23 +79,15 @@ e.g. on noise. The time for all other steps of
 [`sdar()`](https://soylentorange.github.io/sdarr/reference/sdar.md) is
 not included here.
 
-## Sub-Sampling Modifications
+## Sub-Sampling Modification
 
 For very large test records, the number of windows can be reduced:
-
-- [`sdar_downsample()`](https://soylentorange.github.io/sdarr/reference/sdar_downsample.md)
-  evaluates windows with limits on an equidistant grid only and refines
-  the best of them to single data points. It is deterministic and uses
-  all points for each of the regressions. The method of a constant
-  number of increments by [Kozar
-  (2025)](https://doi.org/10.1520/STP165420240028) uses a grid as well,
-  but without the refinement.
-- [`sdar_lazy()`](https://soylentorange.github.io/sdarr/reference/sdar_lazy.md)
-  was the first approach to accelerate the algorithm. It estimates the
-  fit range from several random sub-samples of the data. As a
-  significant speed improvement of
-  [`sdar()`](https://soylentorange.github.io/sdarr/reference/sdar.md) is
-  implemented now, it is kept for compatibility only.
+[`sdar_downsample()`](https://soylentorange.github.io/sdarr/reference/sdar_downsample.md)
+evaluates windows with limits on an equidistant grid only and refines
+the best of them to single data points. It is deterministic and uses all
+points for each of the regressions. The method of a constant number of
+increments by [Kozar (2025)](https://doi.org/10.1520/STP165420240028)
+uses a grid as well, but without the refinement.
 
 ## Benchmark
 
@@ -107,18 +99,14 @@ and in table 2.
 
 | Points in search range | Number of windows | Function | Time (in s) | Slope (in GPa) | Deviation from sdar() (in %) |
 |:--:|---:|:---|:--:|:--:|:--:|
-| 95 | 3,003 | sdar() | 0.021 | 68.999 | 0.0000 |
-| 95 | 3,003 | sdar_downsample() | 0.021 | 68.999 | 0.0000 |
-| 95 | 3,003 | sdar_lazy() | 0.206 | 68.999 | 0.0000 |
-| 377 | 45,753 | sdar() | 0.024 | 69.000 | 0.0000 |
-| 377 | 45,753 | sdar_downsample() | 0.030 | 69.000 | 0.0000 |
-| 377 | 45,753 | sdar_lazy() | 0.442 | 69.000 | -0.0001 |
-| 1504 | 725,410 | sdar() | 0.056 | 68.998 | 0.0000 |
-| 1504 | 725,410 | sdar_downsample() | 0.034 | 68.998 | 0.0000 |
-| 1504 | 725,410 | sdar_lazy() | 0.422 | 68.998 | 0.0008 |
-| 5998 | 11,517,600 | sdar() | 0.409 | 68.998 | 0.0000 |
-| 5998 | 11,517,600 | sdar_downsample() | 0.056 | 68.998 | 0.0000 |
-| 5998 | 11,517,600 | sdar_lazy() | 0.513 | 68.998 | 0.0003 |
+| 95 | 3,003 | sdar() | 0.022 | 68.999 | 0.0000 |
+| 95 | 3,003 | sdar_downsample() | 0.023 | 68.999 | 0.0000 |
+| 376 | 45,451 | sdar() | 0.025 | 68.998 | 0.0000 |
+| 376 | 45,451 | sdar_downsample() | 0.030 | 68.998 | 0.0000 |
+| 1499 | 720,600 | sdar() | 0.061 | 68.998 | 0.0000 |
+| 1499 | 720,600 | sdar_downsample() | 0.042 | 68.998 | 0.0000 |
+| 6001 | 11,527,201 | sdar() | 0.523 | 68.998 | 0.0000 |
+| 6001 | 11,527,201 | sdar_downsample() | 0.088 | 68.998 | 0.0000 |
 
 Table 2: Processing time and resulting slope {.table .table
 .table-striped style="margin-left: auto; margin-right: auto;"}

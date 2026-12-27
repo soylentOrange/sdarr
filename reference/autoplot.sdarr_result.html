@@ -67,14 +67,16 @@ with <code><a href="https://rdrr.io/pkg/plotly/man/ggplotly.html" class="externa
 
 
 <dl><dt id="arg-object">object<a class="anchor" aria-label="anchor" href="#arg-object"></a></dt>
-<dd><p>Result of <code><a href="sdar.html">sdar()</a></code>, <code><a href="sdar_downsample.html">sdar_downsample()</a></code>, <code><a href="sdar_lazy.html">sdar_lazy()</a></code>, or
+<dd><p>Result of <code><a href="sdar.html">sdar()</a></code>, <code><a href="sdar_downsample.html">sdar_downsample()</a></code>, or
 <code><a href="fit_ramberg_osgood.html">fit_ramberg_osgood()</a></code>.</p></dd>
 
 
 <dt id="arg-type">type<a class="anchor" aria-label="anchor" href="#arg-type"></a></dt>
 <dd><p>The plot to show:</p><ul><li><p><code>"final.fit"</code>: test record with the final fit (default),</p></li>
-<li><p><code>"residuals"</code>: residuals of the final fit,</p></li>
+<li><p><code>"residuals"</code>: residuals of the final fit with linear regressions for the
+1st and the 4th quartile,</p></li>
 <li><p><code>"otr"</code>: original test record,</p></li>
+<li><p><code>"tangency"</code>: tangent construction for truncating the test record,</p></li>
 <li><p><code>"normalized"</code>: shifted, truncated and normalized test record,</p></li>
 <li><p><code>"hist.x"</code> and <code>"hist.y"</code>: histograms for the assessment of the digital
 resolution,</p></li>

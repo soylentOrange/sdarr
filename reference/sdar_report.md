@@ -15,7 +15,8 @@ sdar_report(
   lab = "",
   date = Sys.Date(),
   file = NULL,
-  overwrite = FALSE
+  overwrite = FALSE,
+  plots = "fit"
 )
 
 # S3 method for class 'sdar_report'
@@ -32,7 +33,6 @@ as.data.frame(x, ...)
   Result of
   [`sdar()`](https://soylentorange.github.io/sdarr/reference/sdar.md),
   [`sdar_downsample()`](https://soylentorange.github.io/sdarr/reference/sdar_downsample.md),
-  [`sdar_lazy()`](https://soylentorange.github.io/sdarr/reference/sdar_lazy.md),
   or
   [`fit_ramberg_osgood()`](https://soylentorange.github.io/sdarr/reference/fit_ramberg_osgood.md).
 
@@ -57,6 +57,13 @@ as.data.frame(x, ...)
 - overwrite:
 
   Set to `TRUE` to overwrite an existing file.
+
+- plots:
+
+  Plots within a html-, pdf-, or docx-file: `"fit"` for the final fit
+  and the residuals only (default), or `"extended"` to add the original
+  test record with the final fit and the tangent construction for
+  truncating the test record.
 
 - x:
 
@@ -138,7 +145,8 @@ sdar_report(result, specimen = "EN AW-6060-T66 (synthetic)", lab = "My Lab")
 #> Remarks
 #> * All quality metrics passed.
 #> * Procedure according to ASTM E3076-25.
-#> * The offset point was set to 15 % of the maximum y-value.
+#> * The offset point is 15 % of the maximum y-value above the first point
+#>   exceeding 5 %.
 #> * Analyzed with R-package sdarr, version 0.10.0.
 
 # write to a file

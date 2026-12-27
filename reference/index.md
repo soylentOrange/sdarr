@@ -8,8 +8,6 @@ Determine the slope in the linear region of a test record.
   SDAR-Algorithm
 - [`sdar_downsample()`](https://soylentorange.github.io/sdarr/reference/sdar_downsample.md)
   : Deterministic Sub-Sampling Variant of the SDAR-Algorithm
-- [`sdar_lazy()`](https://soylentorange.github.io/sdarr/reference/sdar_lazy.md)
-  : Random Sub-Sampling Variant of the SDAR-Algorithm
 
 ## Report and plots
 

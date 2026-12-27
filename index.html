@@ -16,8 +16,8 @@
 <script src="deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="Slope Determination by Analysis of Residuals">
-<meta name="description" content="Slope Determination by Analysis of Residuals (SDAR) for automated and objective linear-fitting of mechanical test-data as standardized in &quot;ASTM E3076&quot;, see ASTM International (2025) &lt;doi:10.1520/E3076-25&gt;, ASTM International (2018) &lt;doi:10.1520/E3076-18&gt;, and Lucon (2019) &lt;doi:10.6028/NIST.TN.2050&gt;. Deterministic and random sub-sampling modifications of the SDAR algorithm are additionally implemented for large test records. Yield point and hardening exponent can be determined by fitting the Ramberg-Osgood equation, see Hill (1944) &lt;https://ntrs.nasa.gov/citations/19930081673&gt;. Test data can be evaluated in terms of engineering or true stress and strain, and synthetic test data can be created.">
-<meta property="og:description" content="Slope Determination by Analysis of Residuals (SDAR) for automated and objective linear-fitting of mechanical test-data as standardized in &quot;ASTM E3076&quot;, see ASTM International (2025) &lt;doi:10.1520/E3076-25&gt;, ASTM International (2018) &lt;doi:10.1520/E3076-18&gt;, and Lucon (2019) &lt;doi:10.6028/NIST.TN.2050&gt;. Deterministic and random sub-sampling modifications of the SDAR algorithm are additionally implemented for large test records. Yield point and hardening exponent can be determined by fitting the Ramberg-Osgood equation, see Hill (1944) &lt;https://ntrs.nasa.gov/citations/19930081673&gt;. Test data can be evaluated in terms of engineering or true stress and strain, and synthetic test data can be created.">
+<meta name="description" content="Slope Determination by Analysis of Residuals (SDAR) for automated and objective linear-fitting of mechanical test-data as standardized in &quot;ASTM E3076&quot;, see ASTM International (2025) &lt;doi:10.1520/E3076-25&gt;, ASTM International (2018) &lt;doi:10.1520/E3076-18&gt;, and Lucon (2019) &lt;doi:10.6028/NIST.TN.2050&gt;. A deterministic sub-sampling modification of the SDAR algorithm is additionally implemented for large test records. Yield point and hardening exponent can be determined by fitting the Ramberg-Osgood equation, see Hill (1944) &lt;https://ntrs.nasa.gov/citations/19930081673&gt;. Test data can be evaluated in terms of engineering or true stress and strain, and synthetic test data can be created.">
+<meta property="og:description" content="Slope Determination by Analysis of Residuals (SDAR) for automated and objective linear-fitting of mechanical test-data as standardized in &quot;ASTM E3076&quot;, see ASTM International (2025) &lt;doi:10.1520/E3076-25&gt;, ASTM International (2018) &lt;doi:10.1520/E3076-18&gt;, and Lucon (2019) &lt;doi:10.6028/NIST.TN.2050&gt;. A deterministic sub-sampling modification of the SDAR algorithm is additionally implemented for large test records. Yield point and hardening exponent can be determined by fitting the Ramberg-Osgood equation, see Hill (1944) &lt;https://ntrs.nasa.gov/citations/19930081673&gt;. Test data can be evaluated in terms of engineering or true stress and strain, and synthetic test data can be created.">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -67,7 +67,7 @@
 </h1></div>
 <p>The sdarr-package provides a R implementation of the algorithm for Slope Determination by Analysis of Residuals (SDAR) as standardized in <a href="https://doi.org/10.1520/E3076-25" class="external-link">ASTM E3076-25</a>. The previous edition <a href="https://doi.org/10.1520/E3076-18" class="external-link">ASTM E3076-18</a> is available by setting <code>edition = "2018"</code>.<br>
 It allows for automated and objective linear-fitting of mechanical test-data. See a detailed description of the algorithm in the <a href="https://doi.org/10.6028/NIST.TN.2050" class="external-link">NIST Technical Note 2050 by E. Lucon</a> or in <a href="https://doi.org/10.1520/JTE103038" class="external-link">Graham &amp; Adler (2011)</a>.</p>
-<p>The standard algorithm is implemented in <code><a href="reference/sdar.html">sdar()</a></code>. For very large test records, <code><a href="reference/sdar_downsample.html">sdar_downsample()</a></code> accelerates finding the optimum region for the final linear regression by deterministic sub-sampling. <code><a href="reference/sdar_lazy.html">sdar_lazy()</a></code> finds an estimate for the optimum region by random sub-sampling within the normalized range of the test-data.</p>
+<p>The standard algorithm is implemented in <code><a href="reference/sdar.html">sdar()</a></code>. For very large test records, <code><a href="reference/sdar_downsample.html">sdar_downsample()</a></code> accelerates finding the optimum region for the final linear regression by deterministic sub-sampling.</p>
 <p>Yield point and hardening of ductile materials can be determined by Ramberg-Osgood fitting. Data can be evaluated in terms of engineering or true stress and strain, e.g. to get material parameters for finite element analysis.</p>
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
@@ -143,7 +143,7 @@ It allows for automated and objective linear-fitting of mechanical test-data. Se
 <div class="section level3">
 <h3 id="report">Report<a class="anchor" aria-label="anchor" href="#report"></a>
 </h3>
-<p><code><a href="reference/sdar_report.html">sdar_report()</a></code> creates a report with all information required by ASTM E3076, which can be printed or written to a file (txt, md, html, pdf, or docx). When the package <a href="https://easystats.github.io/report/" class="external-link">report</a> is loaded, <code>report()</code> can be used as well.</p>
+<p><code><a href="reference/sdar_report.html">sdar_report()</a></code> creates a report with all information required by ASTM E3076, which can be printed or written to a file (txt, md, html, pdf, or docx). Such a file (except txt and md) shows the final fit and the residuals. Set <code>plots = "extended"</code> to add the original test record and the tangent construction. When the package <a href="https://easystats.github.io/report/" class="external-link">report</a> is loaded, <code>report()</code> can be used as well.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/sdar_report.html">sdar_report</a></span><span class="op">(</span><span class="va">Al_6060_T66.result</span>, specimen <span class="op">=</span> <span class="st">"EN AW-6060-T66 (synthetic)"</span>, lab <span class="op">=</span> <span class="st">"My Lab"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Slope Determination in the Linear Region of a Test Record (ASTM E3076-25)</span></span>
@@ -178,7 +178,8 @@ It allows for automated and objective linear-fitting of mechanical test-data. Se
 <span><span class="co">#&gt; Remarks</span></span>
 <span><span class="co">#&gt; * All quality metrics passed.</span></span>
 <span><span class="co">#&gt; * Procedure according to ASTM E3076-25.</span></span>
-<span><span class="co">#&gt; * The offset point was set to 15 % of the maximum y-value.</span></span>
+<span><span class="co">#&gt; * The offset point is 15 % of the maximum y-value above the first point</span></span>
+<span><span class="co">#&gt;   exceeding 5 %.</span></span>
 <span><span class="co">#&gt; * Analyzed with R-package sdarr, version 0.10.0.</span></span></code></pre></div>
 </div>
 <div class="section level3">
@@ -225,76 +226,22 @@ It allows for automated and objective linear-fitting of mechanical test-data. Se
 <span><span class="co">#&gt; [1] "MPa"</span></span></code></pre></div>
 </div>
 <div class="section level3">
-<h3 id="random-sub-sampling-modification-of-the-sdar-algorithm">Random sub-sampling modification of the SDAR-algorithm<a class="anchor" aria-label="anchor" href="#random-sub-sampling-modification-of-the-sdar-algorithm"></a>
-</h3>
-<p>A basic example of <code><a href="reference/sdar_lazy.html">sdar_lazy()</a></code>, a random sub-sampling modification of the SDAR-algorithm on a synthetic data set, which is based on the properties of aluminium (EN AW-6060-T66). A toe-region and a non-zero intercept are added to make the test data less boring (see above).</p>
-<p><code><a href="reference/sdar_lazy.html">sdar_lazy()</a></code> analyzes the data for the optimum size of the fitting region via random sub-sampling. It will give a small report as a message after finding the optimum fit. It should confirm the Young’s-modulus of 69 GPa and an intercept of 10 MPa. As the synthetic data set is noise-free (except for quantization-noise), only one random sub-sampling run would do.</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># set a random seed</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">50041180</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Analyze the test record</span></span>
-<span><span class="co"># (with enforced random sub-sampling)</span></span>
-<span><span class="va">Al_6060_T66.result_lazy</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/sdar_lazy.html">sdar_lazy</a></span><span class="op">(</span><span class="va">Al_6060_T66</span>,</span>
-<span>  x <span class="op">=</span> <span class="va">strain</span>, y <span class="op">=</span> <span class="va">stress</span>, plot <span class="op">=</span> <span class="cn">FALSE</span>, enforce_subsampling <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
-<span><span class="co">#&gt; Determination of Slope in the Linear Region of a Test Record:</span></span>
-<span><span class="co">#&gt; Random sub-sampling modification of the SDAR-algorithm</span></span>
-<span><span class="co">#&gt;   Random sub-sampling information:</span></span>
-<span><span class="co">#&gt;       142 points of 376 points in the normalized range were used.</span></span>
-<span><span class="co">#&gt;       0 % of the sub-samples passed the data quality checks.</span></span>
-<span><span class="co">#&gt;       100 % of the sub-samples passed the fit quality checks.</span></span>
-<span><span class="co">#&gt;       0 % of the sub-samples passed all quality checks.</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;   Data Quality Metric: Digital Resolution</span></span>
-<span><span class="co">#&gt;     x</span></span>
-<span><span class="co">#&gt;       Relative x-Resolution:   0.916666666666667</span></span>
-<span><span class="co">#&gt;       Resolution (in bits):    12</span></span>
-<span><span class="co">#&gt;       --&gt; pass</span></span>
-<span><span class="co">#&gt;     y</span></span>
-<span><span class="co">#&gt;       Relative y-Resolution:   0.916666666666667</span></span>
-<span><span class="co">#&gt;       Resolution (in bits):    12</span></span>
-<span><span class="co">#&gt;       --&gt; pass</span></span>
-<span><span class="co">#&gt;   Data Quality Metric: Noise</span></span>
-<span><span class="co">#&gt;     x</span></span>
-<span><span class="co">#&gt;       Relative x-Noise:        1.10082740397172e-14</span></span>
-<span><span class="co">#&gt;       --&gt; pass</span></span>
-<span><span class="co">#&gt;     y</span></span>
-<span><span class="co">#&gt;       Relative y-Noise:        0.0713471822005224</span></span>
-<span><span class="co">#&gt;       --&gt; pass</span></span>
-<span><span class="co">#&gt;   Fit Quality Metric: Curvature</span></span>
-<span><span class="co">#&gt;     1st Quartile</span></span>
-<span><span class="co">#&gt;       Relative Residual Slope: 0.00337996036307741</span></span>
-<span><span class="co">#&gt;       Number of Points:        42</span></span>
-<span><span class="co">#&gt;       --&gt; pass</span></span>
-<span><span class="co">#&gt;     4th Quartile</span></span>
-<span><span class="co">#&gt;       Relative Residual Slope: -0.00589927487367388</span></span>
-<span><span class="co">#&gt;       Number of Points:        42</span></span>
-<span><span class="co">#&gt;       --&gt; pass</span></span>
-<span><span class="co">#&gt;   Fit Quality Metric: Fit Range</span></span>
-<span><span class="co">#&gt;       relative fit range:      0.843666899930021</span></span>
-<span><span class="co">#&gt;       --&gt; pass</span></span>
-<span><span class="co">#&gt;   Un-normalized fit</span></span>
-<span><span class="co">#&gt;       Final Slope:             68997.4859030882 MPa</span></span>
-<span><span class="co">#&gt;       True Intercept:          10.001092943494 MPa</span></span>
-<span><span class="co">#&gt;       y-Range:                 24.8293963254593 MPa - 81.0892388451444 MPa</span></span></code></pre></div>
-</div>
-<div class="section level3">
 <h3 id="plot-functions">Plot Functions<a class="anchor" aria-label="anchor" href="#plot-functions"></a>
 </h3>
-<p><code><a href="reference/sdar.html">sdar()</a></code> and <code><a href="reference/sdar_lazy.html">sdar_lazy()</a></code> will create diagnostic plots throughout calculations, which will only be shown when requested (i.e. set <code>plot = TRUE</code> for showing a plot of the final fit, or <code>plot.all = TRUE</code> for showing all additional diagnostic plots). To have a plot drawn later, you can call the provided plot-function from the results.</p>
+<p><code><a href="reference/sdar.html">sdar()</a></code> and <code><a href="reference/sdar_downsample.html">sdar_downsample()</a></code> will create diagnostic plots throughout calculations, which will only be shown when requested (i.e. set <code>plot = TRUE</code> for showing a plot of the final fit, or <code>plot.all = TRUE</code> for showing all additional diagnostic plots). To have a plot drawn later, you can call the provided plot-function from the results.</p>
 <p>Use <code><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot()</a></code> to get any of these plots as a <a href="https://ggplot2.tidyverse.org/" class="external-link">ggplot2-graphic</a>, e.g. <code>plotly::ggplotly(autoplot(result))</code> for an interactive plot. For full control, tap the environment of the plot-functions, which are <a href="https://github.com/r-lib/carrier" class="external-link">crated</a>.</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># show plot of final fit using the plot function from the result (see above)</span></span>
-<span><span class="va">Al_6060_T66.result_lazy</span><span class="op">$</span><span class="va">plots</span><span class="op">$</span><span class="fu">final.fit</span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<span><span class="va">Al_6060_T66.result</span><span class="op">$</span><span class="va">plots</span><span class="op">$</span><span class="fu">final.fit</span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <p><img src="reference/figures/README-example-plot-fun-1.png" width="100%"></p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># satisfy pipe addiction...</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://magrittr.tidyverse.org" class="external-link">magrittr</a></span><span class="op">)</span></span>
 <span><span class="co"># make nice and shiny graphics with ggplot2...</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org" class="external-link">ggplot2</a></span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># plot the final fit using ggplot2</span></span>
-<span><span class="va">Al_6060_T66.result_lazy</span> <span class="op"><a href="reference/pipe.html">%&gt;%</a></span> <span class="op">{</span></span>
+<span><span class="va">Al_6060_T66.result</span> <span class="op"><a href="reference/pipe.html">%&gt;%</a></span> <span class="op">{</span></span>
 <span>  </span>
 <span>  <span class="co"># tap the environment of the crated plot-function</span></span>
 <span>  <span class="va">plot.env</span> <span class="op">&lt;-</span> <span class="fu">rlang</span><span class="fu">::</span><span class="fu"><a href="https://rlang.r-lib.org/reference/fn_env.html" class="external-link">fn_env</a></span><span class="op">(</span><span class="va">.</span><span class="op">$</span><span class="va">plots</span><span class="op">$</span><span class="va">final.fit</span><span class="op">)</span></span>
@@ -314,7 +261,7 @@ It allows for automated and objective linear-fitting of mechanical test-data. Se
 <span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html" class="external-link">geom_line</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html" class="external-link">geom_line</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">plot.data</span> <span class="op"><a href="reference/pipe.html">%&gt;%</a></span></span>
 <span>                <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">y.fit</span> <span class="op">&lt;=</span> <span class="va">plot.y.data.max</span><span class="op">)</span>,</span>
-<span>              <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">x.data</span>, y <span class="op">=</span> <span class="va">y.fit</span>, color <span class="op">=</span> <span class="st">"fit (sdar_lazy)"</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>              <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">x.data</span>, y <span class="op">=</span> <span class="va">y.fit</span>, color <span class="op">=</span> <span class="st">"fit (sdar)"</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_abline.html" class="external-link">geom_hline</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>color <span class="op">=</span> <span class="st">"fit range"</span>,</span>
 <span>                   yintercept <span class="op">=</span> <span class="va">plot.y.lowerBound</span><span class="op">)</span>,</span>
 <span>               linetype <span class="op">=</span> <span class="st">"dashed"</span>, show.legend <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">+</span></span>
@@ -325,7 +272,7 @@ It allows for automated and objective linear-fitting of mechanical test-data. Se
 <span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>title <span class="op">=</span> <span class="va">plot.main</span>,</span>
 <span>         x <span class="op">=</span> <span class="va">plot.xlab</span>,</span>
 <span>         y <span class="op">=</span> <span class="va">plot.ylab</span>,</span>
-<span>         caption <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"Result of the random sub-sampling SDAR-algorithm:"</span>,</span>
+<span>         caption <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"Result of the SDAR-algorithm:"</span>,</span>
 <span>                          <span class="st">"\n\nFinal Slope: "</span>,</span>
 <span>                          <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">.</span><span class="op">$</span><span class="va">sdar</span><span class="op">$</span><span class="va">finalSlope</span> <span class="op">/</span> <span class="fl">1000</span>, <span class="fl">1</span><span class="op">)</span>, <span class="st">" GPa"</span>,</span>
 <span>                          <span class="st">"\nTrue Intercept: "</span>,</span>
