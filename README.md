@@ -300,8 +300,8 @@ Please cite sdarr when you use it for a publication:
 This DOI represents all versions and resolves to the latest one. Every
 version also has its own DOI. Use it to refer to the version used for an
 analysis,
-e.g. [10.5281/zenodo.25680997](https://doi.org/10.5281/zenodo.25680997)
-for version 0.10.0.
+e.g. [10.5281/zenodo.25685816](https://doi.org/10.5281/zenodo.25685816)
+for version 0.10.1.
 
 # Acknowledgements
 
