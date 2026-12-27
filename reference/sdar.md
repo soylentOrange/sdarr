@@ -192,7 +192,7 @@ result <- sdar(Al_6060_T66, strain, stress)
 #>       --> pass
 #>   Fit Quality Metric: Curvature
 #>     1st Quartile
-#>       Relative Residual Slope: -0.000897641788074078
+#>       Relative Residual Slope: -0.000897641788074076
 #>       Number of Points:        12
 #>       --> pass
 #>     4th Quartile
