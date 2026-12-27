@@ -112,7 +112,7 @@ test_that("search is accurate for data without noise", {
 
 test_that("longest window is used for an exact line", {
   x <- seq(0, 1, length.out = 500)
-  y <- ifelse(x < 0.5, x, 0.5 + 0.2 * (x - 0.5))
+  y <- ifelse(x < 0.5, x, 0.5 + 0.4 * (x - 0.5) / (1 + x))
   last <- sum(x < 0.5)
   for (n.grid in list(NULL, 100)) {
     found <- search_windows(x, y, minimum_window(500), n.grid)
