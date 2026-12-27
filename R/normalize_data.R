@@ -79,6 +79,30 @@ find_offset_point <- function(x.data, y.data, raise_offset_times = 0) {
   )
 }
 
+#' Check that y increases with x at the beginning of the test record
+#'
+#' @description
+#' The method assumes a linear region early in the test record (chapter 1.1 in ASTM E3076).
+#' A negative slope is found for negative x-values or when the data are in reversed order.
+#' Only the points between 10 % and 30 % of the maximum are used, and only up to the
+#' maximum, as unloading or failure might follow.
+#'
+#' @param x.data,y.data shifted data
+#' @noRd
+check_initial_slope <- function(x.data, y.data) {
+  y.max <- max(y.data)
+  used <- seq_len(which.max(y.data))
+  used <- used[y.data[used] >= 0.1 * y.max & y.data[used] <= 0.3 * y.max]
+  if (length(used) > 1 && stats::cov(x.data[used], y.data[used]) < 0) {
+    stop("Data is unfit for processing: x-values decrease while y-values increase at the ",
+      "beginning of the test record. Check the order of the data points, and use ",
+      "positive values for compression tests.",
+      call. = FALSE
+    )
+  }
+  invisible(NULL)
+}
+
 #' Find the tangency point (chapters 6.2.2 to 6.2.4 in ASTM E3076)
 #'
 #' @param x.data,y.data shifted data
@@ -97,6 +121,7 @@ find_tangency_point <- function(x.data, y.data, raise_offset_times = 0,
       call. = FALSE
     )
   }
+  if (raise_offset_times == 0) check_initial_slope(x.data, y.data)
   offset <- find_offset_point(x.data, y.data, raise_offset_times)
   x.offset <- offset$x
   y.offset <- offset$y

@@ -405,7 +405,7 @@ synthesize_record <- function(slope, yield.y, yield.xp, exponent, ultimate.y,
 
   # set labels and names
   result %>%
-    labelled::set_variable_labels(
+    set_units(
       .labels = list("strain" = x.unit, "stress" = y.unit)) %>%
     magrittr::set_names(c(x.name, y.name))
 }
