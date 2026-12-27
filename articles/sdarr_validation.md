@@ -1,13 +1,17 @@
 # Validation against Reference Data Set
 
-Though no exhaustive validation has been conducted, the Reference Data
-Set *E3076-DS1(2018) File 01* mentioned in [ASTM
+The Reference Data Set *E3076-DS1(2018) File 01* mentioned in [ASTM
 E3076-18](https://doi.org/10.1520/E3076-18) as *…available for download
 from ASTM…* has been used to check the results of this implementation.
 The Reference Data Set *E3076-DS1(2018) File 01* was also analyzed as
 benchmark in [NIST Technical Note 2050 by E.
 Lucon](https://doi.org/10.6028/NIST.TN.2050) with minor differences to
 the expected results listed in the standard.
+
+Further data sets are used in [Validation with the ASTM Round Robin Data
+Sets](https://soylentorange.github.io/sdarr/articles/round_robin_validation.md)
+and [Validation with the TENSTAND
+Datafiles](https://soylentorange.github.io/sdarr/articles/tenstand_validation.md).
 
 ### Reference Data Set
 
@@ -111,7 +115,7 @@ sdar_report(sdar_result, specimen = "File 01")
 #> * Procedure according to ASTM E3076-18.
 #> * The offset point is 15 % of the maximum y-value above the first point
 #>   exceeding 5 %.
-#> * Analyzed with R-package sdarr, version 0.10.0.
+#> * Analyzed with R-package sdarr, version 0.10.1.
 ```
 
 ### Validation Result of the standard SDAR-algorithm (sdar)
@@ -192,7 +196,7 @@ sdar_report(sdar_result.2025, specimen = "File 01")
 #> * Procedure according to ASTM E3076-25.
 #> * The offset point is 15 % of the maximum y-value above the first point
 #>   exceeding 5 %.
-#> * Analyzed with R-package sdarr, version 0.10.0.
+#> * Analyzed with R-package sdarr, version 0.10.1.
 ```
 
 The relative resolution of 0.917 (12 bits) for x and y is identical to
@@ -289,14 +293,14 @@ which evaluates all possible windows, is used as reference for
 
 | Resolution (multiple) | Function | Points in search range | Time (in s) | Slope (in kN/mm) | Max. deviation from sdar() (in %) | Identical to sdar() |
 |:--:|:---|:--:|:--:|:--:|:--:|:--:|
-| 2 | sdar | 443 | 0.018 | 331.41 | 0.000 | 10 of 10 |
-| 2 | sdar_downsample | 443 | 0.022 | 331.41 | 0.000 | 10 of 10 |
+| 2 | sdar | 443 | 0.019 | 331.41 | 0.000 | 10 of 10 |
+| 2 | sdar_downsample | 443 | 0.024 | 331.41 | 0.000 | 10 of 10 |
 | 5 | sdar | 1101 | 0.030 | 331.51 | 0.000 | 10 of 10 |
-| 5 | sdar_downsample | 1101 | 0.023 | 331.51 | 0.000 | 10 of 10 |
-| 10 | sdar | 2214 | 0.081 | 331.55 | 0.000 | 10 of 10 |
-| 10 | sdar_downsample | 2214 | 0.025 | 331.55 | 0.000 | 10 of 10 |
-| 20 | sdar | 4372 | 0.222 | 331.62 | 0.000 | 10 of 10 |
-| 20 | sdar_downsample | 4372 | 0.028 | 331.62 | 0.000 | 10 of 10 |
+| 5 | sdar_downsample | 1101 | 0.025 | 331.51 | 0.000 | 10 of 10 |
+| 10 | sdar | 2214 | 0.088 | 331.55 | 0.000 | 10 of 10 |
+| 10 | sdar_downsample | 2214 | 0.026 | 331.55 | 0.000 | 10 of 10 |
+| 20 | sdar | 4372 | 0.262 | 331.62 | 0.000 | 10 of 10 |
+| 20 | sdar_downsample | 4372 | 0.031 | 331.62 | 0.000 | 10 of 10 |
 
 Table 3: Speed and accuracy for the up-sampled Reference Data Set (mean
 of 10 realizations) {.table .table .table-striped
@@ -358,8 +362,8 @@ beginning of the curvature. The slope is underestimated in this case.
 Using the parameter `smooth`, the fit range is searched on smoothed data
 (moving average of x and y). The final linear regression and all quality
 metrics always use the original data, so excessive noise is still
-detected. Smoothing is not part of ASTM E3076-18 and thus is switched
-off by default.
+detected. Smoothing is not part of ASTM E3076 and thus is switched off
+by default.
 
 | Points in search range | Relative y-noise | Points for smoothing | Mean deviation, smooth = 0 (in %) | Mean deviation, smooth = “auto” (in %) | RMSE, smooth = 0 (in %) | RMSE, smooth = “auto” (in %) |
 |:--:|:--:|:--:|:--:|:--:|:--:|:--:|
@@ -383,113 +387,31 @@ with a slope of 69 GPa, 40 test records each) {.table .table
 A relative noise above 1 fails the data quality check of ASTM E3076,
 whether smoothing is used or not.
 
-## Data Sets of the ASTM Round Robin
+## Conclusion
 
-Two analytical round robins were conducted by ASTM when developing the
-standard, see [Graham and Maciejewski
-(2025)](https://doi.org/10.1520/STP165420240006). Eight synthetic data
-sets were created from an initial data set, e.g. by adding noise,
-lowering the resolution, or reducing the fit range. They were also
-analyzed in [NIST Technical Note 2050 by E.
-Lucon](https://doi.org/10.6028/NIST.TN.2050), using a spreadsheet and
-the published version of the standard. The data sets are available for
-download with
-[pySDAR](https://sourceforge.net/projects/pysdar/files/ValidationData/),
-an implementation by the Naval Nuclear Laboratory. As no license is
-stated, they are not part of this package and this article shows the
-results only.
+- **Slope and quality metrics:** the results of
+  [`sdar()`](https://soylentorange.github.io/sdarr/reference/sdar.md)
+  for the Reference Data Set are practically identical to the results
+  listed in [ASTM E3076-18](https://doi.org/10.1520/E3076-18), [ASTM
+  E3076-25](https://doi.org/10.1520/E3076-25), and in [NIST Technical
+  Note 2050 by E. Lucon](https://doi.org/10.6028/NIST.TN.2050). Both of
+  the editions give the same slope.
+- **Sub-sampling:**
+  [`sdar_downsample()`](https://soylentorange.github.io/sdarr/reference/sdar_downsample.md)
+  finds the same fit as
+  [`sdar()`](https://soylentorange.github.io/sdarr/reference/sdar.md)
+  for the Reference Data Set and for 40 of 40 up-sampled test records
+  with noise.
+- **Noisy data:** the slope is underestimated for noisy data, even for a
+  relative noise below the limit of the standard. Searching the fit
+  range on smoothed data (`smooth = "auto"`) reduces this error.
 
-``` r
-
-# SDARR_ROUND_ROBIN is the folder with the files SDARrr-1.csv to SDARrr-8.csv
-files <- file.path(Sys.getenv("SDARR_ROUND_ROBIN"), paste0("SDARrr-", 1:8, ".csv"))
-
-round_robin <- do.call(rbind, lapply(files, function(file) {
-  result <- sdar(read.csv(file), X, Y, verbose = FALSE, plot = FALSE)
-  resolution <- result$Data_Quality_Metrics$digitalResolution
-  noise <- result$Data_Quality_Metrics$Noise
-  curvature <- result$Fit_Quality_Metrics$Curvature
-  range <- result$Fit_Quality_Metrics$Fit_range
-  failed <- c(
-    "x-resolution" = !resolution$x$passed.check, "y-resolution" = !resolution$y$passed.check,
-    "x-noise" = !noise$x$passed.check, "y-noise" = !noise$y$passed.check,
-    "curvature (1st quartile)" = !curvature$first_quartile$passed.check,
-    "curvature (4th quartile)" = !curvature$fourth_quartile$passed.check,
-    "fit range" = !range$passed.check
-  )
-  data.frame(
-    "slope" = as.numeric(result$sdar$finalSlope),
-    "intercept" = as.numeric(result$sdar$trueIntercept),
-    "points" = as.numeric(result$sdar$Num.Obs.fit),
-    "failed" = paste(names(failed)[failed], collapse = ", ")
-  )
-}))
-```
-
-The results are given in table 6. The slopes of
-[`sdar()`](https://soylentorange.github.io/sdarr/reference/sdar.md) and
-pySDAR (version 2.0.2) are identical for all of the data sets. The
-slopes found by NIST are identical as well (within the rounding of the
-published values), except for data set 4 with a difference of 0.19%: the
-optimum fit has the minimum number of points, i.e. 20% of the 197 points
-in the search range, which is rounded up to 40 by
-[`sdar()`](https://soylentorange.github.io/sdarr/reference/sdar.md) and
-pySDAR, but seems to be rounded down to 39 by NIST. The slopes published
-by [Kozar (2025)](https://doi.org/10.1520/STP165420240028) for a literal
-implementation of the standard agree within the four digits given,
-including data set 4. Only data set 8 differs by 0.11%, while pySDAR and
-NIST agree with
-[`sdar()`](https://soylentorange.github.io/sdarr/reference/sdar.md). The
-slope of
-[`sdar()`](https://soylentorange.github.io/sdarr/reference/sdar.md)
-differs by up to 0.14% from the mean value of the participants of the
-round robin, who used an earlier version of the algorithm.
-
-| Data set | Description | Round robin (mean) | NIST | pySDAR | sdar() | Points in fit range | Failed quality checks of sdar() |
-|:--:|:---|---:|---:|---:|---:|---:|:---|
-| 1 | small amount of noise | 56267.3 | 56264.6 | 56264.6 | 56264.6 | 45 | none |
-| 2 | increased initial curvature | 120.911 | 120.835 | 120.835 | 120.835 | 144 | none |
-| 3 | increased sampling rate | 128.603 | 128.472 | 128.472 | 128.472 | 836 | none |
-| 4 | reduced fit range | 97339.3 | 97660.3 | 97475.0 | 97475.0 | 40 | curvature (1st quartile), fit range |
-| 5 | y-noise | 55537.7 | 55486.8 | 55486.8 | 55486.8 | 57 | y-noise, curvature (1st quartile), curvature (4th quartile) |
-| 6 | low y-resolution | 15589.9 | 15611.2 | 15611.2 | 15611.2 | 156 | y-resolution, y-noise |
-| 7 | x-noise and gradual change of slope | 13812.3 | 13804.2 | 13804.2 | 13804.2 | 725 | x-noise, curvature (4th quartile) |
-| 8 | low x-resolution | 15722.8 | 15702.0 | 15702.0 | 15702.0 | 152 | x-resolution, x-noise |
-
-Table 6: Slope for the data sets of the ASTM round robin {.table .table
-.table-striped style="margin-left: auto; margin-right: auto;"}
-
-The quality checks fail for 5 of the 8 data sets. These are the data
-sets with a higher level of noise, a low resolution, or a reduced fit
-range. Data set 1 only has a small amount of noise and passes the
-checks.
-
-pySDAR 2.0.2 uses the rules of ASTM E3076-18. With `edition = "2018"`,
-[`sdar()`](https://soylentorange.github.io/sdarr/reference/sdar.md)
-gives the same values for all of the quality metrics, but the check of
-the digital resolution differs for the data sets 2, 5, and 7. Section
-6.5.6 of this edition allows two interpretations: pySDAR rejects these
-data sets, as the relative resolution is greater than 1.
-[`sdar()`](https://soylentorange.github.io/sdarr/reference/sdar.md) also
-takes the additional condition into account, i.e. more than 25% of the
-values in the most frequent bin or in the zeroth bin, which is not met
-by these data sets. They are rated as acceptable in table 3 of NIST
-Technical Note 2050 as well, and also pass the check of ASTM E3076-25.
-All of the other checks give the same results.
-
-## Conclusions
-
-Even though this is more a benchmarking than a *real* validation, the
-results of
-[`sdar()`](https://soylentorange.github.io/sdarr/reference/sdar.md) are
-practically identical to the results listed in [ASTM
-E3076-18](https://doi.org/10.1520/E3076-18), [ASTM
-E3076-25](https://doi.org/10.1520/E3076-25), and in [NIST Technical Note
-2050 by E. Lucon](https://doi.org/10.6028/NIST.TN.2050). This also holds
-for the eight data sets of the ASTM round robin. The deterministic
-sub-sampling modification used in
-[`sdar_downsample()`](https://soylentorange.github.io/sdarr/reference/sdar_downsample.md)
-gives the same results.
+A single data set is not sufficient for a validation. The eight data
+sets of the ASTM round robin confirm the results, see [Validation with
+the ASTM Round Robin Data
+Sets](https://soylentorange.github.io/sdarr/articles/round_robin_validation.md).
+Test records of real materials are used in [Validation with the TENSTAND
+Datafiles](https://soylentorange.github.io/sdarr/articles/tenstand_validation.md).
 
 ### Final Remark
 

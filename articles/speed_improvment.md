@@ -55,6 +55,10 @@ calculated by eq. (2) for promising windows only. With eq. (3), the
 exact residual of every window is obtained directly from the sums, so
 neither an estimate nor a threshold is required.
 
+The residuals of data without noise, e.g. from simulations, are smaller
+than the round-off of eq. (3). In this case, the search is repeated with
+the deviations from the line found by the first search.
+
 Table 1 compares the processing time for finding the optimum fit. The
 single loop method, i.e. the fastest of the methods with identical
 results, was implemented in Python from the description in the paper.
@@ -99,14 +103,14 @@ and in table 2.
 
 | Points in search range | Number of windows | Function | Time (in s) | Slope (in GPa) | Deviation from sdar() (in %) |
 |:--:|---:|:---|:--:|:--:|:--:|
-| 95 | 3,003 | sdar() | 0.014 | 68.999 | 0.0000 |
-| 95 | 3,003 | sdar_downsample() | 0.015 | 68.999 | 0.0000 |
-| 376 | 45,451 | sdar() | 0.017 | 68.998 | 0.0000 |
-| 376 | 45,451 | sdar_downsample() | 0.021 | 68.998 | 0.0000 |
-| 1499 | 720,600 | sdar() | 0.042 | 68.998 | 0.0000 |
-| 1499 | 720,600 | sdar_downsample() | 0.027 | 68.998 | 0.0000 |
-| 6001 | 11,527,201 | sdar() | 0.339 | 68.998 | 0.0000 |
-| 6001 | 11,527,201 | sdar_downsample() | 0.067 | 68.998 | 0.0000 |
+| 95 | 3,003 | sdar() | 0.016 | 68.999 | 0.0000 |
+| 95 | 3,003 | sdar_downsample() | 0.016 | 68.999 | 0.0000 |
+| 376 | 45,451 | sdar() | 0.018 | 68.998 | 0.0000 |
+| 376 | 45,451 | sdar_downsample() | 0.025 | 68.998 | 0.0000 |
+| 1499 | 720,600 | sdar() | 0.048 | 68.998 | 0.0000 |
+| 1499 | 720,600 | sdar_downsample() | 0.030 | 68.998 | 0.0000 |
+| 6001 | 11,527,201 | sdar() | 0.394 | 68.998 | 0.0000 |
+| 6001 | 11,527,201 | sdar_downsample() | 0.065 | 68.998 | 0.0000 |
 
 Table 2: Processing time and resulting slope {.table .table
 .table-striped style="margin-left: auto; margin-right: auto;"}

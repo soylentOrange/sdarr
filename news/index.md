@@ -1,5 +1,16 @@
 # Changelog
 
+## sdarr 0.10.1
+
+- Fixed the fit range for data without noise, e.g. from simulations: the
+  residuals were smaller than the round-off of the calculation, so that
+  a range shorter than the optimum could be found. The search is
+  repeated with a higher accuracy in this case. The slope was not
+  affected. Results for measured data do not change.
+- An exact line gives no unique optimum. The longest range is used now.
+- Added an article on the validation with the ASTM round robin data sets
+  and a comparison with pySDAR to the article on the TENSTAND datafiles.
+
 ## sdarr 0.10.0
 
 ### Breaking changes

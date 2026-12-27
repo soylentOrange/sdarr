@@ -58,8 +58,12 @@ using
   exponent only (`interval.exponent = c(0.25, 4)`, i.e. 0.05% to 0.8%).
 
 The yield point by the conventional offset method is given for
-comparison. Files 13 and 53 show an upper and lower yield point. As
-there is no agreed proof strength, only the slope is compared.
+comparison. The slopes are also compared to
+[pySDAR](https://sourceforge.net/projects/pysdar/) (version 2.0.2), an
+implementation by the Naval Nuclear Laboratory according to ASTM
+E3076-18 \[[3](#references)\]. Files 13 and 53 show an upper and lower
+yield point. As there is no agreed proof strength, only the slope is
+compared.
 
 ``` r
 
@@ -102,23 +106,23 @@ results <- do.call(rbind, lapply(files, evaluate))
 The slope is within the agreed range for 14 of 15 files, see table 1.
 The largest deviation from the agreed range is 0.08%.
 
-| File | Material | Agreed (in GPa) | Slope (in GPa) | Quality checks |
-|:---|:---|---:|---:|:---|
-| 01 | Nimonic 75, CRM 661 | 200.8 - 216.5 | 209.1 | passed |
-| 06 | Nimonic 75, CRM 661 | 182.7 - 195.8 | 186.9 | failed |
-| 10 | 13% Mn steel | 180.6 - 184.0 | 182.1 | passed |
-| 13 | S355 structural steel | 221.0 - 228.8 | 227.2 | passed |
-| 17 | 316L stainless steel | 189.8 - 202.3 | 191.0 | passed |
-| 22 | Tin coated packaging steel | 198.7 - 207.3 | 200.5 | failed |
-| 30 | Sheet steel DX56 | 195.0 - 207.4 | 195.2 | failed |
-| 38 | Aluminum sheet AA5182, hard | 68.1 - 69.3 | 69.2 | failed |
-| 42 | Aluminum sheet AA1050, soft | 68.7 - 72.0 | 71.6 | failed |
-| 46 | Aluminum sheet AA5182, soft | 68.7 - 70.0 | 70.1 | failed |
-| 50 | Sheet steel DX56 | 162.2 - 165.3 | 163.6 | failed |
-| 53 | Sheet steel ZStE | 198.7 - 208.9 | 204.1 | failed |
-| 57 | Synthetic, no noise | 207.5 - 208.0 | 207.5 | failed |
-| 61 | Synthetic, 0.5% noise | 201.6 - 211.5 | 206.4 | failed |
-| 63 | Synthetic, 1% noise | 203.0 - 211.6 | 204.9 | failed |
+| File | Material | Agreed (in GPa) | pySDAR (in GPa) | sdarr (in GPa) | Quality checks |
+|:---|:---|---:|---:|---:|:---|
+| 01 | Nimonic 75, CRM 661 | 200.8 - 216.5 | 209.1 | 209.1 | passed |
+| 06 | Nimonic 75, CRM 661 | 182.7 - 195.8 | 186.9 | 186.9 | failed |
+| 10 | 13% Mn steel | 180.6 - 184.0 | 182.1 | 182.1 | passed |
+| 13 | S355 structural steel | 221.0 - 228.8 | 227.2 | 227.2 | passed |
+| 17 | 316L stainless steel | 189.8 - 202.3 | 191.0 | 191.0 | passed |
+| 22 | Tin coated packaging steel | 198.7 - 207.3 | 200.5 | 200.5 | failed |
+| 30 | Sheet steel DX56 | 195.0 - 207.4 | 195.2 | 195.2 | failed |
+| 38 | Aluminum sheet AA5182, hard | 68.1 - 69.3 | 69.2 | 69.2 | failed |
+| 42 | Aluminum sheet AA1050, soft | 68.7 - 72.0 | 71.6 | 71.6 | failed |
+| 46 | Aluminum sheet AA5182, soft | 68.7 - 70.0 | 70.1 | 70.1 | failed |
+| 50 | Sheet steel DX56 | 162.2 - 165.3 | 163.6 | 163.6 | failed |
+| 53 | Sheet steel ZStE | 198.7 - 208.9 | 204.1 | 204.1 | failed |
+| 57 | Synthetic, no noise | 207.5 - 208.0 | 207.5 | 207.5 | failed |
+| 61 | Synthetic, 0.5% noise | 201.6 - 211.5 | 206.4 | 206.4 | failed |
+| 63 | Synthetic, 1% noise | 203.0 - 211.6 | 204.9 | 204.9 | failed |
 
 Table 1: Slope of the linear region {.table .table .table-striped
 style="margin-left: auto; margin-right: auto;"}
@@ -127,6 +131,16 @@ The quality checks of ASTM E3076-25 fail for 11 of 15 files, i.e. the
 test records do not fulfill the requirements of this standard for the
 determination of the slope. The agreed ranges are wide, as the results
 of the laboratories differed as well.
+
+The slopes of
+[`sdar()`](https://soylentorange.github.io/sdarr/reference/sdar.md) and
+pySDAR are identical for all of the files, and the same files pass all
+of the quality checks. For files 61 and 63, pySDAR also rejects the
+digital resolution of the stress, while
+[`sdar()`](https://soylentorange.github.io/sdarr/reference/sdar.md) with
+`edition = "2018"` accepts it. The edition of 2018 allows two
+interpretations, see the [validation with the round robin data
+sets](https://soylentorange.github.io/sdarr/articles/round_robin_validation.md).
 
 ### Yield Point
 
@@ -200,6 +214,24 @@ within this range.
 [`fit_ramberg_osgood()`](https://soylentorange.github.io/sdarr/reference/fit_ramberg_osgood.md)
 gives a warning in this case.
 
+## Conclusion
+
+- **Slope:** the slope of
+  [`sdar()`](https://soylentorange.github.io/sdarr/reference/sdar.md) is
+  within the agreed range for 14 of 15 files. The largest deviation from
+  this range is 0.08%. However, only 4 files pass all of the quality
+  checks of ASTM E3076-25. The other test records do not fulfill the
+  requirements of the standard, so always consider the quality checks.
+  The slopes are identical to the slopes of pySDAR for all of the files.
+- **Yield point:** the offset method and Ramberg-Osgood fitting give
+  similar results for the real tensile tests: they deviate from the
+  agreed range by up to 0.02% and 0.06%, respectively. For noisy data,
+  Ramberg-Osgood fitting is more accurate: it deviates by up to 0.85%
+  from the value of the synthetic curve without noise, compared to 3.06%
+  for the offset method.
+- **Exponent:** the exponent depends on the range of plastic strain used
+  for fitting. It is only comparable, when the same range is used.
+
 ## References
 
 1.  Lord, J., Loveday, M., Rides, M., & McEnteggart, I. (2005). TENSTAND
@@ -209,3 +241,6 @@ gives a warning in this case.
 2.  Standard Practice for Determination of the Slope in the Linear
     Region of a Test Record (ASTM E3076-25). (2025). [doi:
     10.1520/E3076-25](https://doi.org/10.1520/E3076-25)
+3.  Standard Practice for Determination of the Slope in the Linear
+    Region of a Test Record (ASTM E3076-18). (2018). [doi:
+    10.1520/E3076-18](https://doi.org/10.1520/E3076-18)
