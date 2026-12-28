@@ -193,26 +193,83 @@ Al_6060_T66.true <- fit_ramberg_osgood(Al_6060_T66, strain, stress,
 Al_6060_T66.true$ramberg_osgood[c("slope", "yield.y", "exponent", "definition")]
 ```
 
-To define a multilinear isotropic hardening, a table of plastic strain vs. true stress is required next to Young's modulus. It can be created from the fitted curve in engineering values, see table 2.
+To define a multilinear isotropic hardening, a table of plastic strain vs. true stress is required next to Young's modulus. It can be created from the fitted curve in engineering values, see table 2. The points are spaced evenly on the logarithmic scale of the plastic strain, as the curvature is the highest at the onset of yielding.
 
 ```{r tensile-fea}
-# Young's modulus in terms of true values
+# results of the fit in engineering values, Young's modulus in terms of true values
+fit <- Al_6060_T66.result$ramberg_osgood[c("slope", "yield.y", "exponent")] |>
+  lapply(as.numeric)
 E.true <- as.numeric(Al_6060_T66.true$ramberg_osgood$slope)
 
-# engineering stress up to the maximum of the test record and fitted strain
-stress <- seq(0.6, 1.3, by = 0.1) * as.numeric(Al_6060_T66.result$ramberg_osgood$yield.y)
-strain <- Al_6060_T66.result$fun(stress)
+# engineering values, from a plastic strain of 0.001% to the maximum of the test record
+plastic.max <- 0.002 * (max(Al_6060_T66$stress) / fit$yield.y)^fit$exponent
+plastic <- exp(seq(log(1e-5), log(plastic.max), length.out = 15))
+stress <- fit$yield.y * (plastic / 0.002)^(1 / fit$exponent)
+strain <- stress / fit$slope + plastic
 
+# true stress and strain, the first point defines the onset of yielding
 material <- engineering_to_true(strain, stress)
 material$plastic.strain <- material$strain - material$stress / E.true
+material$plastic.strain[1] <- 0
+material$total.strain <- material$plastic.strain + material$stress / E.true
 ```
 
 ```{r tensile-fea-table, echo = FALSE}
-data.frame("plastic" = sprintf("%.5f", pmax(material$plastic.strain, 0)),
+data.frame("plastic" = sprintf("%.6f", material$plastic.strain),
+           "total" = sprintf("%.6f", material$total.strain),
            "stress" = sprintf("%.1f", material$stress)) |>
-  show_table(align = c("r", "r"), col.names = c("Plastic strain", "True stress (in MPa)"),
-               caption = "Table 2: Tabular data for multilinear isotropic hardening")
+  show_table(align = c("r", "r", "r"),
+             col.names = c("Plastic strain", "Total strain", "True stress (in MPa)"),
+             caption = "Table 2: Tabular data for multilinear isotropic hardening")
 ```
+
+Most programs expect true stress together with either the plastic or the total strain (both logarithmic):
+
+| Program | Strain | Beginning of the table | Definition of the material |
+|:--------|:-------|:-----------------------|:---------------------------|
+| Ansys | plastic | onset of yielding at zero plastic strain | `TB,PLASTIC,,,,MISO`, or *Multilinear Isotropic Hardening* in Workbench |
+| Abaqus, CalculiX | plastic | onset of yielding at zero plastic strain | `*PLASTIC` |
+| Autodesk Inventor Nastran | total | origin, followed by the onset of yielding at a strain of stress / E | nonlinear material of the type *Plastic* |
+| Autodesk Fusion | total | origin, followed by the onset of yielding at a strain of stress / E | nonlinear material of the type *Plastic* |
+
+> **Important:** The yield stress required by these programs is the *first point of the table*, i.e. the end of the linear elastic range (here: `r sprintf("%.0f", material$stress[1])` MPa). It is not the yield point at 0.2% offset strain (here: `r sprintf("%.0f", fit$yield.y)` MPa). Otherwise, the smooth transition from elastic to plastic deformation gets lost and the stress is overestimated by up to 16% in this example.
+
+The commands for Ansys are created by the following lines. Units are N, mm, and MPa. Poisson's ratio is not available from the test record and has to be provided.
+
+```{r tensile-ansys}
+cat(
+  sprintf("MP,EX,1,%.0f", E.true),
+  "MP,PRXY,1,0.33",
+  sprintf("TB,PLASTIC,1,1,%d,MISO", nrow(material)),
+  sprintf("TBPT,DEFI,%.6f,%.1f", material$plastic.strain, material$stress),
+  sep = "\n"
+)
+```
+
+Abaqus and CalculiX share the same syntax and expect the stress first:
+
+```{r tensile-inp}
+cat(
+  "*MATERIAL, NAME=Al_6060_T66",
+  "*ELASTIC", sprintf("%.0f, 0.33", E.true),
+  "*PLASTIC", sprintf("%.1f, %.6f", material$stress, material$plastic.strain),
+  sep = "\n"
+)
+```
+
+For Inventor Nastran and Fusion, the strain at the onset of yielding [has to match](https://www.autodesk.com/support/technical/article/caas/sfdcarticles/sfdcarticles/How-to-enter-stress-strain-data-in-Nastran-to-look-like-provided-data.html) the initial yield stress divided by Young's modulus. Enter the first stress of the table as initial yield stress and use a csv-file or type in the values:
+
+```{r tensile-autodesk}
+rbind(0, material[c("total.strain", "stress")]) |> head(4)
+```
+
+The table was checked for CalculiX 2.24 by simulating the tensile test with a single element: the force deviates by less than 1% from the Ramberg-Osgood curve in engineering values. The input for the other programs follows their documentation and was not checked by a simulation. CalculiX and Abaqus also provide the Ramberg-Osgood equation as material model (`*DEFORMATION PLASTICITY`). It is not recommended here, as there is no elastic unloading and therefore no permanent deformation.
+
+Please note:
+
+* The conversion to true values is valid up to the maximum force only, as necking starts afterwards. The table should not exceed the range of the test record.
+* A single exponent may not describe the whole curve of a real material, see [above](#finding-yield-point-and-exponent). Compare the fitted curve with the test record, or use the test record itself to create the table.
+* The table describes isotropic hardening. It does not consider any dependence on the direction, the sign of the load, or the strain rate, as it is found e.g. in bone or polymers.
 
 > **Sidenote:** The Ramberg-Osgood equation can not describe a curve exactly in both, engineering and true values. When fitting true values, exponent and yield point depend on the `interval` used for fitting.
 
