@@ -104,13 +104,13 @@ and in table 2.
 | Points in search range | Number of windows | Function | Time (in s) | Slope (in GPa) | Deviation from sdar() (in %) |
 |:--:|---:|:---|:--:|:--:|:--:|
 | 95 | 3,003 | sdar() | 0.014 | 68.999 | 0.0000 |
-| 95 | 3,003 | sdar_downsample() | 0.014 | 68.999 | 0.0000 |
-| 376 | 45,451 | sdar() | 0.015 | 68.998 | 0.0000 |
-| 376 | 45,451 | sdar_downsample() | 0.018 | 68.998 | 0.0000 |
-| 1499 | 720,600 | sdar() | 0.041 | 68.998 | 0.0000 |
-| 1499 | 720,600 | sdar_downsample() | 0.023 | 68.998 | 0.0000 |
-| 6001 | 11,527,201 | sdar() | 0.395 | 68.998 | 0.0000 |
-| 6001 | 11,527,201 | sdar_downsample() | 0.042 | 68.998 | 0.0000 |
+| 95 | 3,003 | sdar_downsample() | 0.013 | 68.999 | 0.0000 |
+| 376 | 45,451 | sdar() | 0.016 | 68.998 | 0.0000 |
+| 376 | 45,451 | sdar_downsample() | 0.020 | 68.998 | 0.0000 |
+| 1499 | 720,600 | sdar() | 0.044 | 68.998 | 0.0000 |
+| 1499 | 720,600 | sdar_downsample() | 0.028 | 68.998 | 0.0000 |
+| 6001 | 11,527,201 | sdar() | 0.422 | 68.998 | 0.0000 |
+| 6001 | 11,527,201 | sdar_downsample() | 0.057 | 68.998 | 0.0000 |
 
 Table 2: Processing time and resulting slope {.table .table
 .table-striped style="margin-left: auto; margin-right: auto;"}

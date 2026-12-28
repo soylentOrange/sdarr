@@ -221,34 +221,170 @@ Al_6060_T66.true$ramberg_osgood[c("slope", "yield.y", "exponent", "definition")]
 
 To define a multilinear isotropic hardening, a table of plastic strain
 vs. true stress is required next to Young’s modulus. It can be created
-from the fitted curve in engineering values, see table 2.
+from the fitted curve in engineering values, see table 2. The points are
+spaced evenly on the logarithmic scale of the plastic strain, as the
+curvature is the highest at the onset of yielding.
 
 ``` r
 
-# Young's modulus in terms of true values
+# results of the fit in engineering values, Young's modulus in terms of true values
+fit <- Al_6060_T66.result$ramberg_osgood[c("slope", "yield.y", "exponent")] |>
+  lapply(as.numeric)
 E.true <- as.numeric(Al_6060_T66.true$ramberg_osgood$slope)
 
-# engineering stress up to the maximum of the test record and fitted strain
-stress <- seq(0.6, 1.3, by = 0.1) * as.numeric(Al_6060_T66.result$ramberg_osgood$yield.y)
-strain <- Al_6060_T66.result$fun(stress)
+# engineering values, from a plastic strain of 0.001% to the maximum of the test record
+plastic.max <- 0.002 * (max(Al_6060_T66$stress) / fit$yield.y)^fit$exponent
+plastic <- exp(seq(log(1e-5), log(plastic.max), length.out = 15))
+stress <- fit$yield.y * (plastic / 0.002)^(1 / fit$exponent)
+strain <- stress / fit$slope + plastic
 
+# true stress and strain, the first point defines the onset of yielding
 material <- engineering_to_true(strain, stress)
 material$plastic.strain <- material$strain - material$stress / E.true
+material$plastic.strain[1] <- 0
+material$total.strain <- material$plastic.strain + material$stress / E.true
 ```
 
-| Plastic strain | True stress (in MPa) |
-|---------------:|---------------------:|
-|        0.00000 |                 96.1 |
-|        0.00002 |                112.2 |
-|        0.00013 |                128.3 |
-|        0.00054 |                144.4 |
-|        0.00198 |                160.7 |
-|        0.00639 |                177.6 |
-|        0.01850 |                196.1 |
-|        0.04870 |                219.1 |
+| Plastic strain | Total strain | True stress (in MPa) |
+|---------------:|-------------:|---------------------:|
+|       0.000000 |     0.001508 |                104.1 |
+|       0.000018 |     0.001607 |                109.7 |
+|       0.000035 |     0.001708 |                115.5 |
+|       0.000067 |     0.001829 |                121.7 |
+|       0.000127 |     0.001983 |                128.2 |
+|       0.000241 |     0.002197 |                135.1 |
+|       0.000457 |     0.002518 |                142.3 |
+|       0.000865 |     0.003037 |                150.0 |
+|       0.001639 |     0.003929 |                158.1 |
+|       0.003102 |     0.005518 |                166.8 |
+|       0.005866 |     0.008418 |                176.3 |
+|       0.011076 |     0.013779 |                186.7 |
+|       0.020864 |     0.023740 |                198.6 |
+|       0.039131 |     0.042216 |                213.1 |
+|       0.072810 |     0.076172 |                232.2 |
 
 Table 2: Tabular data for multilinear isotropic hardening {.table .table
 .table-striped style="margin-left: auto; margin-right: auto;"}
+
+Most programs expect true stress together with either the plastic or the
+total strain (both logarithmic):
+
+| Program | Strain | Beginning of the table | Definition of the material |
+|:---|:---|:---|:---|
+| Ansys | plastic | onset of yielding at zero plastic strain | `TB,PLASTIC,,,,MISO`, or *Multilinear Isotropic Hardening* in Workbench |
+| Abaqus, CalculiX | plastic | onset of yielding at zero plastic strain | `*PLASTIC` |
+| Autodesk Inventor Nastran | total | origin, followed by the onset of yielding at a strain of stress / E | nonlinear material of the type *Plastic* |
+| Autodesk Fusion | total | origin, followed by the onset of yielding at a strain of stress / E | nonlinear material of the type *Plastic* |
+
+> **Important:** The yield stress required by these programs is the
+> *first point of the table*, i.e. the end of the linear elastic range
+> (here: 104 MPa). It is not the yield point at 0.2% offset strain
+> (here: 160 MPa). Otherwise, the smooth transition from elastic to
+> plastic deformation gets lost and the stress is overestimated by up to
+> 16% in this example.
+
+The commands for Ansys are created by the following lines. Units are N,
+mm, and MPa. Poisson’s ratio is not available from the test record and
+has to be provided.
+
+``` r
+
+cat(
+  sprintf("MP,EX,1,%.0f", E.true),
+  "MP,PRXY,1,0.33",
+  sprintf("TB,PLASTIC,1,1,%d,MISO", nrow(material)),
+  sprintf("TBPT,DEFI,%.6f,%.1f", material$plastic.strain, material$stress),
+  sep = "\n"
+)
+#> MP,EX,1,69061
+#> MP,PRXY,1,0.33
+#> TB,PLASTIC,1,1,15,MISO
+#> TBPT,DEFI,0.000000,104.1
+#> TBPT,DEFI,0.000018,109.7
+#> TBPT,DEFI,0.000035,115.5
+#> TBPT,DEFI,0.000067,121.7
+#> TBPT,DEFI,0.000127,128.2
+#> TBPT,DEFI,0.000241,135.1
+#> TBPT,DEFI,0.000457,142.3
+#> TBPT,DEFI,0.000865,150.0
+#> TBPT,DEFI,0.001639,158.1
+#> TBPT,DEFI,0.003102,166.8
+#> TBPT,DEFI,0.005866,176.3
+#> TBPT,DEFI,0.011076,186.7
+#> TBPT,DEFI,0.020864,198.6
+#> TBPT,DEFI,0.039131,213.1
+#> TBPT,DEFI,0.072810,232.2
+```
+
+Abaqus and CalculiX share the same syntax and expect the stress first:
+
+``` r
+
+cat(
+  "*MATERIAL, NAME=Al_6060_T66",
+  "*ELASTIC", sprintf("%.0f, 0.33", E.true),
+  "*PLASTIC", sprintf("%.1f, %.6f", material$stress, material$plastic.strain),
+  sep = "\n"
+)
+#> *MATERIAL, NAME=Al_6060_T66
+#> *ELASTIC
+#> 69061, 0.33
+#> *PLASTIC
+#> 104.1, 0.000000
+#> 109.7, 0.000018
+#> 115.5, 0.000035
+#> 121.7, 0.000067
+#> 128.2, 0.000127
+#> 135.1, 0.000241
+#> 142.3, 0.000457
+#> 150.0, 0.000865
+#> 158.1, 0.001639
+#> 166.8, 0.003102
+#> 176.3, 0.005866
+#> 186.7, 0.011076
+#> 198.6, 0.020864
+#> 213.1, 0.039131
+#> 232.2, 0.072810
+```
+
+For Inventor Nastran and Fusion, the strain at the onset of yielding
+[has to
+match](https://www.autodesk.com/support/technical/article/caas/sfdcarticles/sfdcarticles/How-to-enter-stress-strain-data-in-Nastran-to-look-like-provided-data.html)
+the initial yield stress divided by Young’s modulus. Enter the first
+stress of the table as initial yield stress and use a csv-file or type
+in the values:
+
+``` r
+
+rbind(0, material[c("total.strain", "stress")]) |> head(4)
+#>   total.strain   stress
+#> 1  0.000000000   0.0000
+#> 2  0.001507543 104.1123
+#> 3  0.001606507 109.6742
+#> 4  0.001707982 115.5347
+```
+
+The table was checked for CalculiX 2.24 by simulating the tensile test
+with a single element: the force deviates by less than 1% from the
+Ramberg-Osgood curve in engineering values. The input for the other
+programs follows their documentation and was not checked by a
+simulation. CalculiX and Abaqus also provide the Ramberg-Osgood equation
+as material model (`*DEFORMATION PLASTICITY`). It is not recommended
+here, as there is no elastic unloading and therefore no permanent
+deformation.
+
+Please note:
+
+- The conversion to true values is valid up to the maximum force only,
+  as necking starts afterwards. The table should not exceed the range of
+  the test record.
+- A single exponent may not describe the whole curve of a real material,
+  see [above](#finding-yield-point-and-exponent). Compare the fitted
+  curve with the test record, or use the test record itself to create
+  the table.
+- The table describes isotropic hardening. It does not consider any
+  dependence on the direction, the sign of the load, or the strain rate,
+  as it is found e.g. in bone or polymers.
 
 > **Sidenote:** The Ramberg-Osgood equation can not describe a curve
 > exactly in both, engineering and true values. When fitting true
@@ -369,7 +505,7 @@ sdar_report(plate.result, specimen = "Plate 1", lab = "My Lab")
 #> Slope Determination in the Linear Region of a Test Record (ASTM E3076-25)
 #> 
 #> Lab:      My Lab
-#> Date:     2026-12-27
+#> Date:     2026-12-28
 #> Specimen: Plate 1
 #> 
 #> Digital Resolution
