@@ -4,7 +4,7 @@
 #'
 #' @details Use the Ramberg-Osgood equation in the formulation of Hill to create
 #'   synthetic data similar to quasi-static mechanical testing. Parameters K and
-#'   n of the Ramberg-Osgood equation are calculated from the yield-strength
+#'   n of the Ramberg-Osgood equation are calculated from the yield strength
 #'   (typically at 0.2% offset) and a second point in the post-yield region
 #'   (e.g. the point of ultimate stress) as proposed by Hill.
 #'
@@ -22,31 +22,31 @@
 #'
 #' @param slope Slope in the linear region.
 #'
-#' @param yield.y y-value at yield point, i.e. at a plastic deformation of
+#' @param yield.y y-value at the yield point, i.e. at a plastic deformation of
 #'   `yield.xp`.
 #'
-#' @param yield.xp Plastic deformation at yield point. Defaults to 0.002.
+#' @param yield.xp Plastic deformation at the yield point. Defaults to 0.002.
 #'
 #' @param ultimate.y Maximum y-value in the post-linear region.
 #'
 #' @param ultimate.x Maximum x-value in the post-linear region (dimensionless,
-#'   i.e. not in percent, when data is to be converted).
+#'   i.e. not in percent when data is to be converted).
 #'
 #' @param offset Value of y-offset, i.e. a constant error of the y-values.
 #'
 #' @param preload The recording starts when this y-value is reached, and x is zero
 #'   at this point. Give without `offset`.
 #'
-#' @param toe.start.y Intersection of toe-region with y-axis (before adding an
+#' @param toe.start.y Intersection of toe region with y-axis (before adding an
 #'   offset).
 #'
 #' @param toe.start.slope Initial slope of toe region.
 #'
-#' @param toe.end.y End of toe region. Without a toe region, when set to 0.
+#' @param toe.end.y End of toe region. Without a toe region when set to 0.
 #'
 #' @param enob.x Effective number of bits for the synthetic data x-range. Used
 #'   for quantization, i.e. x-values will have `2^enob.x` levels. Will also
-#'   determine the number of points in the returned data, when `n.points` is not
+#'   determine the number of points in the returned data when `n.points` is not
 #'   given.
 #'
 #' @param enob.y Effective number of bits for the synthetic data y-range. Used
@@ -88,7 +88,7 @@
 #'   definitions chosen for parameters and output. Points are equidistant in
 #'   (error-free) engineering strain. Noise in x- and y-values is independent and
 #'   values are given in the order of recording. Thus, x-values may decrease
-#'   between points, when noise is added.
+#'   between points when noise is added.
 #'
 #'   No necking is modeled: `ultimate.x` is the strain at ultimate stress.
 #'
@@ -171,7 +171,7 @@ synthesize_test_data <- function(slope, yield.y, yield.xp = 0.002,
 
 #' @title Synthesize Test Data from Ramberg-Osgood Parameters
 #'
-#' @description Synthesize Test Data by Ramberg-Osgood equation, when the exponent
+#' @description Synthesize Test Data by Ramberg-Osgood equation when the exponent
 #'   is known, e.g. from [fit_ramberg_osgood()]. See [synthesize_test_data()] for
 #'   creating data from ultimate stress and strain as given in data sheets.
 #'
@@ -377,10 +377,10 @@ synthesize_record <- function(slope, yield.y, yield.xp, exponent, ultimate.y,
   toe <- x < toe.end.x
   if (toe.end.y > 0 && x.start < toe.end.x) {
     if (sum(toe) <= 2) {
-      warning("Toe-region is not feasible. (Too little data...)", call. = FALSE)
+      warning("Toe region is not feasible. (Too little data...)", call. = FALSE)
       y <- material.sfun(x)
     } else if (any(diff(y[toe]) < 0)) {
-      warning("Toe-region is not monotonic for the given parameters.", call. = FALSE)
+      warning("Toe region is not monotonic for the given parameters.", call. = FALSE)
     }
   }
   x <- x - x.start

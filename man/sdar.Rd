@@ -2,7 +2,7 @@
 % Please edit documentation in R/sdarr_standard.R
 \name{sdar}
 \alias{sdar}
-\title{SDAR-Algorithm}
+\title{SDAR Algorithm}
 \usage{
 sdar(
   data,
@@ -52,12 +52,12 @@ or \code{"2018"} (ASTM E3076-18).}
 }
 \value{
 A list containing a data.frame with the results of the final fit,
-lists with the quality- and fit-metrics, a list containing the crated
-plot-functions, and a list with the settings. See \code{\link[=sdar_report]{sdar_report()}} for
+lists with the quality and fit metrics, a list containing the crated
+plot functions, and a list with the settings. See \code{\link[=sdar_report]{sdar_report()}} for
 creating a report.
 }
 \description{
-Run the SDAR-algorithm as standardized in "ASTM E3076". All
+Run the SDAR algorithm as standardized in "ASTM E3076". All
 possible windows within the search range are evaluated. The linear
 regressions are calculated from cumulated sums, so also test data with high
 resolution can be analyzed in reasonable time.
@@ -72,7 +72,7 @@ procedure. The editions differ in:
 with at least 11 bits required for the edition of 2025. The relative
 resolution is 11 divided by this value. The result is limited to 12 bits.
 \item test records without a knee, e.g. of brittle materials (6.6.1): the edition of
-2025 gives a result, when the linear region extends to the maximum of y. An
+2025 gives a result when the linear region extends to the maximum of y. An
 error is given for the edition of 2018.
 }
 }
@@ -100,7 +100,7 @@ linear regression and all quality metrics always use the original data. The
 number of points used for smoothing is given in the results. Note that
 smoothing is not part of ASTM E3076.
 
-The number of points should be 2 \% to 3 \% of the points in the search range,
+The number of points should be 2\% to 3\% of the points in the search range,
 which is used for \code{smooth = "auto"}. Smoothing over too many points increases
 the error of the slope.
 }

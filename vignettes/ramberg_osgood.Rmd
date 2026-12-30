@@ -145,7 +145,7 @@ show_fit <- function(result, x, y) {
 
 # Introduction
 
-The SDAR-algorithm finds the slope of the linear region in a test record. For ductile materials, the yield point is usually of interest as well. This vignette shows how to get it with `fit_ramberg_osgood()` from tensile tests and bending tests. The result is the yield strength of the material for a tensile test. It has another [meaning for a bending test](#meaning-of-the-yield-point). Two methods are used:
+The SDAR algorithm finds the slope of the linear region in a test record. For ductile materials, the yield point is usually of interest as well. This vignette shows how to get it with `fit_ramberg_osgood()` from tensile tests and bending tests. The result is the yield strength of the material for a tensile test. It has another [meaning for a bending test](#meaning-of-the-yield-point). Two methods are used:
 
 * **Ramberg-Osgood fitting** (`yield.y` in the results) uses all points with a plastic strain of 0.8 to 1.25 times the offset strain by default. Thus, it is less sensitive to noise, see [accuracy for noisy data](#accuracy-for-noisy-data). It is recommended for test records with a smooth transition from elastic to plastic deformation.
 * The conventional **offset method** (`yield.y.offset`) uses the intersection of the test record with the elastic line shifted by the offset. It depends on few data points only and is provided for comparison.
@@ -176,7 +176,7 @@ $$K = 0.002\cdot\left(\frac{E}{\sigma_y}\right)^n \tag{3}$$
 
 ## Finding Yield Point and Exponent
 
-With Young's modulus from the SDAR-algorithm, the plastic strain is known for each of the data points:
+With Young's modulus from the SDAR algorithm, the plastic strain is known for each of the data points:
 
 $$\varepsilon_{plastic} = \varepsilon - \frac{\sigma}{E} = 0.002\cdot\left(\frac{\sigma}{\sigma_y}\right)^n \tag{4}$$
 
@@ -203,7 +203,7 @@ Al_6060_T66 <- synthesize_ramberg_osgood(
 )
 ```
 
-Use `synthesize_test_data()` instead, when the ultimate stress is known (e.g. from a data sheet), but not the exponent.
+Use `synthesize_test_data()` instead when the ultimate stress is known (e.g. from a data sheet), but not the exponent.
 
 ## Ramberg-Osgood Fitting
 
@@ -214,7 +214,7 @@ Al_6060_T66.result <- fit_ramberg_osgood(Al_6060_T66, strain, stress,
 )
 ```
 
-The SDAR-algorithm is run beforehand to find the slope of the linear region. Alternatively, provide the result of `sdar()` using the parameter `sdar.result`. The results are given in table 1.
+The SDAR algorithm is run beforehand to find the slope of the linear region. Alternatively, provide the result of `sdar()` using the parameter `sdar.result`. The results are given in table 1.
 
 ```{r tensile-table, echo = FALSE}
 result <- Al_6060_T66.result$ramberg_osgood
@@ -228,7 +228,7 @@ data.frame(
   show_table(align = c("l", "r", "r"), caption = "Table 1: Results for the synthetic tensile test")
 ```
 
-The plot functions provided with the results are [crated](https://github.com/r-lib/carrier), so you can call them directly (e.g. `result$plots$final.fit()`), get them as ggplot2-graphics using `autoplot()`, or tap their environment to create your own graphic with ggplot2. This is shown for the linear regression according to [eq. (5)](#eq-5):
+The plot functions provided with the results are [crated](https://github.com/r-lib/carrier), so you can call them directly (e.g. `result$plots$final.fit()`), get them as ggplot2 graphics using `autoplot()`, or tap their environment to create your own graphic with ggplot2. This is shown for the linear regression according to [eq. (5)](#eq-5):
 
 ```{r tensile-regression}
 plot.env <- rlang::fn_env(Al_6060_T66.result$plots$regression)
@@ -255,7 +255,7 @@ ggplot(plot.data, aes(x = x.log, y = y.log, color = "test record")) +
   labs(x = "ln(plastic strain / 0.002)", y = "ln(stress)")
 ```
 
-The curve with the best fit is compared to the test record below. The plot on the right is a detail up to a strain of `r sprintf("%.1f", 100 * (result$yield.y / result$slope + 6 * 0.002))`%, which is marked by a frame in the plot on the left. The fit is drawn as a thick line for the range of data used (0.8 to 1.25 times the offset strain) and as a dashed line outside of this range. The green band is the fit range of the slope found by the SDAR-algorithm.
+The curve with the best fit is compared to the test record below. The plot on the right is a detail up to a strain of `r sprintf("%.1f", 100 * (result$yield.y / result$slope + 6 * 0.002))`%, which is marked by a frame in the plot on the left. The fit is drawn as a thick line for the range of data used (0.8 to 1.25 times the offset strain) and as a dashed line outside of this range. The green band is the fit range of the slope found by the SDAR algorithm.
 
 ```{r tensile-curve, echo = FALSE, fig.width = 7, fig.height = 4.2}
 show_fit(Al_6060_T66.result, x = "strain", y = "stress (in MPa)")
@@ -394,14 +394,14 @@ So check the largest value of x: strains above 1 are usually given in %, or are 
 * **Test records with little noise:** use the default range (`interval = c(0.8, 1.25)`).
 * **Noisy test records:** use a wider range, e.g. `interval = c(0.5, 2)`. A range that is even wider is not recommended for real materials, as the Ramberg-Osgood equation is an approximation.
 
-The fitted curve should not be extrapolated far above the range used, as the hardening of many materials can not be described by a single exponent.
+The fitted curve should not be extrapolated far above the range used, as the hardening of many materials cannot be described by a single exponent.
 
 ## Engineering or True Values
 
-Use engineering values for the yield point of a tensile test, as the yield strength refers to the initial cross-section. This was compared for the 10 real tensile tests of the [TENSTAND datafiles](https://soylentorange.github.io/sdarr/articles/tenstand_validation.html):
+Use engineering values for the yield point of a tensile test, as the yield strength refers to the initial cross-section. This was compared for the 10 real tensile tests of the [TENSTAND data files](https://soylentorange.github.io/sdarr/articles/tenstand_validation.html):
 
 * The yield point in true values is 0.3% to 0.9% higher for 9 of the test records, as true stress is higher than engineering stress.
-* The linear region is not found in true values for the remaining one, a soft aluminium sheet (AA1050, file 42). The true curve is nearly straight for a long range after yielding, so the SDAR-algorithm finds a slope of 2.7 GPa there. The slope is 71.6 GPa in engineering values.
+* The linear region is not found in true values for the remaining one, a soft aluminium sheet (AA1050, file 42). The true curve is nearly straight for a long range after yielding, so the SDAR algorithm finds a slope of 2.7 GPa there. The slope is 71.6 GPa in engineering values.
 
 If the yield point is needed in true values, evaluate the engineering values and convert the result:
 
@@ -415,7 +415,7 @@ For the 9 test records mentioned above, the converted yield point agrees with th
 
 # Accuracy for Noisy Data
 
-The yield point depends on the slope found by the SDAR-algorithm. For noisy data, the slope tends to be underestimated, as the fit range becomes too long. Searching the fit range on smoothed data (`smooth = "auto"`, see `?sdar`) reduces this effect. Table 2 gives the mean deviation from the input parameters (and the standard deviation) of 20 synthetic tensile tests each.
+The yield point depends on the slope found by the SDAR algorithm. For noisy data, the slope tends to be underestimated, as the fit range becomes too long. Searching the fit range on smoothed data (`smooth = "auto"`, see `?sdar`) reduces this effect. Table 2 gives the mean deviation from the input parameters (and the standard deviation) of 20 synthetic tensile tests each.
 
 ```{r accuracy, echo = FALSE}
 accuracy <- lapply(c(0, 3, 5), function(noise) {
@@ -451,7 +451,7 @@ show_table(accuracy, align = c("c", "c", "r", "r", "r", "r"),
              caption = "Table 2: Deviation from the input parameters in %, mean (SD)")
 ```
 
-A relative noise above 1 indicates excessive noise according to ASTM E3076. The mean value of both methods agrees with the input, but the results of the offset method scatter considerably more than those of the Ramberg-Osgood fit. See the article on the [validation with the TENSTAND datafiles](https://soylentorange.github.io/sdarr/articles/tenstand_validation.html) for a comparison with real tensile tests.
+A relative noise above 1 indicates excessive noise according to ASTM E3076. The mean value of both methods agrees with the input, but the results of the offset method scatter considerably more than those of the Ramberg-Osgood fit. See the article on the [validation with the TENSTAND data files](https://soylentorange.github.io/sdarr/articles/tenstand_validation.html) for a comparison with real tensile tests.
 
 The default `interval` contains few data points only, so the exponent is sensitive to noise. Table 3 shows the effect of a wider range for the highest level of noise. As the synthetic test records follow the Ramberg-Osgood equation exactly, there is no drawback in using a wide range here. For real materials, the yield point may be affected by a wide `interval`, as the equation is an approximation only.
 

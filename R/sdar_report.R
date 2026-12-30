@@ -1,15 +1,15 @@
-#' @title Report the Results of the SDAR-Algorithm
+#' @title Report the Results of the SDAR Algorithm
 #'
 #' @description Create a report with all information required by chapter 7 of ASTM
 #'   E3076: results of all quality metrics and results of the slope determination.
 #'   The report follows the edition of the standard used for the analysis. The report can be printed, converted to a data.frame, or
 #'   written to a file.
 #'
-#' @details Modifications of the standard procedure (sub-sampling, smoothing, or a
+#' @details Modifications of the standard procedure (subsampling, smoothing, or a
 #'   different minimum size of the fit range) are listed as remarks. When a quality
 #'   metric does not pass, the analyst should examine the plots of the final fit and
 #'   the residuals to determine how to proceed (6.9 in ASTM E3076). Both plots
-#'   are included in the report when writing to a html-, pdf-, or docx-file.
+#'   are included in the report when writing to an html, pdf, or docx file.
 #'
 #'   When the package
 #'   [report](https://easystats.github.io/report/) is loaded, `report()` can be
@@ -30,7 +30,7 @@
 #'
 #' @param overwrite Set to `TRUE` to overwrite an existing file.
 #'
-#' @param plots Plots within a html-, pdf-, or docx-file: `"fit"` for the final fit and
+#' @param plots Plots within an html, pdf, or docx file: `"fit"` for the final fit and
 #'   the residuals only (default), or `"extended"` to add the original test record with the
 #'   final fit and the tangent construction for truncating the test record.
 #'
@@ -61,7 +61,7 @@
 #' path <- tempfile(fileext = ".txt")
 #' sdar_report(result, specimen = "EN AW-6060-T66 (synthetic)", file = path)
 #'
-#' # summarize several specimen
+#' # summarize several specimens
 #' as.data.frame(sdar_report(result))[c("parameter", "value", "check")]
 #'
 #' @export
@@ -71,7 +71,7 @@ sdar_report <- function(result, specimen = "", lab = "", date = Sys.Date(),
     stop("plots must be either \"fit\" or \"extended\".", call. = FALSE)
   }
 
-  # results of fit_ramberg_osgood() contain the result of the SDAR-algorithm
+  # results of fit_ramberg_osgood() contain the result of the SDAR algorithm
   ramberg_osgood <- NULL
   if (!is.null(result$ramberg_osgood)) {
     ramberg_osgood <- result
@@ -238,11 +238,11 @@ report_remarks <- function(result) {
     if (!is.null(settings$n.grid)) {
       paste0(
         "windows were evaluated on a grid of ", settings$n.grid,
-        " points and refined (deterministic sub-sampling)"
+        " points and refined (deterministic subsampling)"
       )
     },
     # only for results of sdar_lazy() of versions before 0.10.0
-    if (isTRUE(settings$lazy)) "fit range was estimated by random sub-sampling",
+    if (isTRUE(settings$lazy)) "fit range was estimated by random subsampling",
     if (settings$smooth > 0) {
       paste0(
         "fit range was searched on smoothed data (moving average of ",
@@ -252,7 +252,7 @@ report_remarks <- function(result) {
     if (settings$Nmin_factor != 0.2) {
       paste0(
         "minimum size of the fit range was ", settings$Nmin_factor * 100,
-        " % instead of 20 % of the search range"
+        "% instead of 20% of the search range"
       )
     }
   )
@@ -278,7 +278,7 @@ report_remarks <- function(result) {
     if (length(accepted) > 0) {
       paste0(
         "The relative ", accepted, "-resolution exceeds 1, but passes, as neither bin z ",
-        "nor the zeroth bin contains more than 25 % of the values (6.5.6)."
+        "nor the zeroth bin contains more than 25% of the values (6.5.6)."
       )
     },
     if (points < 20) {
@@ -300,12 +300,12 @@ report_remarks <- function(result) {
     },
     paste0(
       "The offset point is ", 15 + 5 * settings$raise_offset_times,
-      " % of the maximum y-value above the first point exceeding 5 %."
+      "% of the maximum y-value above the first point exceeding 5%."
     ),
     if (settings$definition != "unspecified") {
       paste0("Results refer to ", settings$definition, " stress and strain.")
     },
-    paste0("Analyzed with R-package sdarr, version ", settings$version, ".")
+    paste0("Analyzed with R package sdarr, version ", settings$version, ".")
   )
 }
 
@@ -409,7 +409,7 @@ write_report <- function(report, file, overwrite) {
 #' Methods for the package report
 #'
 #' @description
-#' Only registered, when the package report is loaded.
+#' Only registered when the package report is loaded.
 #'
 #' @exportS3Method report::report
 #' @noRd

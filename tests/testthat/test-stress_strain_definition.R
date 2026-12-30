@@ -66,6 +66,6 @@ test_that("data after the onset of necking is not converted", {
 test_that("unspecified data is never converted", {
   expect_error(
     sdar(aluminium(), strain, stress, definition.fit = "true"),
-    "can not be converted"
+    "cannot be converted"
   )
 })

@@ -55,12 +55,12 @@ True strain is \code{log(1 + strain)}. True stress is
 \code{stress * (1 + strain)} for constant volume (\code{nu = 0.5}). Constant volume is
 a good approximation for plastic deformation of metals. Elastic deformation
 is not isochoric; using Poisson's ratio of the material (e.g. 0.33 for
-aluminium) is more accurate, when only the elastic region is of interest.
+aluminium) is more accurate when only the elastic region is of interest.
 }
 \note{
 Both definitions share the same slope at zero strain, but the slope of
 a line in engineering values is approx. \code{slope * (1 + (1 + 4 * nu) * strain)}
-in true values. The difference is thus small for metals (approx. 0.2 \% for
+in true values. The difference is thus small for metals (approx. 0.2\% for
 the Young's modulus of aluminium), but not for materials with a linear
 region extending to larger strains (e.g. polymers).
 }

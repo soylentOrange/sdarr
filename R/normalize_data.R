@@ -1,4 +1,4 @@
-#' 1st step of SDAR-algorithm: offset, truncation, and normalization
+#' 1st step of SDAR algorithm: offset, truncation, and normalization
 #' actual implementation of normalization
 #' @noRd
 normalize_data.execute <- function(data, otr.info = NULL,
@@ -68,7 +68,7 @@ normalize_data.execute <- function(data, otr.info = NULL,
 #' @returns a list with x and y of the offset point (in shifted data)
 #' @noRd
 find_offset_point <- function(x.data, y.data, raise_offset_times = 0) {
-  # find first point exceeding 5 % of the maximum (6.2.2)
+  # find first point exceeding 5% of the maximum (6.2.2)
   y.max <- max(y.data)
   idx.offset <- which(y.data > 0.05 * y.max)[1]
 
@@ -84,7 +84,7 @@ find_offset_point <- function(x.data, y.data, raise_offset_times = 0) {
 #' @description
 #' The method assumes a linear region early in the test record (chapter 1.1 in ASTM E3076).
 #' A negative slope is found for negative x-values or when the data are in reversed order.
-#' Only the points between 10 % and 30 % of the maximum are used, and only up to the
+#' Only the points between 10% and 30% of the maximum are used, and only up to the
 #' maximum, as unloading or failure might follow.
 #'
 #' @param x.data,y.data shifted data
@@ -153,7 +153,7 @@ find_tangency_point <- function(x.data, y.data, raise_offset_times = 0,
   idx.tangency
 }
 
-#' 1st step of SDAR-algorithm: offset, truncation, and normalization
+#' 1st step of SDAR algorithm: offset, truncation, and normalization
 #' @noRd
 normalize_data <- function(data,
                            otr.info = NULL,

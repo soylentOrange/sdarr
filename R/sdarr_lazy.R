@@ -1,4 +1,4 @@
-#' @title Removed: Random Sub-Sampling Variant of the SDAR-Algorithm
+#' @title Removed: Random Subsampling Variant of the SDAR Algorithm
 #'
 #' @description `sdar_lazy()` was removed in version 0.10.0. It only gave an estimate
 #'   for the fit range. Use [sdar_downsample()] instead, which is faster and gives

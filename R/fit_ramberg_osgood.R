@@ -27,14 +27,14 @@
 #'
 #'   The exponent describes the hardening in the vicinity of the yield point and
 #'   depends on the range used for fitting, as the Ramberg-Osgood equation is an
-#'   approximation. It is also sensitive to noise, when the range is narrow. Use a
+#'   approximation. It is also sensitive to noise when the range is narrow. Use a
 #'   wider `interval`, e.g. `c(0.5, 2)`, for noisy data. When the behavior at larger
 #'   strains is of interest, set `interval.exponent` only: The yield point is found
 #'   within `interval` as before. The exponent is then found by a robust linear
 #'   regression through this yield point for all points with a plastic deformation
 #'   within `interval.exponent * offset`.
 #'
-#'   A warning is given, when the exponent can not be determined, i.e. when no
+#'   A warning is given when the exponent cannot be determined, i.e. when no
 #'   hardening is found or when there are less than five points within the range. The
 #'   exponent is `NA` in this case. With less than five points within `interval`,
 #'   only the yield point by the conventional offset method is available.
@@ -74,7 +74,7 @@
 #' @inheritParams sdar
 #'
 #' @param offset Plastic deformation at the yield point. Defaults to 0.002, i.e.
-#'   0.2 % strain. Give in units of x.
+#'   0.2% strain. Give in units of x.
 #'
 #' @param interval Range of plastic deformation used for fitting, given as
 #'   multiples of `offset`.
@@ -84,7 +84,7 @@
 #'   point and exponent are found by the same linear regression.
 #'
 #' @param sdar.result Result of [sdar()] or [sdar_downsample()]
-#'   for the same data. [sdar()] will be run, when not given.
+#'   for the same data. [sdar()] will be run when not given.
 #'
 #' @param ... <[`dynamic-dots`][rlang::dyn-dots]> Pass additional parameters to
 #'   [sdar()], e.g. `nu`, `strain.scale`, `smooth`, or `edition`.
@@ -102,8 +102,8 @@
 #'     y), the number of points used for the yield point (`Num.Obs.fit`) and for the
 #'     exponent (`Num.Obs.exponent`), and the definition of stress and strain,
 #'   * `fun`: the fitted equation as function of y, returning x,
-#'   * `plots`: a list containing the crated plot-functions,
-#'   * `sdar`: the result of the SDAR-algorithm.
+#'   * `plots`: a list containing the crated plot functions,
+#'   * `sdar`: the result of the SDAR algorithm.
 #'
 #' @examples
 #' # Synthesize a test record resembling EN AW-6060-T66
@@ -207,7 +207,7 @@ fit_ramberg_osgood <- function(data, x, y,
     }
     warning("The yield point is given by the offset method only. ", reason, call. = FALSE)
   } else if (is.na(fit$exponent)) {
-    warning("The exponent can not be determined: ",
+    warning("The exponent cannot be determined: ",
       if (nrow(used.exponent) < 5) {
         paste0("only ", nrow(used.exponent), " points")
       } else {
@@ -322,7 +322,7 @@ plastic_range <- function(record, y.lowerBound, offset, interval) {
 #' @description
 #' The yield point is given by the intercept. The exponent is the reciprocal slope
 #' of the same regression or, for a separate range, of a regression through the
-#' yield point. Values are NA, when they can not be determined.
+#' yield point. Values are NA when they cannot be determined.
 #'
 #' @noRd
 regress_ramberg_osgood <- function(used, used.exponent, same.range) {

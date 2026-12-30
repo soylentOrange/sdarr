@@ -2,7 +2,7 @@
 % Please edit documentation in R/sdarr_lazy.R
 \name{sdar_lazy}
 \alias{sdar_lazy}
-\title{Removed: Random Sub-Sampling Variant of the SDAR-Algorithm}
+\title{Removed: Random Subsampling Variant of the SDAR Algorithm}
 \usage{
 sdar_lazy(...)
 }

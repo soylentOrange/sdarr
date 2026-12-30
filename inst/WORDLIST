@@ -108,6 +108,7 @@ pre
 preload
 pySDAR
 quantization
+R1
 Ramberg
 Rasmussen
 rmarkdown
@@ -119,6 +120,7 @@ Sidenote
 SMT
 SMT4
 strengths
+subsampled
 T66
 tangency
 tared
@@ -136,6 +138,7 @@ UKSH
 UNCERT
 und
 uniaxial
+upsampled
 varepsilon
 Variational
 Vicario

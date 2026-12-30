@@ -1,15 +1,15 @@
 #' @title Plot Results Using ggplot2
 #'
-#' @description Create the plots provided with the results as ggplot2-graphics,
+#' @description Create the plots provided with the results as ggplot2 graphics,
 #'   e.g. to change their appearance or to convert them into interactive plots
 #'   with `plotly::ggplotly()`. The package ggplot2 needs to be installed.
 #'
-#' @details The plots are the same as given by the plot-functions in `plots` of the
-#'   results. For `fit_ramberg_osgood()`, the plots of the SDAR-algorithm are
+#' @details The plots are the same as given by the plot functions in `plots` of the
+#'   results. For `fit_ramberg_osgood()`, the plots of the SDAR algorithm are
 #'   available as well. Its `final.fit` is the Ramberg-Osgood fit, use
 #'   `autoplot(result$sdar)` for the final fit of the linear region.
 #'
-#'   There is no `"regression"`, when the yield point is only available by the offset
+#'   There is no `"regression"` when the yield point is only available by the offset
 #'   method.
 #'
 #' @param object Result of [sdar()], [sdar_downsample()], or
@@ -29,7 +29,7 @@
 #'
 #' @param ... Not used.
 #'
-#' @returns A ggplot2-graphic.
+#' @returns A ggplot2 graphic.
 #'
 #' @examplesIf requireNamespace("ggplot2", quietly = TRUE)
 #' library(ggplot2)
@@ -66,7 +66,7 @@ autoplot.sdarr_result <- function(object, type = "final.fit", ...) {
     )
   }
 
-  # plots of the SDAR-algorithm are found one level below for Ramberg-Osgood fits
+  # plots of the SDAR algorithm are found one level below for Ramberg-Osgood fits
   plot.fun <- object$plots[[type]]
   if (is.null(plot.fun) && is.ramberg_osgood) {
     plot.fun <- object$sdar$plots[[type]]
@@ -75,7 +75,7 @@ autoplot.sdarr_result <- function(object, type = "final.fit", ...) {
     stop("The result does not contain the plot \"", type, "\".", call. = FALSE)
   }
 
-  # tap the environment of the crated plot-function
+  # tap the environment of the crated plot function
   plot.env <- as.list(rlang::fn_env(plot.fun))
 
   plot.gg <- switch(type,
@@ -95,10 +95,10 @@ autoplot.sdarr_result <- function(object, type = "final.fit", ...) {
   plot.gg + ggplot2::theme_bw()
 }
 
-#' ggplot2-graphics of the results
+#' ggplot2 graphics of the results
 #'
 #' @description
-#' Take the environment of the crated plot-function (as list).
+#' Take the environment of the crated plot function (as list).
 #'
 #' @noRd
 autoplot_final_fit <- function(env) {
@@ -184,7 +184,7 @@ autoplot_tangency <- function(env) {
 #' @noRd
 autoplot_histogram <- function(env, direction) {
   values <- env[[paste0("dd", direction, ".scaled")]]
-  # use the same bins as in the plot-function
+  # use the same bins as in the plot function
   bins <- graphics::hist(values, breaks = env$breaks, plot = FALSE)
 
   ggplot2::ggplot(
@@ -282,7 +282,7 @@ autoplot_colors <- function(colors, ...) {
   )
 }
 
-#' Title and axis labels of the plot-function
+#' Title and axis labels of the plot function
 #' @noRd
 autoplot_labels <- function(env) {
   ggplot2::labs(title = env$plot.main, x = env$plot.xlab, y = env$plot.ylab)

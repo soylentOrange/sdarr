@@ -72,7 +72,7 @@ test_that("number of points is selected automatically", {
     plot = FALSE, smooth = "auto"))$smooth, 0)
   data <- aluminium(enob.x = 14)
   prepared <- data.frame(x.data = as.numeric(data$strain), y.data = as.numeric(data$stress))
-  expect_warning(check_smooth(31, prepared), "exceeds 5 %")
+  expect_warning(check_smooth(31, prepared), "exceeds 5%")
   expect_no_warning(check_smooth(9, prepared))
 })
 

@@ -19,7 +19,7 @@ sdar_execute <- function(prepared_data,
 
   # Give a welcome message
   if (verbose) {
-    message("SDAR-algorithm\n")
+    message("SDAR algorithm\n")
   }
 
   # fit range might be searched on smoothed data
@@ -191,9 +191,9 @@ sdar_execute <- function(prepared_data,
 }
 
 
-#' @title SDAR-Algorithm
+#' @title SDAR Algorithm
 #'
-#' @description Run the SDAR-algorithm as standardized in "ASTM E3076". All
+#' @description Run the SDAR algorithm as standardized in "ASTM E3076". All
 #'   possible windows within the search range are evaluated. The linear
 #'   regressions are calculated from cumulated sums, so also test data with high
 #'   resolution can be analyzed in reasonable time.
@@ -206,7 +206,7 @@ sdar_execute <- function(prepared_data,
 #'     with at least 11 bits required for the edition of 2025. The relative
 #'     resolution is 11 divided by this value. The result is limited to 12 bits.
 #'   * test records without a knee, e.g. of brittle materials (6.6.1): the edition of
-#'     2025 gives a result, when the linear region extends to the maximum of y. An
+#'     2025 gives a result when the linear region extends to the maximum of y. An
 #'     error is given for the edition of 2018.
 #'
 #' @section Engineering vs. true stress and strain:
@@ -229,7 +229,7 @@ sdar_execute <- function(prepared_data,
 #'   number of points used for smoothing is given in the results. Note that
 #'   smoothing is not part of ASTM E3076.
 #'
-#'   The number of points should be 2 % to 3 % of the points in the search range,
+#'   The number of points should be 2% to 3% of the points in the search range,
 #'   which is used for `smooth = "auto"`. Smoothing over too many points increases
 #'   the error of the slope.
 #'
@@ -309,8 +309,8 @@ sdar_execute <- function(prepared_data,
 #' result_true$sdar$finalSlope
 #'
 #' @returns A list containing a data.frame with the results of the final fit,
-#'   lists with the quality- and fit-metrics, a list containing the crated
-#'   plot-functions, and a list with the settings. See [sdar_report()] for
+#'   lists with the quality and fit metrics, a list containing the crated
+#'   plot functions, and a list with the settings. See [sdar_report()] for
 #'   creating a report.
 #'
 #' @export
@@ -328,7 +328,7 @@ sdar <- function(data, x, y,
     definition.data, definition.fit, verbose, plot
   )
 
-  # execute the SDAR-algorithm
+  # execute the SDAR algorithm
   sdar_execute(
     prepared_data = input$prepared_data,
     otr.info = input$otr.info,

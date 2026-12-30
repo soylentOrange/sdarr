@@ -11,7 +11,7 @@ test_that("noise is the standard deviation of the increments", {
 })
 
 test_that("many points in the zeroth bin fail for z > 3 (6.5.6)", {
-  # 60 % of the second differences are zero, others are spread over many bins
+  # 60% of the second differences are zero, others are spread over many bins
   delta <- 2^-12
   steps <- c(rep(5, 200), rep(c(5, 14, 27, 9, 40, 21, 33), length.out = 100))
   x <- cumsum(c(0, steps)) * delta
@@ -61,7 +61,7 @@ test_that("resolution is derived from the distance of non-empty bins (edition 20
     evaluate_resolution(counts, length(filled), "2025")
   }
   expect_equal(evaluate(c(0, 4, 8, 12, 13))$Distance_of_bins, 4)
-  # the smallest distance is used, when several are equally frequent
+  # the smallest distance is used when several are equally frequent
   expect_equal(evaluate(c(0, 2, 4, 9, 14))$Distance_of_bins, 2)
   # not even a single bit
   expect_equal(evaluate(c(0, 5000))$Relative_resolution, Inf)

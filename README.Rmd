@@ -21,10 +21,10 @@ knitr::opts_chunk$set(
 
 # sdarr
 
-The sdarr-package provides an R implementation of the algorithm for Slope Determination by Analysis of Residuals (SDAR) as standardized in [ASTM E3076-25](https://doi.org/10.1520/E3076-25). The previous edition [ASTM E3076-18](https://doi.org/10.1520/E3076-18) is available by setting `edition = "2018"`.  
-It allows for automated and objective linear-fitting of mechanical test-data. See a detailed description of the algorithm in the [NIST Technical Note 2050 by E. Lucon](https://doi.org/10.6028/NIST.TN.2050) or in [Graham & Adler (2011)](https://doi.org/10.1520/JTE103038).  
+The sdarr package provides an R implementation of the algorithm for Slope Determination by Analysis of Residuals (SDAR) as standardized in [ASTM E3076-25](https://doi.org/10.1520/E3076-25). The previous edition [ASTM E3076-18](https://doi.org/10.1520/E3076-18) is available by setting `edition = "2018"`.  
+It allows for automated and objective linear fitting of mechanical test data. See a detailed description of the algorithm in the [NIST Technical Note 2050 by E. Lucon](https://doi.org/10.6028/NIST.TN.2050) or in [Graham & Adler (2011)](https://doi.org/10.1520/JTE103038).  
   
-The standard algorithm is implemented in `sdar()`. For very large test records, `sdar_downsample()` accelerates finding the optimum region for the final linear regression by deterministic sub-sampling.  
+The standard algorithm is implemented in `sdar()`. For very large test records, `sdar_downsample()` accelerates finding the optimum region for the final linear regression by deterministic subsampling.  
   
 Yield point and hardening of ductile materials can be determined by Ramberg-Osgood fitting. Data can be evaluated in terms of engineering or true stress and strain, e.g. to get material parameters for finite element analysis.
   
@@ -46,13 +46,13 @@ remotes::install_github("soylentOrange/sdarr")
 
 ## Examples
 
-### Standard SDAR-algorithm
+### Standard SDAR algorithm
 
 A basic example of using `sdar()` on a synthetic data set, which is based on the properties of aluminium (EN AW-6060-T66).
-A toe-region and a non-zero intercept are added to make the test data less boring.  
+A toe region and a non-zero intercept are added to make the test data less boring.  
   
 `sdar()` analyzes the data and will give a small report as a message.
-It should confirm the Young's-modulus of 69 GPa and an intercept of 10 MPa.
+It should confirm the Young's modulus of 69 GPa and an intercept of 10 MPa.
 
 ```{r example-sdar}
 library(sdarr)
@@ -106,7 +106,7 @@ Al_6060_T66.result_true <- sdar(Al_6060_T66,
 Al_6060_T66.result_true$sdar$finalSlope
 ```
 
-### Deterministic sub-sampling modification of the SDAR-algorithm
+### Deterministic subsampling modification of the SDAR algorithm
 
 `sdar_downsample()` evaluates windows on an equidistant grid first and refines the best ones to single data points. Each of the linear regressions uses all data within its window.
 
@@ -117,11 +117,11 @@ Al_6060_T66.result_downsample <- sdar_downsample(Al_6060_T66,
 Al_6060_T66.result_downsample$sdar$finalSlope
 ```
 
-### Plot Functions
+### Plot functions
 
-`sdar()` and `sdar_downsample()` will create diagnostic plots throughout calculations, which will only be shown when requested (i.e. set `plot = TRUE` for showing a plot of the final fit, or `plot.all = TRUE` for showing all additional diagnostic plots). To have a plot drawn later, you can call the provided plot-function from the results.  
+`sdar()` and `sdar_downsample()` will create diagnostic plots throughout calculations, which will only be shown when requested (i.e. set `plot = TRUE` for showing a plot of the final fit, or `plot.all = TRUE` for showing all additional diagnostic plots). To have a plot drawn later, you can call the provided plot function from the results.  
 
-Use `autoplot()` to get any of these plots as a [ggplot2-graphic](https://ggplot2.tidyverse.org/), e.g. `plotly::ggplotly(autoplot(result))` for an interactive plot. For full control, tap the environment of the plot-functions, which are [crated](https://github.com/r-lib/carrier).
+Use `autoplot()` to get any of these plots as a [ggplot2 graphic](https://ggplot2.tidyverse.org/), e.g. `plotly::ggplotly(autoplot(result))` for an interactive plot. For full control, tap the environment of the plot functions, which are [crated](https://github.com/r-lib/carrier).
 
 ```{r example-plot-fun}
 # show plot of final fit using the plot function from the result (see above)
@@ -137,7 +137,7 @@ library(ggplot2)
 # plot the final fit using ggplot2
 Al_6060_T66.result %>% {
   
-  # tap the environment of the crated plot-function
+  # tap the environment of the crated plot function
   plot.env <- rlang::fn_env(.$plots$final.fit)
 
   # get data and labels
@@ -166,7 +166,7 @@ Al_6060_T66.result %>% {
     labs(title = plot.main,
          x = plot.xlab,
          y = plot.ylab,
-         caption = paste0("Result of the SDAR-algorithm:",
+         caption = paste0("Result of the SDAR algorithm:",
                           "\n\nFinal Slope: ",
                           round(.$sdar$finalSlope / 1000, 1), " GPa",
                           "\nTrue Intercept: ",
@@ -187,4 +187,4 @@ This DOI represents all versions and resolves to the latest one. Every version a
 
 # Acknowledgements
 
-The sdarr-package was created for the analysis of mechanical test data for the project LOBio, which is funded by the German ministry of education and research (BMBF) under grant number 13XP5174C.
+The sdarr package was created for the analysis of mechanical test data for the project LOBio, which is funded by the German ministry of education and research (BMBF) under grant number 13XP5174C.

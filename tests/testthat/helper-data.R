@@ -53,7 +53,7 @@ normalize <- function(data, raise = 0) {
 }
 
 # Reference Data Set E3076-DS1(2018) File 01 is copyrighted by ASTM and thus not
-# included. Set the environment variable SDARR_DS1_CSV to the path of a csv-file
+# included. Set the environment variable SDARR_DS1_CSV to the path of a csv file
 # with the columns extensometer and force to run the tests.
 reference_data <- function() {
   path <- Sys.getenv("SDARR_DS1_CSV")

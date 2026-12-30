@@ -1,5 +1,5 @@
 ---
-title: "Validation with the TENSTAND Datafiles"
+title: "Validation with the TENSTAND Data Files"
 ---
 
 ```{r, include = FALSE}
@@ -9,8 +9,8 @@ knitr::opts_chunk$set(
   out.width = "100%"
 )
 
-# The datafiles are not provided with this package. Set the environment variable to
-# the folder with the datafiles to update the results.
+# The data files are not provided with this package. Set the environment variable to
+# the folder with the data files to update the results.
 datafiles <- Sys.getenv("SDARR_TENSTAND")
 results.file <- "tenstand_results.csv"
 noise.file <- "tenstand_noise.csv"
@@ -28,11 +28,11 @@ source("style.R")
 
 The EU-funded project TENSTAND provides test records of tensile tests for the validation of software [[1](#references)]. The *Premium Quality ASCII Datafiles* cover steels, a nickel alloy, aluminium alloys, and a synthetic curve with different levels of noise. Several laboratories agreed on the values of Young's modulus and proof strength for these files. The values were determined without smoothing and are mostly given as a range.
 
-The datafiles are available for download from the [National Physical Laboratory (NPL)](https://www.npl.co.uk/products-services/advanced-materials/tensile-testing). As no license is stated, they are not part of this package and this article shows the results only.
+The data files are available for download from the [National Physical Laboratory (NPL)](https://www.npl.co.uk/products-services/advanced-materials/tensile-testing). As no license is stated, they are not part of this package and this article shows the results only.
 
-# Reading the Datafiles
+# Reading the Data Files
 
-A datafile consists of a header with name, value, and unit, followed by time, crosshead displacement, extension, and force. Stress and strain are calculated from the original cross-sectional area (`So`) and the gauge length of the extensometer (`Le`) and are thus engineering values.
+A data file consists of a header with name, value, and unit, followed by time, crosshead displacement, extension, and force. Stress and strain are calculated from the original cross-sectional area (`So`) and the gauge length of the extensometer (`Le`) and are thus engineering values.
 
 ```{r read}
 read_tenstand <- function(file) {
@@ -372,7 +372,7 @@ data.frame(
   )
 ```
 
-The exponent can not be determined for file 61 using the default range, as there are only a few points and the noise exceeds the hardening within this range. `fit_ramberg_osgood()` gives a warning in this case.
+The exponent cannot be determined for file 61 using the default range, as there are only a few points and the noise exceeds the hardening within this range. `fit_ramberg_osgood()` gives a warning in this case.
 
 ## Curve above the Yield Point
 
@@ -403,8 +403,8 @@ A single exponent does not describe the whole curve for most of these materials.
 
 * **Slope:** the slope of `sdar()` is within the agreed range for `r sum(slope.deviation == 0)` of `r nrow(results)` files. The largest deviation from this range is `r number(max(abs(slope.deviation)), 2)`%. Only `r sum(results$passed)` files fulfill all of the requirements of ASTM E3076-25 on the test data, so always consider the quality metrics. The slopes are identical to the slopes of pySDAR for all of the files.
 * **Yield point:** the offset method and Ramberg-Osgood fitting give similar results for the real tensile tests: they deviate from the agreed range by up to `r largest("offset.method", real)`% and `r largest("yield", real)`%, respectively. For noisy data, Ramberg-Osgood fitting is more accurate: the error is `r number(typical("yield.wide", "63"), 1)`% with the wider range and `r number(typical("yield", "63"), 1)`% with the default range, compared to `r number(typical("offset.method", "63"), 1)`% for the offset method (root mean square for the noise of file 63).
-* **Exponent:** the exponent depends on the range of plastic strain used for fitting. It is only comparable, when the same range is used.
-* **Curve above the yield point:** a single exponent describes the vicinity of the yield point, but not the whole curve. The deviation is `r number(max(tests$deviation))`% in the worst case, when the curve is extrapolated up to the maximum stress.
+* **Exponent:** the exponent depends on the range of plastic strain used for fitting. It is only comparable when the same range is used.
+* **Curve above the yield point:** a single exponent describes the vicinity of the yield point, but not the whole curve. The deviation is `r number(max(tests$deviation))`% in the worst case when the curve is extrapolated up to the maximum stress.
 
 # References
 

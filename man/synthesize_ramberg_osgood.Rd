@@ -18,7 +18,7 @@ synthesize_ramberg_osgood(
 \arguments{
 \item{slope}{Slope in the linear region.}
 
-\item{yield.y}{y-value at yield point, i.e. at a plastic deformation of
+\item{yield.y}{y-value at the yield point, i.e. at a plastic deformation of
 \code{yield.xp}.}
 
 \item{exponent}{Exponent \eqn{n} of the Ramberg-Osgood equation (inverse of the
@@ -27,7 +27,7 @@ strain hardening exponent).}
 \item{ultimate.x, ultimate.y}{Maximum of the data. Give either the x- or the
 y-value.}
 
-\item{yield.xp}{Plastic deformation at yield point. Defaults to 0.002.}
+\item{yield.xp}{Plastic deformation at the yield point. Defaults to 0.002.}
 
 \item{K}{Constant of the original formulation. Can be given instead of
 \code{yield.y}.}
@@ -43,7 +43,7 @@ A data.frame with the synthetic data. Units (when provided) are
 given as variable labels.
 }
 \description{
-Synthesize Test Data by Ramberg-Osgood equation, when the exponent
+Synthesize Test Data by Ramberg-Osgood equation when the exponent
 is known, e.g. from \code{\link[=fit_ramberg_osgood]{fit_ramberg_osgood()}}. See \code{\link[=synthesize_test_data]{synthesize_test_data()}} for
 creating data from ultimate stress and strain as given in data sheets.
 }
@@ -80,7 +80,7 @@ quantization are applied to engineering values, regardless of the
 definitions chosen for parameters and output. Points are equidistant in
 (error-free) engineering strain. Noise in x- and y-values is independent and
 values are given in the order of recording. Thus, x-values may decrease
-between points, when noise is added.
+between points when noise is added.
 
 No necking is modeled: \code{ultimate.x} is the strain at ultimate stress.
 }

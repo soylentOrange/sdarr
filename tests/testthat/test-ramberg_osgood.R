@@ -54,7 +54,7 @@ test_that("fitted function is the inverse of the data", {
   expect_equal(result$fun(data$stress), data$strain, tolerance = 1e-5)
 })
 
-test_that("result of the SDAR-algorithm can be provided", {
+test_that("result of the SDAR algorithm can be provided", {
   data <- aluminium(enob.x = 13)
   sdar.result <- quiet(sdar_downsample(data, strain, stress, plot = FALSE))
   given <- quiet(fit_ramberg_osgood(data, strain, stress, plot = FALSE, sdar.result = sdar.result))
@@ -90,7 +90,7 @@ test_that("exponent can be found within a separate range", {
   expect_equal(wide$exponent, default$ramberg_osgood$exponent[1], tolerance = 1e-5, ignore_attr = TRUE)
   expect_gt(wide$Num.Obs.exponent, wide$Num.Obs.fit)
 
-  # hardening changes at a plastic strain of 0.4 %: yield point is not affected
+  # hardening changes at a plastic strain of 0.4%: yield point is not affected
   stress <- seq(1, 200, length.out = 4000)
   change <- 160 * 2^(1 / 10)
   plastic <- ifelse(stress < change, 0.002 * (stress / 160)^10, 0.004 * (stress / change)^30)
@@ -108,7 +108,7 @@ test_that("exponent can be found within a separate range", {
   expect_gt(abs(common$yield.y - 160), 10 * abs(separate$yield.y - 160))
 })
 
-test_that("a warning is given, when the exponent can not be determined", {
+test_that("a warning is given when the exponent cannot be determined", {
   grDevices::pdf(NULL)
   on.exit(grDevices::dev.off())
 
@@ -120,7 +120,7 @@ test_that("a warning is given, when the exponent can not be determined", {
   expect_warning(
     result <- suppressMessages(fit_ramberg_osgood(data, strain, stress,
       plot = FALSE, sdar.result = linear)),
-    "exponent can not be determined"
+    "exponent cannot be determined"
   )
   fit <- unlabel(result$ramberg_osgood)
   expect_equal(fit$yield.y, fit$yield.y.offset, tolerance = 1e-3)

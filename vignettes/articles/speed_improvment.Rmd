@@ -1,5 +1,5 @@
 ---
-title: "Speed Benchmarking the SDAR-algorithm"
+title: "Speed Benchmarking the SDAR Algorithm"
 ---
 
 ```{r, include = FALSE}
@@ -39,7 +39,7 @@ processor <- function() {
 
 # Number of Linear Regressions
 
-The SDAR-algorithm as standardized in ASTM E3076-25 [[1](#references)] considers every possible linear fit of contiguous data within the search range. With $N$ points in the search range and at least $N_{min}$ points in a fit, the number of linear regressions is:
+The SDAR algorithm as standardized in ASTM E3076-25 [[1](#references)] considers every possible linear fit of contiguous data within the search range. With $N$ points in the search range and at least $N_{min}$ points in a fit, the number of linear regressions is:
 
 $$N_{fits} = \frac{1}{2}\cdot\left[(N - N_{min} + 1)^2 + (N - N_{min} + 1)\right] \tag{1}$$
 
@@ -138,7 +138,7 @@ single_loop %>%
 
 The speed-up is highest for the largest number of points: the number of windows with an estimate close to the minimum increases with the number of points, and each of them has to be evaluated by eq. (2). For eq. (3) in Python, the speed-up increases steadily, while it hardly changes up to 3,200 points for `sdar()`. It also depends on the data, e.g. on noise. The time for all other steps of `sdar()` is not included here.
 
-# Sub-Sampling Modification
+# Subsampling Modification
 
 For very large test records, the number of windows can be reduced: `sdar_downsample()` evaluates windows with limits on an equidistant grid only and refines the best of them to single data points. It is deterministic and uses all points for each of the regressions. The method of a constant number of increments by Kozar [[2](#references)] uses a grid as well, but without the refinement.
 

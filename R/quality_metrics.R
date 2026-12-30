@@ -3,7 +3,7 @@
 #' @note Refer to chapter 6.4 in ASTM E3076
 #'
 #' @description Check for noise and resolution of the normalized data pass the
-#' normalized test-data and make sure that x and y are in columns "x.normalized"
+#' normalized test data and make sure that x and y are in columns "x.normalized"
 #' and "y.normalized"
 #'
 #' @returns a list with noise metrics for normalized x and y
@@ -36,7 +36,7 @@ check_data_quality.noise <- function(data.normalized,
       warning(
         paste0(
           "Excessive relative noise for x-values (",
-          round(relative.noise.x * 100, 1), " %)\n"
+          round(relative.noise.x * 100, 1), "%)\n"
         ),
         call. = FALSE
       )
@@ -46,7 +46,7 @@ check_data_quality.noise <- function(data.normalized,
       warning(
         paste0(
           "Excessive relative noise for y-values (",
-          round(relative.noise.y * 100, 1), " %)\n"
+          round(relative.noise.y * 100, 1), "%)\n"
         ),
         call. = FALSE
       )
@@ -75,7 +75,7 @@ check_data_quality.noise <- function(data.normalized,
 #' @description
 #' Edition 2018 (6.5.4 to 6.5.6): the resolution is the number of the bin with
 #' the most values (without the zeroth bin), and should not exceed 3. Otherwise,
-#' at most 25 % of the values are allowed in this bin and in the zeroth bin.
+#' at most 25% of the values are allowed in this bin and in the zeroth bin.
 #'
 #' Edition 2025 (6.5.4 and 6.5.5): the resolution in bits is derived from the most
 #' frequent distance of successive non-empty bins, and should be at least 11.
@@ -102,7 +102,7 @@ evaluate_resolution <- function(counts, samples, edition = "2018") {
   distance <- if (length(distances) == 0) {
     NA_real_
   } else {
-    # the smallest distance is used, when several are equally frequent
+    # the smallest distance is used when several are equally frequent
     as.numeric(which.max(tabulate(distances)))
   }
   bits <- if (is.na(distance)) 12 else 12 - log2(distance)
@@ -119,7 +119,7 @@ evaluate_resolution <- function(counts, samples, edition = "2018") {
 #' @note Refer to chapter 6.5 in ASTM E3076
 #'
 #' @description Check the digital resolution of the normalized data. Pass the
-#' normalized test-data and make sure that x and y are in columns "x.normalized"
+#' normalized test data and make sure that x and y are in columns "x.normalized"
 #' and "y.normalized"
 #'
 #' @returns a list with resolution metrics for x and y
@@ -175,7 +175,7 @@ check_data_quality.resolution <- function(data.normalized,
       if (!metric$passed.check) {
         warning("Relative digital resolution of ", axis,
           "-values might be insufficient (",
-          round(metric$Relative_resolution * 100, 1), " %)\n",
+          round(metric$Relative_resolution * 100, 1), "%)\n",
           call. = FALSE
         )
       }

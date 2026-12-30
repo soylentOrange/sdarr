@@ -1,4 +1,4 @@
-#' 2nd step of SDAR-algorithm: successive linear regressions
+#' 2nd step of SDAR algorithm: successive linear regressions
 #'
 #' @note
 #' Refer to chapter 6.6 in ASTM E3076
@@ -49,7 +49,7 @@ execute_find_linear_regressions <- function(data.normalized,
 }
 
 
-#' 2nd step of SDAR-algorithm: successive linear regressions
+#' 2nd step of SDAR algorithm: successive linear regressions
 #'
 #' @note
 #' Refer to chapter 6.6 in ASTM E3076

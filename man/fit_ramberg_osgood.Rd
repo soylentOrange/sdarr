@@ -29,7 +29,7 @@ within data.}
 \item{verbose, plot}{Give a summarizing report / show a plot of the final fit.}
 
 \item{offset}{Plastic deformation at the yield point. Defaults to 0.002, i.e.
-0.2 \% strain. Give in units of x.}
+0.2\% strain. Give in units of x.}
 
 \item{interval}{Range of plastic deformation used for fitting, given as
 multiples of \code{offset}.}
@@ -39,7 +39,7 @@ exponent, given as multiples of \code{offset}. Defaults to \code{interval}, i.e.
 point and exponent are found by the same linear regression.}
 
 \item{sdar.result}{Result of \code{\link[=sdar]{sdar()}} or \code{\link[=sdar_downsample]{sdar_downsample()}}
-for the same data. \code{\link[=sdar]{sdar()}} will be run, when not given.}
+for the same data. \code{\link[=sdar]{sdar()}} will be run when not given.}
 
 \item{...}{<\code{\link[rlang:dyn-dots]{dynamic-dots}}> Pass additional parameters to
 \code{\link[=sdar]{sdar()}}, e.g. \code{nu}, \code{strain.scale}, \code{smooth}, or \code{edition}.}
@@ -62,8 +62,8 @@ standard deviation of the fit for the yield point (\code{residual.sd}, relative 
 y), the number of points used for the yield point (\code{Num.Obs.fit}) and for the
 exponent (\code{Num.Obs.exponent}), and the definition of stress and strain,
 \item \code{fun}: the fitted equation as function of y, returning x,
-\item \code{plots}: a list containing the crated plot-functions,
-\item \code{sdar}: the result of the SDAR-algorithm.
+\item \code{plots}: a list containing the crated plot functions,
+\item \code{sdar}: the result of the SDAR algorithm.
 }
 }
 \description{
@@ -95,14 +95,14 @@ already suggested by Ramberg and Osgood, see also Gabauer (2000).
 
 The exponent describes the hardening in the vicinity of the yield point and
 depends on the range used for fitting, as the Ramberg-Osgood equation is an
-approximation. It is also sensitive to noise, when the range is narrow. Use a
+approximation. It is also sensitive to noise when the range is narrow. Use a
 wider \code{interval}, e.g. \code{c(0.5, 2)}, for noisy data. When the behavior at larger
 strains is of interest, set \code{interval.exponent} only: The yield point is found
 within \code{interval} as before. The exponent is then found by a robust linear
 regression through this yield point for all points with a plastic deformation
 within \code{interval.exponent * offset}.
 
-A warning is given, when the exponent can not be determined, i.e. when no
+A warning is given when the exponent cannot be determined, i.e. when no
 hardening is found or when there are less than five points within the range. The
 exponent is \code{NA} in this case. With less than five points within \code{interval},
 only the yield point by the conventional offset method is available.

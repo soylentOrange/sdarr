@@ -4,7 +4,7 @@ template:
   math-rendering: mathjax
 
 reference:
-- title: SDAR-algorithm
+- title: SDAR algorithm
   desc: Determine the slope in the linear region of a test record.
   contents:
   - sdar

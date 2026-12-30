@@ -4,7 +4,7 @@
 \alias{sdar_report}
 \alias{print.sdar_report}
 \alias{as.data.frame.sdar_report}
-\title{Report the Results of the SDAR-Algorithm}
+\title{Report the Results of the SDAR Algorithm}
 \usage{
 sdar_report(
   result,
@@ -36,7 +36,7 @@ package rmarkdown, \code{pdf} also requires LaTeX.}
 
 \item{overwrite}{Set to \code{TRUE} to overwrite an existing file.}
 
-\item{plots}{Plots within a html-, pdf-, or docx-file: \code{"fit"} for the final fit and
+\item{plots}{Plots within an html, pdf, or docx file: \code{"fit"} for the final fit and
 the residuals only (default), or \code{"extended"} to add the original test record with the
 final fit and the tangent construction for truncating the test record.}
 
@@ -56,11 +56,11 @@ The report follows the edition of the standard used for the analysis. The report
 written to a file.
 }
 \details{
-Modifications of the standard procedure (sub-sampling, smoothing, or a
+Modifications of the standard procedure (subsampling, smoothing, or a
 different minimum size of the fit range) are listed as remarks. When a quality
 metric does not pass, the analyst should examine the plots of the final fit and
 the residuals to determine how to proceed (6.9 in ASTM E3076). Both plots
-are included in the report when writing to a html-, pdf-, or docx-file.
+are included in the report when writing to an html, pdf, or docx file.
 
 When the package
 \href{https://easystats.github.io/report/}{report} is loaded, \code{report()} can be
@@ -79,7 +79,7 @@ sdar_report(result, specimen = "EN AW-6060-T66 (synthetic)", lab = "My Lab")
 path <- tempfile(fileext = ".txt")
 sdar_report(result, specimen = "EN AW-6060-T66 (synthetic)", file = path)
 
-# summarize several specimen
+# summarize several specimens
 as.data.frame(sdar_report(result))[c("parameter", "value", "check")]
 
 }

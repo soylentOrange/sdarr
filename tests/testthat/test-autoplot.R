@@ -20,7 +20,7 @@ test_that("autoplot() provides all plots of the results", {
   expect_error(ggplot2::autoplot(results[[1]], types), "type must be one of")
 })
 
-test_that("autoplot() shows the Ramberg-Osgood fit and the plots of the SDAR-algorithm", {
+test_that("autoplot() shows the Ramberg-Osgood fit and the plots of the SDAR algorithm", {
   skip_if_not_installed("ggplot2")
   data <- synthesize_ramberg_osgood(
     slope = 69000, yield.y = 160, exponent = 12.35, ultimate.x = 0.03
