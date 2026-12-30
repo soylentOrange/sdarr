@@ -189,7 +189,7 @@ The table (dots) agrees with the tensile test, while the incorrect input overest
 
 Table 1 ends at the maximum force of the tensile test, i.e. at a plastic strain of `r sprintf("%.1f", 100 * max(material$plastic.strain))`%. Larger strains may occur in a simulation, e.g. at notches or contacts. The programs continue the table in different ways:
 
-* [Ansys](https://innovationspace.ansys.com/knowledge/forums/topic/what-is-the-slope-of-the-multi-linear-hardening-plasticity-curve-beyond-the-last-user-defined-stress-strain-value/), [Abaqus](https://ceae-server.colorado.edu/v2016/books/usb/pt05ch23s02abm17.html), and CalculiX keep the last stress constant.
+* Ansys (according to the Ansys Innovation Space), [Abaqus](https://ceae-server.colorado.edu/v2016/books/usb/pt05ch23s02abm17.html), and CalculiX keep the last stress constant.
 * code_aster needs a setting for this: the simulation is stopped, the last stress is kept constant, or the last line is extended.
 * Inventor Nastran extends the line through the last two points according to its [documentation](https://help.autodesk.com/cloudhelp/2017/ENU/NSTRN-Reference/files/GUID-B34DA9FD-F3BC-469F-9312-614F6C633FA3.htm).
 
