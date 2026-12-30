@@ -60,7 +60,7 @@ plot functions, and a list with the settings.
 }
 \description{
 Run a deterministic subsampling modification of the SDAR
-algorithm as standardized in "ASTM E3076". The variant is intended for
+algorithm as standardized in ASTM E3076. The variant is intended for
 very large test records (i.e. several thousand points in the search range).
 As no random values are used, results are reproducible.
 }
@@ -156,8 +156,8 @@ result <- sdar_downsample(Al_6060_T66, strain, stress)
 }
 \references{
 Lucon, E. (2019). Use and validation of the slope determination
-by the analysis of residuals (SDAR) algorithm (NIST TN 2050; p. NIST TN
-2050). National Institute of Standards and Technology.
+by the analysis of residuals (SDAR) algorithm (NIST Technical Note 2050).
+National Institute of Standards and Technology.
 \doi{10.6028/NIST.TN.2050}
 
 Standard Practice for Determination of the Slope in the Linear
@@ -168,7 +168,7 @@ Region of a Test Record (ASTM E3076-18). (2018). \doi{10.1520/E3076-18}
 
 Graham, S., & Adler, M. (2011). Determining the Slope and Quality
 of Fit for the Linear Part of a Test Record. Journal of Testing and
-Evaluation - J TEST EVAL, 39. \doi{10.1520/JTE103038}
+Evaluation, 39(2), 260-268. \doi{10.1520/JTE103038}
 }
 \seealso{
 \code{\link[=sdar]{sdar()}} for the standard SDAR algorithm.

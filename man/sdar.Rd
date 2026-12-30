@@ -57,7 +57,7 @@ plot functions, and a list with the settings. See \code{\link[=sdar_report]{sdar
 creating a report.
 }
 \description{
-Run the SDAR algorithm as standardized in "ASTM E3076". All
+Run the SDAR algorithm as standardized in ASTM E3076. All
 possible windows within the search range are evaluated. The linear
 regressions are calculated from cumulated sums, so also test data with high
 resolution can be analyzed in reasonable time.
@@ -150,8 +150,8 @@ result_true$sdar$finalSlope
 }
 \references{
 Lucon, E. (2019). Use and validation of the slope determination
-by the analysis of residuals (SDAR) algorithm (NIST TN 2050; p. NIST TN
-2050). National Institute of Standards and Technology.
+by the analysis of residuals (SDAR) algorithm (NIST Technical Note 2050).
+National Institute of Standards and Technology.
 \doi{10.6028/NIST.TN.2050}
 
 Standard Practice for Determination of the Slope in the Linear
@@ -162,7 +162,7 @@ Region of a Test Record (ASTM E3076-18). (2018). \doi{10.1520/E3076-18}
 
 Graham, S., & Adler, M. (2011). Determining the Slope and Quality
 of Fit for the Linear Part of a Test Record. Journal of Testing and
-Evaluation - J TEST EVAL, 39. \doi{10.1520/JTE103038}
+Evaluation, 39(2), 260-268. \doi{10.1520/JTE103038}
 }
 \seealso{
 \code{\link[=sdar_downsample]{sdar_downsample()}} for an accelerated variant for very large test

@@ -1,7 +1,7 @@
 #' @title Deterministic Subsampling Variant of the SDAR Algorithm
 #'
 #' @description Run a deterministic subsampling modification of the SDAR
-#'   algorithm as standardized in "ASTM E3076". The variant is intended for
+#'   algorithm as standardized in ASTM E3076. The variant is intended for
 #'   very large test records (i.e. several thousand points in the search range).
 #'   As no random values are used, results are reproducible.
 #'

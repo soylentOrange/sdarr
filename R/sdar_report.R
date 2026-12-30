@@ -60,6 +60,7 @@
 #' # write to a file
 #' path <- tempfile(fileext = ".txt")
 #' sdar_report(result, specimen = "EN AW-6060-T66 (synthetic)", file = path)
+#' unlink(path)
 #'
 #' # summarize several specimens
 #' as.data.frame(sdar_report(result))[c("parameter", "value", "check")]

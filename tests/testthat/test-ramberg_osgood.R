@@ -240,3 +240,12 @@ test_that("true values can be converted to engineering values before the fit", {
   # the exponent is lower in true values, data is used as is by default
   expect_equal(1 / fit(true)[["exponent"]], 1 / engineering[["exponent"]] + 0.002, tolerance = 0.01)
 })
+
+test_that("the offset method does not extrapolate from a point beyond the line", {
+  record <- function(x.plastic) data.frame(x.plastic = x.plastic, y.data = c(80, 100, 120))
+  # interpolation between two points
+  expect_equal(offset_yield(record(c(0, 0.001, 0.003)), 90, 0.002), 110)
+  # the first point is below the lower bound of the fit range, i.e. not used
+  expect_equal(offset_yield(record(c(0.002, 0.002, 0.003)), 90, 0.002), 100)
+  expect_equal(offset_yield(record(c(0.003, 0.003, 0.004)), 90, 0.002), 100)
+})

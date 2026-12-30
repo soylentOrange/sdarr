@@ -2,8 +2,8 @@
 
 ## Breaking changes
 
-* Removed `sdar_lazy()`, which only gave an error since version 0.10.0. Use
-  `sdar_downsample()` instead.
+* Removed the defunct function `sdar_lazy()`, which only gave an error since version 0.10.0.
+  Use `sdar_downsample()` instead.
 * Removed the parameters `enob.x_FS` and `enob.y_FS` of `synthesize_test_data()`, which did
   not have any effect.
 * The pipe `%>%` is no longer exported, as the package uses the native pipe `|>` of R now.
@@ -20,6 +20,8 @@
 * Added an article on the influence of smoothing and subsampling on the slope.
 * Fixed `autoplot()` for test records with single points of decreasing x, e.g. at
   fracture: the points were connected in the order of x and not in the order of the record.
+* Fixed the yield point by the offset method for the rare case that the first point used is
+  not the first point beyond the shifted elastic line.
 * Split the vignette on Ramberg-Osgood fitting: it covers the yield point of tensile and bending
   tests now, the material parameters for finite element analysis are given in a vignette of their
   own.

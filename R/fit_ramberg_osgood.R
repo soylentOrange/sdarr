@@ -395,6 +395,10 @@ offset_yield <- function(record, y.lowerBound, offset) {
   if (is.na(crossing) || crossing == 1) {
     return(NA_real_)
   }
+  # the previous point is not used and already beyond the line
+  if (distance[crossing - 1] >= 0) {
+    return(record$y.data[crossing])
+  }
   # interpolate between the two points next to the line
   weight <- distance[crossing] / (distance[crossing] - distance[crossing - 1])
   record$y.data[crossing] -
