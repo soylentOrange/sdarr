@@ -67,6 +67,8 @@ The table describes isotropic hardening. It does not consider any dependence on 
 A test record resembling the aluminium alloy EN AW-6060-T66 is used as an example. The fit is done in engineering values, which refer to the initial dimensions of the sample.
 
 ```{r fit}
+library(sdarr)
+
 Al_6060_T66 <- synthesize_ramberg_osgood(
   slope = 69000, yield.y = 160, exponent = 12.35,
   ultimate.x = 0.08, enob.y_noise = 3
@@ -191,7 +193,7 @@ Table 1 ends at the maximum force of the tensile test, i.e. at a plastic strain 
 * code_aster needs a setting for this: the simulation is stopped, the last stress is kept constant, or the last line is extended.
 * Inventor Nastran extends the line through the last two points according to its [documentation](https://help.autodesk.com/cloudhelp/2017/ENU/NSTRN-Reference/files/GUID-B34DA9FD-F3BC-469F-9312-614F6C633FA3.htm).
 
-Both are assumptions and are not based on the test record. So check whether the strains of the simulation exceed the range of the table.
+Both a constant stress and an extended line are assumptions and are not based on the test record. So check whether the strains of the simulation exceed the range of the table.
 
 The table can be extended by an additional point at a very large strain when the same behavior is needed for all of the programs. This is optional and not used for the examples below:
 
@@ -230,7 +232,7 @@ sprintf("%.6f\t%.3f", material$plastic.strain, material$stress) |>
 ```
 
 * Import the file by a right click into the empty table (*Import Delimited Data*). Select both columns, the tab as delimiter, and the units (mm mm^-1 and MPa).
-* The decimal separator has to match the language of Workbench, e.g. use `chartr(".", ",", x)` to create decimal commas for German. Otherwise, the decimal points were ignored without any warning in our tests, and the values were wrong by orders of magnitude. So check the imported values.
+* The decimal separator has to match the language of Workbench, e.g. German needs decimal commas. Insert `chartr(old = ".", new = ",") |>` before `writeLines()` to create them. Otherwise, the decimal points were ignored without any warning in our tests, and the values were wrong by orders of magnitude. So check the imported values.
 * The stress has to increase from line to line. Equal values are marked as invalid.
 * Switch on *Large Deflection* in the settings of the analysis.
 

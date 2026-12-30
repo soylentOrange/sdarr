@@ -58,7 +58,7 @@ The files give the extension in mm and the force in kN. They can be evaluated wi
 
 # Evaluation
 
-The slope is determined by `sdar()`, the yield point (0.2% proof strength) by `fit_ramberg_osgood()`. Only the data next to the yield point is used for the Ramberg-Osgood fit. The parameter `interval` gives this range as multiples of the offset strain of 0.2%. For example, the default `c(0.8, 1.25)` selects all points with a plastic strain between 0.8 · 0.2% = 0.16% and 1.25 · 0.2% = 0.25%. The following settings are compared:
+The slope is determined by `sdar()` according to ASTM E3076-25 [[2](#references)], the yield point (0.2% proof strength) by `fit_ramberg_osgood()`. Only the data next to the yield point is used for the Ramberg-Osgood fit. The parameter `interval` gives this range as multiples of the offset strain of 0.2%. For example, the default `c(0.8, 1.25)` selects all points with a plastic strain between 0.8 · 0.2% = 0.16% and 1.25 · 0.2% = 0.25%. The following settings are compared:
 
 * **Default range:** `interval = c(0.8, 1.25)` for yield point and exponent.
 * **Wider range:** `interval = c(0.5, 2)` for yield point and exponent.
@@ -159,10 +159,10 @@ noise <- do.call(rbind, lapply(c("61", "63"), function(file) {
 ```
 
 ```{r store, include = FALSE, eval = nzchar(datafiles)}
-values <- vapply(results, is.numeric, NA)
+values <- vapply(results, is.numeric, logical(1))
 results[values] <- lapply(results[values], signif, 6)
 write.csv(results, results.file, row.names = FALSE)
-values <- vapply(noise, is.numeric, NA)
+values <- vapply(noise, is.numeric, logical(1))
 noise[values] <- lapply(noise[values], signif, 6)
 write.csv(noise, noise.file, row.names = FALSE)
 ```
@@ -223,7 +223,7 @@ number_file <- function(x) mapply(number, x, digits)
 
 ## Slope
 
-The slope is within the agreed range for `r sum(slope.deviation == 0)` of `r nrow(results)` files, see table 1. The largest deviation from the agreed range is `r number(max(abs(slope.deviation)), 2)`%.
+The slope is within the agreed range for `r sum(slope.deviation == 0)` of `r nrow(results)` files, see Table 1. The largest deviation from the agreed range is `r number(max(abs(slope.deviation)), 2)`%.
 
 ```{r slope-table, echo = FALSE}
 issues <- ifelse(results$passed, "none", sub("digital ", "", tolower(results$not.met)))
@@ -255,7 +255,7 @@ yield.deviation <- sapply(methods, function(method) {
 largest <- function(method, rows) number(max(abs(yield.deviation[rows, method])), 2)
 ```
 
-The results are given in table 2. For the `r sum(real)` files of real tensile tests, the yield point deviates from the agreed range by up to `r largest("offset.method", real)`% using the offset method, `r largest("yield", real)`% using Ramberg-Osgood fitting with the default range, and `r largest("yield.wide", real)`% with the wider range.
+The results are given in Table 2. For the `r sum(real)` files of real tensile tests, the yield point deviates from the agreed range by up to `r largest("offset.method", real)`% using the offset method, `r largest("yield", real)`% using Ramberg-Osgood fitting with the default range, and `r largest("yield.wide", real)`% with the wider range.
 
 ```{r yield-table, echo = FALSE}
 data.frame(

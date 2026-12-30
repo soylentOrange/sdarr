@@ -3,7 +3,7 @@
 
 [![R-CMD-check](https://github.com/soylentOrange/sdarr/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/soylentOrange/sdarr/actions/workflows/R-CMD-check.yaml)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25650815.svg)](https://doi.org/10.5281/zenodo.25650815)
-<!-- [![CRAN](http://www.r-pkg.org/badges/version/sdarr)](https://cran.r-project.org/package=sdarr) -->
+<!-- [![CRAN](https://www.r-pkg.org/badges/version/sdarr)](https://cran.r-project.org/package=sdarr) -->
 <!-- badges: end -->
 
 <!-- README.md is generated from README.Rmd. Please edit only README.Rmd -->
@@ -230,25 +230,30 @@ Al_6060_T66.result_downsample$sdar$finalSlope
 calculations, which will only be shown when requested (i.e. set
 `plot = TRUE` for showing a plot of the final fit, or `plot.all = TRUE`
 for showing all additional diagnostic plots). To have a plot drawn
-later, you can call the provided plot function from the results.
-
-Use `autoplot()` to get any of these plots as a [ggplot2
-graphic](https://ggplot2.tidyverse.org/),
-e.g. `plotly::ggplotly(autoplot(result))` for an interactive plot. For
-full control, tap the environment of the plot functions, which are
-[crated](https://github.com/r-lib/carrier).
+later, you can call the provided plot function from the results:
 
 ``` r
 # show plot of final fit using the plot function from the result (see above)
 Al_6060_T66.result$plots$final.fit()
 ```
 
-<img src="man/figures/README-example-plot-fun-1.png" alt="" width="100%" />
+Use `autoplot()` to get any of these plots as a [ggplot2
+graphic](https://ggplot2.tidyverse.org/),
+e.g. `plotly::ggplotly(autoplot(result))` for an interactive plot:
 
 ``` r
 # make nice and shiny graphics with ggplot2...
 library(ggplot2)
 
+autoplot(Al_6060_T66.result)
+```
+
+<img src="man/figures/README-example-autoplot-1.png" alt="" width="100%" />
+
+For full control, tap the environment of the plot functions, which are
+[crated](https://github.com/r-lib/carrier):
+
+``` r
 # tap the environment of the crated plot function
 plot.env <- rlang::fn_env(Al_6060_T66.result$plots$final.fit)
 plot.data <- plot.env$plot.data
@@ -279,7 +284,7 @@ ggplot(plot.data, aes(x = x.data, y = y.data,
 
 <img src="man/figures/README-example-plot-fun-gg-1.png" alt="" width="100%" />
 
-# Citation
+## Citation
 
 Please cite sdarr when you use it for a publication:
 
@@ -293,8 +298,8 @@ analysis,
 e.g. [10.5281/zenodo.25700470](https://doi.org/10.5281/zenodo.25700470)
 for version 0.10.2.
 
-# Acknowledgements
+## Acknowledgements
 
 The sdarr package was created for the analysis of mechanical test data
-for the project LOBio, which is funded by the German ministry of
-education and research (BMBF) under grant number 13XP5174C.
+for the project LOBio, which is funded by the German Federal Ministry of
+Education and Research (BMBF) under grant number 13XP5174C.

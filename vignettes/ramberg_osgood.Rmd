@@ -159,13 +159,13 @@ The yield point is the stress at a small plastic strain, which is called offset 
 
 ## Ramberg-Osgood Equation
 
-The Ramberg-Osgood equation is a heuristic material model of the stress ($\sigma$) strain ($\varepsilon$) characteristics of ductile materials with a smooth elastic-plastic transition [[1](#references)]:
+The Ramberg-Osgood equation is a heuristic material model of the stress ($\sigma$)-strain ($\varepsilon$) characteristics of ductile materials with a smooth elastic-plastic transition [[1](#references)]:
 
 $$\varepsilon = \frac{\sigma}{E} + K\cdot\left(\frac{\sigma}{E}\right)^n \tag{1}$$
 
 where $n$, $K$ and $E$ (Young's modulus) are constants that depend on the material being considered.
 
-[]{#eq-2}An alternative formulation by Hill [[2](#references)] implements a practical approach by using the yield point ($\sigma_y$), which is assumed to be at an offset strain of 0.2%:
+An alternative formulation by Hill [[2](#references)] implements a practical approach by using the yield point ($\sigma_y$), which is assumed to be at an offset strain of 0.2%:
 
 $$\varepsilon = \frac{\sigma}{E} + 0.002\cdot\left(\frac{\sigma}{\sigma_y}\right)^n \tag{2}$$
 
@@ -196,6 +196,8 @@ The offset method uses the first intersection of the test record with the shifte
 A test record resembling the aluminium alloy EN AW-6060-T66 is created from the Ramberg-Osgood parameters. Noise is added to the stress data.
 
 ```{r tensile-data}
+library(sdarr)
+
 Al_6060_T66 <- synthesize_ramberg_osgood(
   slope = 69000, yield.y = 160, exponent = 12.35,
   ultimate.x = 0.08, enob.y_noise = 3
@@ -213,7 +215,7 @@ Al_6060_T66.result <- fit_ramberg_osgood(Al_6060_T66, strain, stress,
 )
 ```
 
-The SDAR algorithm is run beforehand to find the slope of the linear region. Alternatively, provide the result of `sdar()` using the parameter `sdar.result`. The results are given in table 1.
+The SDAR algorithm is run beforehand to find the slope of the linear region. Alternatively, provide the result of `sdar()` using the parameter `sdar.result`. The results are given in Table 1.
 
 ```{r tensile-table, echo = FALSE}
 result <- Al_6060_T66.result$ramberg_osgood
@@ -227,9 +229,11 @@ data.frame(
   show_table(align = c("l", "r", "r"), caption = "Table 1: Results for the synthetic tensile test")
 ```
 
-The plot functions provided with the results are [crated](https://github.com/r-lib/carrier), so you can call them directly (e.g. `result$plots$final.fit()`), get them as ggplot2 graphics using `autoplot()`, or tap their environment to create your own graphic with ggplot2. This is shown for the linear regression according to [eq. (5)](#eq-5):
+The plot functions provided with the results are [crated](https://github.com/r-lib/carrier), so you can call them directly (e.g. `Al_6060_T66.result$plots$final.fit()`), get them as ggplot2 graphics using `autoplot()`, or tap their environment to create your own graphic with ggplot2. This is shown for the linear regression according to [eq. (5)](#eq-5):
 
 ```{r tensile-regression}
+library(ggplot2)
+
 plot.env <- rlang::fn_env(Al_6060_T66.result$plots$regression)
 
 # line from the results of the linear regression
@@ -341,7 +345,7 @@ strength <- as.numeric(plate.result$ramberg_osgood$yield.y) * loading_span / 2 /
 
 * The slope in the linear region is `r sprintf("%.1f", plate.result$ramberg_osgood$slope)` N/mm, the bending structural stiffness is `r sprintf("%.2f", stiffness)` Nm².
 * The force at the yield point is `r sprintf("%.1f", plate.result$ramberg_osgood$yield.y)` N, the bending strength is `r sprintf("%.2f", strength)` Nm.
-* The exponent n is `r sprintf("%.1f", plate.result$ramberg_osgood$exponent)`. It describes the behavior of the plate and is no parameter of the material.
+* The exponent n is `r sprintf("%.1f", plate.result$ramberg_osgood$exponent)`. It describes the behavior of the plate and is not a parameter of the material.
 
 As the recording starts at a preload, the displacement does not start at zero force. This is considered by the intercept of the linear region (`r sprintf("%.1f", plate.result$ramberg_osgood$intercept)` N) when calculating the plastic displacement. If the *force* has a constant error instead, e.g. as the load cell was not tared, it has to be corrected beforehand.
 
@@ -404,13 +408,28 @@ Use engineering values for the yield point of a tensile test, as the yield stren
 
 If the yield point is needed in true values, evaluate the engineering values and convert the result:
 
+```{r true-slope, include = FALSE}
+# difference between the slopes in true and engineering values (in %)
+slope_difference <- function(data) {
+  slopes <- vapply(c("true", "engineering"), function(definition) {
+    result <- sdar(data, strain, stress, verbose = FALSE, plot = FALSE,
+                   definition.data = "engineering", definition.fit = definition)
+    as.numeric(result$sdar$finalSlope)
+  }, numeric(1))
+  100 * (slopes[["true"]] / slopes[["engineering"]] - 1)
+}
+Ti_6Al_4V <- synthesize_test_data(slope = 114000, yield.y = 880, ultimate.y = 950,
+                                  ultimate.x = 0.1)
+```
+
 ```{r true-yield}
-yield <- as.numeric(result$yield.y)
-slope <- as.numeric(result$slope)
+fit <- Al_6060_T66.result$ramberg_osgood
+yield <- as.numeric(fit$yield.y)
+slope <- as.numeric(fit$slope)
 engineering_to_true(strain = yield / slope + 0.002, stress = yield)
 ```
 
-For the 9 test records mentioned above, the converted yield point agrees with the evaluation of true values within 0.15%. This way also works for the soft aluminium sheet. Young's modulus can be used without conversion for metals, as the strains within the linear region are small.
+For the 9 test records mentioned above, the converted yield point agrees with the evaluation of true values within 0.15%. This way also works for the soft aluminium sheet. Young's modulus can be used without conversion here, as the strains within the linear region are small: the slope is only `r sprintf("%.1f", slope_difference(Al_6060_T66))`% higher in true values for this test record. The difference is larger for alloys with a high yield strength, e.g. `r sprintf("%.1f", slope_difference(Ti_6Al_4V))`% for synthetic data resembling Ti-6Al-4V. For finite element analysis, use true values for Young's modulus as well, see the vignette on [material parameters](material_parameters.html).
 
 # Accuracy for Noisy Data
 

@@ -117,12 +117,14 @@ single_loop <- read.csv("single_loop_results.csv") |>
   dplyr::mutate("factor" = time[method == "single_loop"] / time, .by = "points") |>
   tidyr::pivot_wider(id_cols = "points", names_from = "method", values_from = c("time", "factor"))
 
-milliseconds <- function(time) format(signif(1000 * time, 2), big.mark = ",", trim = TRUE,
-                                      drop0trailing = TRUE, scientific = FALSE)
+# two significant digits, including a trailing zero
+two_digits <- function(value) {
+  value <- signif(value, 2)
+  formatC(value, format = "f", digits = max(0, 1 - floor(log10(value))), big.mark = ",")
+}
+milliseconds <- function(time) two_digits(1000 * time)
 with_factor <- function(time, factor) {
-  paste0(vapply(time, milliseconds, ""), " (", vapply(factor, function(value) {
-    format(signif(value, 2), trim = TRUE)
-  }, ""), "x)")
+  paste0(vapply(time, milliseconds, ""), " (", vapply(factor, two_digits, ""), "x)")
 }
 single_loop |>
   dplyr::transmute(
@@ -143,7 +145,7 @@ For very large test records, the number of windows can be reduced: `sdar_downsam
 
 # Benchmark
 
-Synthetic test records resembling tensile testing of aluminium (EN AW-6060-T66) with a toe region and some minor noise in the stress data are created in different resolutions. The median processing time of 11 runs on one core of the following machine is given in the plot and in table 2: `r benchmark.machine`.
+Synthetic test records resembling tensile testing of aluminium (EN AW-6060-T66) with a toe region and some minor noise in the stress data are created in different resolutions. The median processing time of 11 runs on one core of the following machine is given in the plot and in Table 2: `r benchmark.machine`.
 
 ```{r benchmark, eval = nzchar(Sys.getenv("SDARR_BENCHMARK")), message=FALSE, warning=FALSE, echo=FALSE}
 # set SDARR_BENCHMARK to run the benchmark again
