@@ -272,7 +272,8 @@ normalize_data <- function(data,
       },
       # show some data beyond the tangency point
       plot.data = data.frame("x.data" = data$x.data, "y.data" = data$y.data)[
-        data$x.data <= shift$x.shift + 1.25 * tangency.point$x.tangent, ],
+        data$x.data <= shift$x.shift + 1.25 * tangency.point$x.tangent,
+      ],
       plot.x = "x.data",
       plot.y = "y.data",
       plot.xlab = x.lab,

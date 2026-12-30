@@ -222,7 +222,8 @@ search_windows.grid <- function(x, y, Nmin, n.grid = 200, candidates = 5,
     selected <- rbind(selected, windows[1, ])
     windows <- windows[
       abs(windows$start - windows$start[1]) > stride |
-        abs(windows$end - windows$end[1]) > stride, ]
+        abs(windows$end - windows$end[1]) > stride,
+    ]
   }
 
   # refine each of the candidates to single points

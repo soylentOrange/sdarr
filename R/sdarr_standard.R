@@ -27,8 +27,10 @@ sdar_execute <- function(prepared_data,
   if (smooth > 0) {
     search_data <- smooth_record(prepared_data, smooth)
     if (verbose) {
-      message("  Fit range is searched on smoothed data (moving average of ", smooth,
-        " points).\n  Note: smoothing is not part of ASTM E3076.\n")
+      message(
+        "  Fit range is searched on smoothed data (moving average of ", smooth,
+        " points).\n  Note: smoothing is not part of ASTM E3076.\n"
+      )
     }
   }
 

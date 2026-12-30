@@ -126,9 +126,11 @@ convert_definition <- function(prepared_data, from, to, nu, strain.scale,
   if (loading == "tension") {
     idx.necking <- which.max(stress.engineering)
     if (verbose && idx.necking < nrow(prepared_data)) {
-      message("  ", nrow(prepared_data) - idx.necking,
+      message(
+        "  ", nrow(prepared_data) - idx.necking,
         " points beyond the maximum engineering stress were removed, ",
-        "as the conversion is not valid after necking.\n")
+        "as the conversion is not valid after necking.\n"
+      )
     }
     prepared_data <- utils::head(prepared_data, idx.necking)
   }

@@ -30,7 +30,8 @@ test_that("modifications of the standard procedure are reported", {
   expect_match(format(sdar_report(previous))[1], "ASTM E3076-18")
   expect_no_match(standard, "not according to")
   modified <- quiet(sdar_downsample(data, strain, stress,
-    plot = FALSE, smooth = 5, Nmin_factor = 0.3, definition.data = "true"))
+    plot = FALSE, smooth = 5, Nmin_factor = 0.3, definition.data = "true"
+  ))
   modified <- remarks(modified)
   for (entry in c("not according to", "grid of 200", "average of 5", "30%", "true stress")) {
     expect_match(modified, entry)

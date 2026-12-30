@@ -48,7 +48,8 @@ prepare_input <- function(data, x, y, dots, definition.data, definition.fit,
   )
   prepared_data$otr.idx <- as.numeric(seq_len(nrow(prepared_data)))
   prepared_data <- prepared_data[
-    is.finite(prepared_data$x.data) & is.finite(prepared_data$y.data), ]
+    is.finite(prepared_data$x.data) & is.finite(prepared_data$y.data),
+  ]
   rownames(prepared_data) <- NULL
 
   if (nrow(prepared_data) < 10) {

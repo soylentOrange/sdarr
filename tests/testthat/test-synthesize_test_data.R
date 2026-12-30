@@ -84,15 +84,21 @@ test_that("invalid parameters give informative errors", {
 
 test_that("preload shifts x-values, but not y-values", {
   for (toe in c(0, 10)) {
-    plain <- synthesize_test_data(69000, 160, ultimate.y = 215, ultimate.x = 0.08,
-      enob.x = 16, enob.y = 20, toe.end.y = toe)
-    data <- synthesize_test_data(69000, 160, ultimate.y = 215, ultimate.x = 0.08,
-      enob.x = 16, enob.y = 20, toe.end.y = toe, preload = 5)
+    plain <- synthesize_test_data(69000, 160,
+      ultimate.y = 215, ultimate.x = 0.08,
+      enob.x = 16, enob.y = 20, toe.end.y = toe
+    )
+    data <- synthesize_test_data(69000, 160,
+      ultimate.y = 215, ultimate.x = 0.08,
+      enob.x = 16, enob.y = 20, toe.end.y = toe, preload = 5
+    )
     expect_equal(as.numeric(data$strain[1]), 0)
     expect_equal(as.numeric(data$stress[1]), 5, tolerance = 1e-3)
     expect_equal(max(data$stress), max(plain$stress))
     expect_equal(max(plain$strain) - max(data$strain), 5 / 69000, tolerance = 1e-2)
   }
-  expect_error(synthesize_test_data(69000, 160, ultimate.y = 215, ultimate.x = 0.08,
-    preload = 300), "preload")
+  expect_error(synthesize_test_data(69000, 160,
+    ultimate.y = 215, ultimate.x = 0.08,
+    preload = 300
+  ), "preload")
 })

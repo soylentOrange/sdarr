@@ -57,7 +57,8 @@ normalize <- function(data, raise = 0) {
 # with the columns extensometer and force to run the tests.
 reference_data <- function() {
   path <- Sys.getenv("SDARR_DS1_CSV")
-  testthat::skip_if(!nzchar(path) || !file.exists(path),
+  testthat::skip_if(
+    !nzchar(path) || !file.exists(path),
     "Reference Data Set E3076-DS1(2018) is not available"
   )
   utils::read.csv(path)

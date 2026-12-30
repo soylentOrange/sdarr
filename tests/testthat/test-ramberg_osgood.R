@@ -24,8 +24,10 @@ test_that("intercept (e.g. preload) is considered", {
 test_that("results for true values are close to the offset method", {
   # yield point of a material model created for finite element analysis
   data <- ramberg_osgood(69000, 160, 215, 0.08, n = 2000)
-  result <- values(fit_ramberg_osgood(data, strain, stress, plot = FALSE,
-    definition.data = "engineering", definition.fit = "true"))
+  result <- values(fit_ramberg_osgood(data, strain, stress,
+    plot = FALSE,
+    definition.data = "engineering", definition.fit = "true"
+  ))
   expect_equal(result$yield.y.offset, 160.784, tolerance = 1e-4)
   expect_equal(result$yield.y, 160.784, tolerance = 1e-3)
   expect_equal(result$definition, "true")
@@ -61,8 +63,10 @@ test_that("result of the SDAR algorithm can be provided", {
   expect_identical(given$sdar, sdar.result)
   expect_equal(unlabel(given$ramberg_osgood), values(fit_ramberg_osgood(data, strain, stress, plot = FALSE)))
   expect_error(
-    quiet(fit_ramberg_osgood(data, strain, stress, sdar.result = sdar.result,
-      definition.data = "engineering", definition.fit = "true")),
+    quiet(fit_ramberg_osgood(data, strain, stress,
+      sdar.result = sdar.result,
+      definition.data = "engineering", definition.fit = "true"
+    )),
     "unspecified values"
   )
   expect_error(fit_ramberg_osgood(data, strain, stress, sdar.result = list()), "sdar.result")
@@ -79,13 +83,17 @@ test_that("arguments and unfit data are checked", {
 test_that("exponent can be found within a separate range", {
   data <- ramberg_osgood(69000, 160, 215, 0.08, n = 2000)
   default <- quiet(fit_ramberg_osgood(data, strain, stress, plot = FALSE))
-  same <- quiet(fit_ramberg_osgood(data, strain, stress, plot = FALSE,
-    interval.exponent = c(0.8, 1.25)))
+  same <- quiet(fit_ramberg_osgood(data, strain, stress,
+    plot = FALSE,
+    interval.exponent = c(0.8, 1.25)
+  ))
   expect_equal(same$ramberg_osgood, default$ramberg_osgood)
 
   # both ranges give the parameters of an exact curve
-  wide <- values(fit_ramberg_osgood(data, strain, stress, plot = FALSE,
-    interval.exponent = c(0.5, 10)))
+  wide <- values(fit_ramberg_osgood(data, strain, stress,
+    plot = FALSE,
+    interval.exponent = c(0.5, 10)
+  ))
   expect_equal(wide$yield.y, 160, tolerance = 1e-6)
   expect_equal(wide$exponent, default$ramberg_osgood$exponent[1], tolerance = 1e-5, ignore_attr = TRUE)
   expect_gt(wide$Num.Obs.exponent, wide$Num.Obs.fit)
@@ -97,10 +105,14 @@ test_that("exponent can be found within a separate range", {
   data <- data.frame(strain = stress / 69000 + plastic, stress = stress)
   data <- data[data$strain < 0.05, ]
   narrow <- values(fit_ramberg_osgood(data, strain, stress, plot = FALSE))
-  separate <- values(fit_ramberg_osgood(data, strain, stress, plot = FALSE,
-    interval.exponent = c(1, 15)))
-  common <- values(fit_ramberg_osgood(data, strain, stress, plot = FALSE,
-    interval = c(1, 15)))
+  separate <- values(fit_ramberg_osgood(data, strain, stress,
+    plot = FALSE,
+    interval.exponent = c(1, 15)
+  ))
+  common <- values(fit_ramberg_osgood(data, strain, stress,
+    plot = FALSE,
+    interval = c(1, 15)
+  ))
   expect_equal(narrow$exponent, 10, tolerance = 1e-3)
   expect_identical(separate$yield.y, narrow$yield.y)
   expect_gt(separate$exponent, 15)
@@ -119,7 +131,8 @@ test_that("a warning is given when the exponent cannot be determined", {
   linear <- suppressWarnings(quiet(sdar(data, strain, stress, plot = FALSE)))
   expect_warning(
     result <- suppressMessages(fit_ramberg_osgood(data, strain, stress,
-      plot = FALSE, sdar.result = linear)),
+      plot = FALSE, sdar.result = linear
+    )),
     "exponent cannot be determined"
   )
   fit <- unlabel(result$ramberg_osgood)
@@ -133,7 +146,8 @@ test_that("a warning is given when the exponent cannot be determined", {
   # the exponent is missing only, when its range is not covered
   expect_warning(
     result <- suppressMessages(fit_ramberg_osgood(aluminium(), strain, stress,
-      plot = FALSE, interval.exponent = c(100, 200))),
+      plot = FALSE, interval.exponent = c(100, 200)
+    )),
     "only 0 points"
   )
   expect_equal(as.numeric(result$ramberg_osgood$yield.y), 160, tolerance = 0.01)
@@ -145,7 +159,8 @@ test_that("yield point by the offset method is given for few points", {
   data <- aluminium()
   expect_warning(
     result <- suppressMessages(fit_ramberg_osgood(data, strain, stress,
-      plot = TRUE, interval = c(1, 1.0001))),
+      plot = TRUE, interval = c(1, 1.0001)
+    )),
     "offset method only"
   )
   fit <- unlabel(result$ramberg_osgood)
@@ -165,21 +180,29 @@ test_that("plots of the fit can be drawn", {
 test_that("both generators give the same data for the same material", {
   exponent <- log((0.08 - 215 / 69000) / 0.002) / log(215 / 160)
   set.seed(1)
-  expected <- synthesize_test_data(69000, 160, ultimate.y = 215, ultimate.x = 0.08,
-    enob.x = 12, enob.x_noise = 1, enob.y_noise = 2, offset = 5)
+  expected <- synthesize_test_data(69000, 160,
+    ultimate.y = 215, ultimate.x = 0.08,
+    enob.x = 12, enob.x_noise = 1, enob.y_noise = 2, offset = 5
+  )
   set.seed(1)
-  by.y <- synthesize_ramberg_osgood(69000, 160, exponent, ultimate.y = 215,
-    enob.x = 12, enob.x_noise = 1, enob.y_noise = 2, offset = 5)
+  by.y <- synthesize_ramberg_osgood(69000, 160, exponent,
+    ultimate.y = 215,
+    enob.x = 12, enob.x_noise = 1, enob.y_noise = 2, offset = 5
+  )
   expect_equal(by.y, expected)
   set.seed(1)
-  by.x <- synthesize_ramberg_osgood(69000, 160, exponent, ultimate.x = 0.08,
-    enob.x = 12, enob.x_noise = 1, enob.y_noise = 2, offset = 5)
+  by.x <- synthesize_ramberg_osgood(69000, 160, exponent,
+    ultimate.x = 0.08,
+    enob.x = 12, enob.x_noise = 1, enob.y_noise = 2, offset = 5
+  )
   expect_equal(by.x, expected)
   # original formulation
   set.seed(1)
-  by.K <- synthesize_ramberg_osgood(69000, exponent = exponent, ultimate.y = 215,
+  by.K <- synthesize_ramberg_osgood(69000,
+    exponent = exponent, ultimate.y = 215,
     K = 0.002 * (69000 / 160)^exponent,
-    enob.x = 12, enob.x_noise = 1, enob.y_noise = 2, offset = 5)
+    enob.x = 12, enob.x_noise = 1, enob.y_noise = 2, offset = 5
+  )
   expect_equal(by.K, expected)
 })
 
