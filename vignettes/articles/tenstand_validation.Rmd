@@ -123,7 +123,7 @@ files <- list.files(datafiles, pattern = "^[0-9]+\\.txt$", full.names = TRUE)
 results <- do.call(rbind, lapply(files, evaluate))
 ```
 
-Files 57, 61, and 63 contain the same synthetic curve without noise and with two levels of noise. A single file is not sufficient to assess the influence of noise. Hence, normally distributed noise of the same level is added to file 57 for 100 times each. This is also used to test the smoothing provided by `sdar()`, which is not part of ASTM E3076.
+Files 57, 61, and 63 contain the same synthetic curve without noise and with two levels of noise. A single file is not sufficient to assess the influence of noise. Hence, normally distributed noise of the same level is added to file 57, with 100 repetitions each. This is also used to test the smoothing provided by `sdar()`, which is not part of ASTM E3076.
 
 ```{r evaluate-noise, eval = nzchar(datafiles), warning = FALSE}
 curve <- read_tenstand(file.path(datafiles, "57.txt"))

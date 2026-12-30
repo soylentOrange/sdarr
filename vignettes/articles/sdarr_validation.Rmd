@@ -384,43 +384,7 @@ Note that the conversion is only valid for homogeneous, uniaxial stress up to th
 
 ASTM E3076 selects the window with the lowest normalized residual. For noisy data, this window tends to be too long, as noise hides the beginning of the curvature. The slope is underestimated in this case. Using the parameter `smooth`, the fit range is searched on smoothed data (moving average of x and y). The final linear regression and all quality metrics always use the original data, so excessive noise is still detected. Smoothing is not part of ASTM E3076 and thus is switched off by default.
 
-```{r smoothing, message=FALSE, warning=FALSE, echo=FALSE}
-set.seed(50041180)
-smoothing <- expand.grid(repetition = 1:40, noise = c(2, 4, 5, 6), enob = c(13, 14, 15)) |>
-  purrr::pmap(\(repetition, noise, enob) {
-    data <- synthesize_test_data(
-      slope = 69000, yield.y = 160, ultimate.y = 215, ultimate.x = 0.08,
-      toe.start.y = 3, toe.end.y = 10, toe.start.slope = 13600,
-      enob.x = enob, enob.y = 14, enob.y_noise = noise
-    )
-    lapply(list(0, "auto"), function(smooth) {
-      result <- sdar(data, strain, stress, verbose = FALSE, plot = FALSE, smooth = smooth)
-      data.frame(
-        "enob" = enob, "bits" = noise,
-        "points" = as.numeric(result$sdar$Num.Obs.normalized),
-        "noise" = result$Data_Quality_Metrics$Noise$y$Relative_noise,
-        "smooth" = as.numeric(result$sdar$smooth), "auto" = smooth == "auto",
-        "deviation" = (as.numeric(result$sdar$finalSlope) / 69000 - 1) * 100
-      )
-    }) |> purrr::list_rbind()
-  }) |> purrr::list_rbind()
-
-smoothing |>
-  dplyr::summarise(
-    "Points in search range" = round(median(points[!auto])),
-    "Relative y-noise" = sprintf("%.2f", median(noise[!auto])),
-    "Points for smoothing" = median(smooth[auto]),
-    "Mean deviation, smooth = 0 (in %)" = sprintf("%.2f", mean(deviation[!auto])),
-    "Mean deviation, smooth = \"auto\" (in %)" = sprintf("%.2f", mean(deviation[auto])),
-    "RMSE, smooth = 0 (in %)" = sprintf("%.2f", sqrt(mean(deviation[!auto]^2))),
-    "RMSE, smooth = \"auto\" (in %)" = sprintf("%.2f", sqrt(mean(deviation[auto]^2))),
-    .by = c("enob", "bits")
-  ) |>
-  dplyr::select(-c("enob", "bits")) |>
-  show_table(align = "c", caption = "Table 5: Error of the slope with and without smoothing (synthetic data with a slope of 69 GPa, 40 test records each)")
-```
-
-A relative noise above 1 fails the data quality check of ASTM E3076, whether smoothing is used or not.
+The influence of smoothing on the slope is shown in [Smoothing and Subsampling](smoothing.html).
 
 # Conclusion
 

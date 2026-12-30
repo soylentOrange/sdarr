@@ -293,6 +293,12 @@ report_remarks <- function(result) {
         "deviation from the linear region."
       )
     },
+    if (isTRUE(settings$beyond_yield)) {
+      paste(
+        "The fit range is beyond the yield point, so the slope does not describe the",
+        "linear region. The linear region has too few points or ends abruptly."
+      )
+    },
     if (length(modifications) > 0) {
       paste0("Modified procedure, not according to ", standard, ": ", modifications, ".")
     } else {

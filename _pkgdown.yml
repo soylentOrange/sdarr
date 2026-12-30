@@ -37,3 +37,4 @@ articles:
   - articles/round_robin_validation
   - articles/tenstand_validation
   - articles/speed_improvement
+  - articles/smoothing

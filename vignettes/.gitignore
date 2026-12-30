@@ -4,3 +4,4 @@
 *.txt
 *.tst.Rmd
 !articles/style.R
+!articles/smoothing_study.R

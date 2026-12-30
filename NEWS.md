@@ -14,6 +14,10 @@
 * The package magrittr is no longer required. The plot functions in the results only need
   the package graphics, so they also work without sdarr and dplyr.
 * Added a citation for `citation("sdarr")`.
+* Added a warning when the fit range is found beyond the yield point, as the linear region has
+  too few points or ends abruptly, e.g. at an upper yield point. These results already failed
+  the quality checks. Searching the fit range on smoothed data might help in the latter case.
+* Added an article on the influence of smoothing and subsampling on the slope.
 * Fixed `autoplot()` for test records with single points of decreasing x, e.g. at
   fracture: the points were connected in the order of x and not in the order of the record.
 * Split the vignette on Ramberg-Osgood fitting: it covers the yield point of tensile and bending

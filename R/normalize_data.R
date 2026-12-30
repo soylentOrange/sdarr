@@ -123,10 +123,14 @@ find_tangency_point <- function(x.data, y.data, raise_offset_times = 0,
   y.offset <- offset$y
 
   if (y.offset >= y.max) {
-    stop("Data is unfit for processing: no optimum fit region was found ",
-      "below the last point in the truncated test record.",
-      call. = FALSE
-    )
+    # sdar_execute() adds a hint on smoothing to this error
+    stop(errorCondition(
+      paste(
+        "Data is unfit for processing: no optimum fit region was found",
+        "below the last point in the truncated test record."
+      ),
+      class = "sdarr_no_fit_region"
+    ))
   }
 
   # find tangency point: line to the offset point has the largest slope (6.2.4)

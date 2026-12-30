@@ -122,6 +122,13 @@ smoothing is not part of ASTM E3076.
 The number of points should be 2\% to 3\% of the points in the search range,
 which is used for \code{smooth = "auto"}. Smoothing over too many points increases
 the error of the slope.
+
+Smoothing is worthwhile for a relative y-noise above approx. 0.3, see the data
+quality metrics. The error of the slope is small anyway with less noise. It
+might also help if the fit range is found beyond the yield point, which gives a
+warning. This might happen if the linear region ends abruptly, e.g. at an upper
+yield point. If the linear region has too few points, repeat the test with a
+higher sampling rate instead.
 }
 
 \examples{

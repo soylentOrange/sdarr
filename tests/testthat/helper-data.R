@@ -42,6 +42,17 @@ polygon_curve <- function(seed, n = 260) {
   data.frame(x = x, y = y + stats::rnorm(n, 0, 0.002))
 }
 
+# elastic line with 100 points, which ends at an upper yield point (or directly in
+# a plateau for drop = 0), and 600 points for the plateau and hardening
+sudden_yield <- function(seed, drop = 0.08, hardening = 0.2) {
+  set.seed(seed)
+  yield <- 350 / 200000
+  strain <- c(seq(0, 3 * yield, by = yield / 100), seq(3 * yield, 0.1, length.out = 600)[-1])
+  stress <- stats::approx(c(0, 1, 1.1, 60) * yield, 350 * c(0, 1, 1 - drop, 1 - drop), strain)$y +
+    350 * hardening * (1 - exp(-pmax(strain - 0.017, 0) / 0.03))
+  data.frame(strain = strain, stress = stress + stats::rnorm(length(strain), 0, 0.1))
+}
+
 normalize <- function(data, raise = 0) {
   prepared <- data.frame(
     x.data = as.numeric(data[[1]]), y.data = as.numeric(data[[2]]),

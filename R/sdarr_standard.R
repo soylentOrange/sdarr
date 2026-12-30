@@ -1,3 +1,15 @@
+#' Hint for test records with a sudden end of the linear region
+#' @noRd
+hint_smoothing <- function(smooth) {
+  if (smooth > 0) {
+    return("")
+  }
+  paste(
+    " If the linear region ends abruptly, smooth = \"auto\" might help",
+    "(not part of ASTM E3076)."
+  )
+}
+
 #' Run the SDAR algorithm on prepared data
 #' @noRd
 sdar_execute <- function(prepared_data,
@@ -38,15 +50,21 @@ sdar_execute <- function(prepared_data,
   # repeat until the upper index is not the last point in the optimum region
   while (!optimum_fit_is_found) {
     # do step 1:
-    normalized_data <- normalize_data(
-      data = search_data,
-      otr.info = otr.info,
-      raise_offset_times = raise_offset_times,
-      edition = edition,
-      verbose = verbose.all,
-      plot = plot.all,
-      plotFun = plotFun.all
+    normalized_data <- tryCatch(
+      normalize_data(
+        data = search_data,
+        otr.info = otr.info,
+        raise_offset_times = raise_offset_times,
+        edition = edition,
+        verbose = verbose.all,
+        plot = plot.all,
+        plotFun = plotFun.all
+      ),
+      sdarr_no_fit_region = function(error) {
+        stop(conditionMessage(error), hint_smoothing(smooth), call. = FALSE)
+      }
     )
+    if (raise_offset_times == 0) first_tangent <- normalized_data$tangency.point
 
     # find best fit
     optimum_fit <- find_linear_regressions(
@@ -108,6 +126,20 @@ sdar_execute <- function(prepared_data,
     plotFun.all = plotFun.all,
     plotFun = plotFun
   )
+
+  # The best fit often reaches the last point, if the linear region ends abruptly
+  # (e.g. at an upper yield point) or has few points only. The offset might be raised
+  # beyond the yield point then. The slope is much lower than the one of the first
+  # tangent in this case.
+  beyond_yield <- raise_offset_times > 0 &&
+    assembled_results$Slope_Determination_Results$finalSlope <
+      0.5 * first_tangent$y.tangent / first_tangent$x.tangent
+  if (beyond_yield) {
+    warning("The fit range is beyond the yield point: the linear region has too few ",
+      "points or ends abruptly.", hint_smoothing(smooth),
+      call. = FALSE
+    )
+  }
 
   # get the number of points for the final fit
   points.fit <- sum(dplyr::between(
@@ -183,6 +215,7 @@ sdar_execute <- function(prepared_data,
     "n.grid" = n.grid,
     "edition" = edition,
     "ends_at_maximum" = ends_at_maximum,
+    "beyond_yield" = beyond_yield,
     "version" = as.character(utils::packageVersion("sdarr"))
   )
 
@@ -232,6 +265,13 @@ sdar_execute <- function(prepared_data,
 #'   The number of points should be 2% to 3% of the points in the search range,
 #'   which is used for `smooth = "auto"`. Smoothing over too many points increases
 #'   the error of the slope.
+#'
+#'   Smoothing is worthwhile for a relative y-noise above approx. 0.3, see the data
+#'   quality metrics. The error of the slope is small anyway with less noise. It
+#'   might also help if the fit range is found beyond the yield point, which gives a
+#'   warning. This might happen if the linear region ends abruptly, e.g. at an upper
+#'   yield point. If the linear region has too few points, repeat the test with a
+#'   higher sampling rate instead.
 #'
 #' @references Lucon, E. (2019). Use and validation of the slope determination
 #'   by the analysis of residuals (SDAR) algorithm (NIST TN 2050; p. NIST TN
