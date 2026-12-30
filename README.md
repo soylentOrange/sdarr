@@ -10,7 +10,7 @@
 
 # sdarr
 
-The sdarr-package provides a R implementation of the algorithm for Slope
+The sdarr-package provides an R implementation of the algorithm for Slope
 Determination by Analysis of Residuals (SDAR) as standardized in [ASTM
 E3076-25](https://doi.org/10.1520/E3076-25). The previous edition [ASTM
 E3076-18](https://doi.org/10.1520/E3076-18) is available by setting
@@ -35,16 +35,16 @@ You can install the latest release version of sdarr from
 [GitHub](https://github.com/soylentOrange/sdarr/releases/) with:
 
 ``` r
-# install.packages("devtools")
-devtools::install_github("soylentOrange/sdarr@*release")
+# install.packages("remotes")
+remotes::install_github("soylentOrange/sdarr@*release")
 ```
 
 You can install the development version of sdarr from
 [GitHub](https://github.com/soylentOrange/sdarr/) with:
 
 ``` r
-# install.packages("devtools")
-devtools::install_github("soylentOrange/sdarr")
+# install.packages("remotes")
+remotes::install_github("soylentOrange/sdarr")
 ```
 
 ## Examples
@@ -164,7 +164,9 @@ sdar_report(Al_6060_T66.result, specimen = "EN AW-6060-T66 (synthetic)", lab = "
 
 `fit_ramberg_osgood()` finds the yield point and the exponent of the
 Ramberg-Osgood equation for tensile and bending tests, see
-`vignette("ramberg_osgood")`. Use `synthesize_ramberg_osgood()` to
+`vignette("ramberg_osgood")`. The results of a tensile test can be used
+to create material parameters for finite element analysis, see
+`vignette("material_parameters")`. Use `synthesize_ramberg_osgood()` to
 create synthetic test data from given parameters.
 
 ``` r
@@ -181,6 +183,11 @@ Al_6060_T66.ro$ramberg_osgood[c("yield.y", "exponent", "slope", "intercept")]
 #>    yield.y exponent    slope intercept
 #> 1 170.0005 13.12663 68997.71  10.00092
 ```
+
+The yield point of 170 MPa includes the offset of 10 MPa, which was
+added to the stress of this synthetic test record. Subtract such an
+offset beforehand for real test data, e.g. when the load cell was not
+tared.
 
 ### Engineering vs. true stress and strain
 
@@ -262,7 +269,7 @@ Al_6060_T66.result %>% {
   # create the ggplot2
   plot.data %>% ggplot(aes(x = x.data, y = y.data,
                            color = "Test data\n(EN AW-6060-T66)")) +
-    geom_line() +
+    geom_path() +
     geom_line(data = plot.data %>%
                 dplyr::filter(y.fit <= plot.y.data.max),
               aes(x = x.data, y = y.fit, color = "fit (sdar)")) +

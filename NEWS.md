@@ -1,3 +1,12 @@
+# sdarr (development version)
+
+* Fixed `autoplot()` for test records with single points of decreasing x, e.g. at
+  fracture: the points were connected in the order of x and not in the order of the record.
+* Split the vignette on Ramberg-Osgood fitting: it covers the yield point of tensile and bending
+  tests now, the material parameters for finite element analysis are given in a vignette of their
+  own.
+* Extended the article on the TENSTAND datafiles by the influence of noise on the yield point.
+
 # sdarr 0.10.2
 
 * Test records with decreasing x-values, e.g. in reversed order, are refused with a clear

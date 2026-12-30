@@ -1,0 +1,364 @@
+---
+title: "Material Parameters for Finite Element Analysis"
+output:
+  rmarkdown::html_vignette:
+    toc: true
+    toc_depth: 2
+    fig_width: 6
+    fig_height: 4
+  pdf_document:
+    toc: true
+    toc_depth: 2
+    fig_width: 6
+    fig_height: 4
+header-includes:
+  - |
+    ```{=latex}
+    \usepackage{caption}
+    \captionsetup{labelformat=empty}
+    \usepackage{float}
+    \floatplacement{figure}{H}
+    ```
+vignette: >
+  %\VignetteIndexEntry{Material Parameters for Finite Element Analysis}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  message = FALSE,
+  warning = FALSE,
+  out.width = "100%"
+)
+
+# show interactive plots and striped tables on the website as in the articles
+show_table <- knitr::kable
+if (identical(Sys.getenv("IN_PKGDOWN"), "true")) {
+  library(magrittr)
+  source("articles/style.R")
+  registerS3method("knit_print", "ggplot", function(x, ...) {
+    knitr::knit_print(show_plot(x), ...)
+  }, envir = asNamespace("knitr"))
+}
+```
+
+```{r setup, include = FALSE}
+library(sdarr)
+library(ggplot2)
+
+# set a random seed
+set.seed(50041180)
+```
+
+# Introduction
+
+The elastic-plastic behavior of a metal is often given as a table of stress and strain in finite element analysis (FEA). This vignette shows how to create this table from a tensile test for Ansys, Abaqus, CalculiX, Autodesk Inventor Nastran, and Autodesk Fusion. It uses Young's modulus from the SDAR-algorithm and the Ramberg-Osgood fit, see the vignette on the [estimation of the yield point](ramberg_osgood.html).
+
+> **Important:** This requires a *uniaxial and homogeneous* stress, i.e. a tensile test up to the maximum force.
+
+The table describes isotropic hardening. It does not consider any dependence on the direction, the sign of the load, or the strain rate, as it is found e.g. in bone or polymers.
+
+# Stress-Strain Curve from a Tensile Test
+
+## Ramberg-Osgood Fit
+
+A test record resembling the aluminium alloy EN AW-6060-T66 is used as an example. The fit is done in engineering values, which refer to the initial dimensions of the sample.
+
+```{r fit}
+Al_6060_T66 <- synthesize_ramberg_osgood(
+  slope = 69000, yield.y = 160, exponent = 12.35,
+  ultimate.x = 0.08, enob.y_noise = 3
+)
+result <- fit_ramberg_osgood(Al_6060_T66, strain, stress,
+  verbose = FALSE, plot = FALSE,
+  definition.data = "engineering"
+)
+fit <- lapply(result$ramberg_osgood[c("slope", "yield.y", "exponent")], as.numeric)
+```
+
+The curve is used for larger strains as well, so check whether it describes the whole test record. This is the case for this synthetic example, but not for many real materials, see [below](#validity-at-larger-strains).
+
+## True Stress and Strain
+
+True stress and strain are used in FEA, which refer to the current dimensions. For homogeneous, uniaxial stress and constant volume, engineering values can be converted via:
+
+$$\sigma_{true} = \sigma_{engineering}\cdot(1 + \varepsilon_{engineering}) \tag{1}$$
+
+$$\varepsilon_{true} = \ln(1 + \varepsilon_{engineering}) \tag{2}$$
+
+The conversion is valid up to the maximum force only, as necking starts afterwards. Data beyond the maximum is not used for the table.
+
+```{r true-slope, include = FALSE}
+# slope found for true values
+true.values <- engineering_to_true(as.numeric(Al_6060_T66$strain), as.numeric(Al_6060_T66$stress))
+true.slope <- as.numeric(sdar(true.values, strain, stress, verbose = FALSE, plot = FALSE)$sdar$finalSlope)
+```
+
+Strictly speaking, Young's modulus has to be converted as well. The strains within the linear region of a metal are small, so the difference is only `r sprintf("%.1f", 100 * (true.slope / fit$slope - 1))`% in this example and is neglected here.
+
+## Tabular Data
+
+The points are spaced evenly on the logarithmic scale of the plastic strain, as the curvature is the highest at the onset of yielding.
+
+```{r table}
+# engineering values, from a plastic strain of 0.001% to the maximum of the test record
+plastic.max <- 0.002 * (max(Al_6060_T66$stress) / fit$yield.y)^fit$exponent
+plastic <- exp(seq(log(1e-5), log(plastic.max), length.out = 15))
+stress <- fit$yield.y * (plastic / 0.002)^(1 / fit$exponent)
+strain <- stress / fit$slope + plastic
+
+# true stress and strain, the first point defines the onset of yielding
+create_table <- function(strain, stress, slope) {
+  material <- engineering_to_true(strain, stress)
+  material$plastic.strain <- material$strain - material$stress / slope
+  material$plastic.strain[1] <- 0
+  material$total.strain <- material$plastic.strain + material$stress / slope
+  material
+}
+material <- create_table(strain, stress, fit$slope)
+```
+
+```{r table-show, echo = FALSE}
+data.frame("plastic" = sprintf("%.6f", material$plastic.strain),
+           "total" = sprintf("%.6f", material$total.strain),
+           "stress" = sprintf("%.1f", material$stress)) |>
+  show_table(align = c("r", "r", "r"),
+             col.names = c("Plastic strain", "Total strain", "True stress (in MPa)"),
+             caption = "Table 1: Tabular data for multilinear isotropic hardening")
+```
+
+## Onset of Yielding
+
+All of the programs require the stress at the *onset of yielding*, i.e. at the end of the linear elastic range (here: `r sprintf("%.0f", material$stress[1])` MPa). It is **not** the yield point at 0.2% offset strain (here: `r sprintf("%.0f", fit$yield.y)` MPa):
+
+* For Ansys, Abaqus, and CalculiX, it is just the first line of the table.
+* Inventor Nastran and Fusion have an additional input for the initial yield stress. The yield strength from a data sheet must not be entered here.
+
+The following plot compares the table to a **deliberately incorrect input** (purple line), where the plastic deformation starts at the yield point. The smooth transition is lost in this case:
+
+```{r onset-plot, echo = FALSE, fig.width = 6, fig.height = 4}
+x <- seq(0, 0.012, length.out = 600)
+y <- seq(0, 1.2 * fit$yield.y, length.out = 5000)
+curve <- engineering_to_true(y / fit$slope + 0.002 * (y / fit$yield.y)^fit$exponent, y)
+correct <- approx(curve$strain, curve$stress, x)$y
+from.table <- approx(c(0, material$total.strain), c(0, material$stress), x)$y
+
+# plastic deformation starts at the yield point, hardening as given by the curve
+above <- material$stress > fit$yield.y
+wrong <- pmin(x * fit$slope, approx(
+  c(0, fit$yield.y / fit$slope, fit$yield.y / fit$slope + 0.002, material$total.strain[above]),
+  c(0, fit$yield.y, fit$yield.y, material$stress[above]), x
+)$y)
+excess <- 100 * max(wrong[-1] / correct[-1] - 1)
+stopifnot(max(abs(from.table[-1] / correct[-1] - 1)) < 0.01)
+
+lines <- c("tensile test (true values)", "table", "incorrect input: starts at the yield point")
+colors <- setNames(c("red", "black", "#7A3E9D"), lines)
+data.frame(
+  "strain" = rep(x, 3), "stress" = c(correct, from.table, wrong),
+  "line" = factor(rep(lines, each = length(x)), levels = lines)
+) |>
+  ggplot(aes(x = strain, y = stress, color = line, linetype = line)) +
+  geom_line(linewidth = 0.7) +
+  geom_point(aes(x = total.strain, y = stress), inherit.aes = FALSE,
+             data = material[material$total.strain <= max(x), ]) +
+  scale_color_manual(name = NULL, values = colors) +
+  scale_linetype_manual(name = NULL, values = setNames(c("solid", "dashed", "longdash"), lines)) +
+  theme_bw() +
+  theme(legend.position = "top", legend.justification = "left", panel.grid.minor = element_blank(),
+        legend.margin = margin()) +
+  guides(color = guide_legend(nrow = 2), linetype = guide_legend(nrow = 2)) +
+  labs(x = "true strain", y = "true stress (in MPa)")
+```
+
+The table (dots) agrees with the tensile test, while the incorrect input overestimates the stress by up to `r sprintf("%.0f", excess)`%.
+
+## Extrapolation
+
+Table 1 ends at the maximum force of the tensile test, i.e. at a plastic strain of `r sprintf("%.1f", 100 * max(material$plastic.strain))`%. Larger strains may occur in a simulation, e.g. at notches or contacts. The programs treat them differently: the stress is kept constant by [Abaqus](https://ceae-server.colorado.edu/v2016/books/usb/pt05ch23s02abm17.html) and CalculiX, while others extrapolate the last points. **An additional point at a very large strain** defines this behavior explicitly and can help to keep the simulation stable, e.g. with a constant stress:
+
+```{r extrapolation}
+last <- material[nrow(material), ]
+last$plastic.strain <- 1
+last$total.strain <- last$plastic.strain + last$stress / fit$slope
+extended <- rbind(material, last)
+```
+
+Alternatively, continue the table with the slope of the last two points. Both are assumptions and are not based on the test record. So check whether the strains of the simulation exceed the measured range, and use `extended` instead of `material` below when needed.
+
+# Material Definition in FEA Software
+
+Most programs expect true stress together with either the plastic or the total strain (both logarithmic). Use the same Young's modulus for the table and for the elastic behavior, as it is needed to calculate the plastic strain. For materials with large elastic strains, Young's modulus has to refer to true values, too.
+
+| Program | Strain | Beginning of the table | Definition of the material |
+|:--------|:-------|:-----------------------|:---------------------------|
+| Ansys | plastic | onset of yielding at zero plastic strain | *Multilinear Isotropic Hardening* in Workbench, or the command `TB,PLASTIC` with the option `MISO` |
+| Abaqus, CalculiX | plastic | onset of yielding at zero plastic strain | `*PLASTIC` |
+| Autodesk Inventor Nastran | total | origin, followed by the onset of yielding at a strain of stress / E | nonlinear material of the type *Plastic* |
+| Autodesk Fusion | total | origin, followed by the onset of yielding at a strain of stress / E | nonlinear material of the type *Plastic* |
+
+Poisson's ratio is not available from the test record and has to be provided. Units are N, mm, and MPa.
+
+## Ansys
+
+In Workbench, copy plastic strain and true stress into the empty table of *Multilinear Isotropic Hardening*. The columns can be saved as csv-file:
+
+```{r ansys-csv, eval = FALSE}
+write.csv(material[c("plastic.strain", "stress")], "material.csv", row.names = FALSE)
+```
+
+The commands for Mechanical APDL are created by the following lines:
+
+```{r tensile-ansys}
+cat(
+  sprintf("MP,EX,1,%.0f", fit$slope),
+  "MP,PRXY,1,0.33",
+  sprintf("TB,PLASTIC,1,1,%d,MISO", nrow(material)),
+  sprintf("TBPT,DEFI,%.6f,%.1f", material$plastic.strain, material$stress),
+  sep = "\n"
+)
+```
+
+## Abaqus and CalculiX
+
+Abaqus and CalculiX share the same syntax and expect the stress first:
+
+```{r tensile-inp}
+cat(
+  "*MATERIAL, NAME=Al_6060_T66",
+  "*ELASTIC", sprintf("%.0f, 0.33", fit$slope),
+  "*PLASTIC", sprintf("%.1f, %.6f", material$stress, material$plastic.strain),
+  sep = "\n"
+)
+```
+
+CalculiX and Abaqus also provide the Ramberg-Osgood equation as material model (`*DEFORMATION PLASTICITY`). This model was tested with CalculiX 2.24 for the same tensile test: when the load was removed, the element returned on the loading curve and no permanent deformation was left. So it behaves like a nonlinear elastic material and is suitable for increasing loads only. This agrees with the [documentation of Abaqus](https://docs.software.vt.edu/abaqusv2024/English/SIMACAETHERefMap/simathe-c-deformplast.htm), which states that there is no criterion for unloading. Use the table when the load is removed or when the permanent deformation is of interest.
+
+## Autodesk Inventor Nastran and Fusion
+
+For Inventor Nastran and Fusion, the strain at the onset of yielding [has to match](https://www.autodesk.com/support/technical/article/caas/sfdcarticles/sfdcarticles/How-to-enter-stress-strain-data-in-Nastran-to-look-like-provided-data.html) the initial yield stress divided by Young's modulus. Enter the first stress of the table as initial yield stress and use a csv-file or type in the values:
+
+```{r tensile-autodesk}
+rbind(0, material[c("total.strain", "stress")]) |> head(4)
+```
+
+# Verification
+
+The table was checked for CalculiX 2.24 by simulating the tensile test with a single element: the force deviates by less than 1% from the Ramberg-Osgood curve in engineering values. With the additional point at a very large strain (see [extrapolation](#extrapolation)), the simulation was also completed up to a strain of 50%, i.e. far beyond the range of the tensile test. The input for the other programs follows their documentation and was not checked by a simulation. It is recommended to simulate the tensile test with a single element for the program used and to compare the result with the test record.
+
+# Validity at Larger Strains
+
+## Limits of the Ramberg-Osgood Equation
+
+The exponent describes the vicinity of the yield point by default. It should not be used for much larger strains without checking, as the hardening of many materials can not be described by a single exponent:
+
+* Based on the yield strength at 0.2% offset strain, the root mean square error of the Ramberg-Osgood equation was below 1% of the yield strength for 90% of 2357 tensile tests [[1](#references)]. So it is suitable for small plastic strains.
+* The curve deviates by up to about 60% from the test record at larger strains for the 10 real tensile tests of the TENSTAND datafiles, see the article on the [validation](https://soylentorange.github.io/sdarr/articles/tenstand_validation.html). The exponent can also be found from the whole curve using `interval.exponent`. This reduces the deviation to less than 30%, but the onset of yielding is described less accurately.
+* The handbook MMPDS for aerospace materials gives the exponent for the range up to the yield point only and uses the test record for larger strains [[2](#references)].
+
+Fit the engineering values and convert the curve to true values afterwards, as shown above: the curve fitted in engineering values was closer to the test record for 8 of the 10 real tensile tests of the TENSTAND datafiles (steels, a nickel alloy, and aluminium alloys).
+
+## Combination with the Test Record
+
+Use the Ramberg-Osgood fit up to the yield point, where the plastic strain is small and hard to measure, and the test record itself above the yield point. The following example is a synthetic test record with two stages of hardening, as it is found e.g. for stainless steels [[3](#references)].
+
+```{r combine}
+# first stage: Ramberg-Osgood equation up to the yield point of 300 MPa, exponent of 12
+# second stage: starts at the yield point with the same tangent, exponent of 4
+E <- 200000
+stress <- seq(0, 600, by = 1)
+strain <- stress / E + 0.002 * (stress / 300)^12
+above <- stress > 300
+E.yield <- E / (1 + 0.002 * 12 * E / 300)
+strain[above] <- 0.002 + 300 / E + (stress[above] - 300) / E.yield +
+  0.25 * ((stress[above] - 300) / 300)^4
+steel <- data.frame(strain, stress)
+
+steel.result <- fit_ramberg_osgood(steel, strain, stress,
+  verbose = FALSE, plot = FALSE, definition.data = "engineering"
+)
+steel.fit <- lapply(steel.result$ramberg_osgood[c("slope", "yield.y", "exponent", "intercept")],
+                    as.numeric)
+
+# below the yield point: Ramberg-Osgood fit
+plastic.below <- exp(seq(log(1e-5), log(0.002), length.out = 8))
+stress.below <- steel.fit$yield.y * (plastic.below / 0.002)^(1 / steel.fit$exponent)
+
+# above the yield point: test record up to the maximum, the stress must not decrease
+record <- steel[seq_len(which.max(steel$stress)), ]
+record$plastic <- record$strain - (record$stress - steel.fit$intercept) / steel.fit$slope
+plastic.above <- exp(seq(log(0.002), log(max(record$plastic)), length.out = 11))[-1]
+stress.above <- approx(record$plastic, record$stress, plastic.above, ties = max)$y
+stress.above <- cummax(pmax(stress.above, steel.fit$yield.y))
+
+plastic <- c(plastic.below, plastic.above)
+stress <- c(stress.below, stress.above)
+steel.table <- create_table(stress / steel.fit$slope + plastic, stress, steel.fit$slope)
+```
+
+The plot on the right shows the transition from the fit to the test record at the yield point (blue dot). It is marked by a frame in the plot on the left:
+
+```{r combine-plot, echo = FALSE, fig.width = 7, fig.height = 4}
+true <- engineering_to_true(steel$strain, steel$stress)
+y <- seq(0, 2 * steel.fit$yield.y, length.out = 5000)
+fitted <- engineering_to_true(
+  y / steel.fit$slope + 0.002 * (y / steel.fit$yield.y)^steel.fit$exponent, y
+)
+fitted <- fitted[fitted$strain <= max(true$strain), ]
+lines <- c("test record (true values)", "table", "Ramberg-Osgood fit only")
+colors <- setNames(c("red", "black", "#7A3E9D"), lines)
+panels <- c("Whole curve up to the maximum", "Detail: transition at the yield point")
+transition <- steel.table[length(plastic.below), ]
+limits <- list(c(Inf, Inf), c(5 * transition$total.strain, 1.45 * transition$stress))
+# data for both of the panels
+split_panels <- function(data, x) {
+  do.call(rbind, lapply(1:2, function(i) {
+    inside <- data[data[[x]] <= limits[[i]][1] & data$stress <= limits[[i]][2], ]
+    cbind(inside, "panel" = factor(panels[i], panels))
+  }))
+}
+rbind(
+  data.frame(true[c("strain", "stress")], "line" = lines[1]),
+  data.frame("strain" = c(0, steel.table$total.strain), "stress" = c(0, steel.table$stress),
+             "line" = lines[2]),
+  data.frame(fitted[c("strain", "stress")], "line" = lines[3])
+) |>
+  transform(line = factor(line, levels = lines)) |>
+  split_panels("strain") |>
+  ggplot(aes(x = strain, y = stress, color = line, linetype = line)) +
+  geom_line(linewidth = 0.7) +
+  geom_point(aes(x = total.strain, y = stress), inherit.aes = FALSE,
+             data = split_panels(steel.table, "total.strain")) +
+  geom_point(aes(x = total.strain, y = stress), inherit.aes = FALSE, color = "blue", size = 2.5,
+             data = split_panels(transition, "total.strain")) +
+  geom_rect(aes(xmin = 0, xmax = x, ymin = 0, ymax = y), inherit.aes = FALSE, fill = NA,
+            color = "black", linewidth = 0.4,
+            data = data.frame("x" = limits[[2]][1], "y" = limits[[2]][2],
+                              "panel" = factor(panels[1], panels))) +
+  facet_wrap("panel", scales = "free") +
+  scale_color_manual(name = NULL, values = colors) +
+  scale_linetype_manual(name = NULL, values = setNames(c("solid", "dashed", "longdash"), lines)) +
+  theme_bw() +
+  theme(legend.position = "top", legend.justification = "left", panel.grid.minor = element_blank(),
+        panel.spacing.x = unit(24, "pt"), plot.margin = margin(5, 14, 5, 5)) +
+  labs(x = "true strain", y = "true stress (in MPa)")
+```
+
+For noisy test records, smooth the stress above the yield point first, e.g. with `stats::smooth.spline()`, as single points are used for the table.
+
+# Conclusion
+
+* **Source of the data:** use a tensile test up to the maximum force. Find Young's modulus and yield point in engineering values and convert the curve to true values afterwards.
+* **Onset of yielding:** the table starts at the end of the linear elastic range and not at the yield point at 0.2% offset strain. Otherwise, the stress is overestimated at small plastic strains.
+* **Range:** the Ramberg-Osgood fit describes small plastic strains. Use the test record above the yield point, when the hardening can not be described by a single exponent.
+* **Extrapolation:** add a point at a very large strain, when the strains of the simulation exceed the range of the test record. It is an assumption and not a measured value.
+* **Verification:** simulate the tensile test with a single element to check the input for the program used.
+
+# References
+
+1. Papirno, R. (1982). Goodness-of-fit of the Ramberg-Osgood analytic stress-strain curve to tensile test data. Journal of Testing and Evaluation, 10(6), 263-268. [doi: 10.1520/JTE10264J](https://doi.org/10.1520/JTE10264J)
+2. Rice, R. C., Jackson, J. L., Bakuckas, J., & Thompson, S. (2003). Metallic Materials Properties Development and Standardization (MMPDS). DOT/FAA/AR-MMPDS-01, Federal Aviation Administration, Washington, D.C. Section 9.8.4.
+3. Rasmussen, K. J. R. (2003). Full-range stress-strain curves for stainless steel alloys. Journal of Constructional Steel Research, 59(1), 47-61. [doi: 10.1016/S0143-974X(02)00018-4](https://doi.org/10.1016/S0143-974X%2802%2900018-4)

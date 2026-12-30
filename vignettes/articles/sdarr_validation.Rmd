@@ -21,7 +21,7 @@ source("style.R")
 
 ```
 
-The Reference Data Set *E3076-DS1(2018) File 01* mentioned in [ASTM E3076-18](https://doi.org/10.1520/E3076-18) as *...available for download from ASTM...* has been used to check the results of this implementation. The Reference Data Set *E3076-DS1(2018) File 01* was also analyzed as benchmark in [NIST Technical Note 2050 by E. Lucon](https://doi.org/10.6028/NIST.TN.2050) with minor differences to the expected results listed in the standard.
+The Reference Data Set *E3076-DS1(2018) File 01* mentioned in ASTM E3076-18 [[1](#references)] as *...available for download from ASTM...* has been used to check the results of this implementation. The Reference Data Set *E3076-DS1(2018) File 01* was also analyzed as benchmark in NIST Technical Note 2050 by E. Lucon [[2](#references)] with minor differences to the expected results listed in the standard.
 
 Further data sets are used in [Validation with the ASTM Round Robin Data Sets](round_robin_validation.html) and [Validation with the TENSTAND Datafiles](tenstand_validation.html).
   
@@ -107,9 +107,10 @@ E3076_DS1_2018 <- get_DS1.data()
 E3076_DS1_2018 %>% {
   ggplot(data = ., aes(x = extensometer, y = force,
                        color = "Reference Data Set\n(E3076_DS1_2018)")) +
-    geom_line() +
+    # keep the order of the data, as the extensometer moves back at fracture
+    geom_path() +
     theme_bw() +
-    labs(title = "Plot of the Reference Data Set",
+    labs(title = "Plot of the Reference Data Set", color = NULL,
          x = "extensometer (in mm)",
          y = "force (in kN)")
 } %>%
@@ -144,7 +145,7 @@ sdar_result %>% {
   plot.data %>% ggplot(aes(x = x.data,
                            y = y.data,
                            color = "Reference Data Set\n(E3076_DS1_2018)")) +
-    geom_line() +
+    geom_path() +
     geom_line(data = plot.data %>%
                 dplyr::filter(y.fit <= y.data.max),
               aes(x = x.data, y = y.fit, 
@@ -156,7 +157,7 @@ sdar_result %>% {
                    yintercept = plot.y.upperBound),
                linetype = "dashed",show.legend = TRUE) +
     theme_bw() +
-    labs(title = plot.main, x = plot.xlab, y = plot.ylab)
+    labs(title = plot.main, x = plot.xlab, y = plot.ylab, color = NULL)
 } %>%
   show_plot()
 ```
@@ -171,7 +172,7 @@ sdar_report(sdar_result, specimen = "File 01")
 
 ## Validation Result of the standard SDAR-algorithm (sdar)
 
-The results (see the [verbose messages](#link_to_standard_sdar) and table 1) of the analysis using `sdar()` are practically identical to the results given in [ASTM E3076-18](https://doi.org/10.1520/E3076-18) and perfectly match the results from [NIST Technical Note 2050 by E. Lucon](https://doi.org/10.6028/NIST.TN.2050) (except for omitting any rounding). As stated in [NIST Technical Note 2050 by E. Lucon](https://doi.org/10.6028/NIST.TN.2050) *...The few small discrepancies are most likely attributable to rounding errors...*.
+The results (see the [verbose messages](#link_to_standard_sdar) and table 1) of the analysis using `sdar()` are practically identical to the results given in ASTM E3076-18 [[1](#references)] and perfectly match the results from NIST Technical Note 2050 by E. Lucon [[2](#references)] (column *NIST TN 2050* in table 1, calculated with an Excel spreadsheet), except for omitting any rounding. As stated in NIST Technical Note 2050 by E. Lucon [[2](#references)] *...The few small discrepancies are most likely attributable to rounding errors...*.
 
 ```{r, message=FALSE, warning=FALSE, echo=FALSE, tab.cap="Table 1: Result comparison for the standard SDAR-algorithm"}
 
@@ -187,7 +188,7 @@ sdar_result.table <- tibble::tibble("Parameter/result" = c("Relative x-resolutio
                                                            "True Intercept (in kN)",
                                                            "Lower y bound of fit range (in kN)",
                                                            "Upper y bound of fit range (in kN)"),
-                                    "ASTM E3076" = c("0.67",
+                                    "ASTM E3076-18" = c("0.67",
                                                      "0.33",
                                                      "0.325",
                                                      "0.144",
@@ -198,7 +199,7 @@ sdar_result.table <- tibble::tibble("Parameter/result" = c("Relative x-resolutio
                                                      "-0.03761",
                                                      "5.457",
                                                      "14.36"),
-                                    "Excel spreadsheet" = c("0.67",
+                                    "NIST TN 2050" = c("0.67",
                                                            "0.33",
                                                            "0.325",
                                                            "0.144",
@@ -228,7 +229,7 @@ sdar_result.table %>%
 
 ## Edition ASTM E3076-25
 
-The current edition [ASTM E3076-25](https://doi.org/10.1520/E3076-25) uses another metric for the digital resolution. It is given in bits: at least 11 bits are required, and the relative resolution is 11 divided by this value. This edition is used by default. All other results for the Reference Data Set are the same for both of the editions.
+The current edition ASTM E3076-25 [[3](#references)] uses another metric for the digital resolution. It is given in bits: at least 11 bits are required, and the relative resolution is 11 divided by this value. This edition is used by default.
 
 ```{r sdar_2025}
 sdar_result.2025 <- E3076_DS1_2018 %>%
@@ -238,18 +239,37 @@ sdar_report(sdar_result.2025, specimen = "File 01")
 ```
 
 ```{r sdar_2025_check, include = FALSE}
+# all results except for the digital resolution are the same for both of the editions
+reports <- lapply(list(sdar_result, sdar_result.2025), function(result) {
+  table <- sdar_report(result)$table
+  table[table$section != "Digital Resolution", c("section", "parameter", "value")]
+})
+stopifnot(isTRUE(all.equal(reports[[1]], reports[[2]], check.attributes = FALSE, tolerance = 1e-14)))
+
 # results given in ASTM E3076-25
 resolution.2025 <- sdar_result.2025$Data_Quality_Metrics$digitalResolution
 stopifnot(
   resolution.2025$x$Resolution_in_bits == 12, resolution.2025$y$Resolution_in_bits == 12,
   round(resolution.2025$x$Relative_resolution, 3) == 0.917,
   round(resolution.2025$y$Relative_resolution, 3) == 0.917,
+  round(sdar_result.2025$Data_Quality_Metrics$Noise$x$Relative_noise, 3) == 0.325,
+  round(sdar_result.2025$Data_Quality_Metrics$Noise$y$Relative_noise, 3) == 0.144,
+  round(sdar_result.2025$Fit_Quality_Metrics$Curvature$first_quartile$relative_residual_slope, 3) == 0.366,
+  round(sdar_result.2025$Fit_Quality_Metrics$Curvature$fourth_quartile$relative_residual_slope, 3) == 0.205,
+  sdar_result.2025$Fit_Quality_Metrics$Curvature$first_quartile$Number_of_points == 25,
+  sdar_result.2025$Fit_Quality_Metrics$Curvature$fourth_quartile$Number_of_points == 25,
+  round(sdar_result.2025$Fit_Quality_Metrics$Fit_range$relative_fit_range, 3) == 0.926,
+  # 328.10 in the standard, which is most likely due to rounding (see table 1)
+  abs(as.numeric(sdar_result.2025$sdar$finalSlope) - 328.10) < 0.01,
+  round(as.numeric(sdar_result.2025$sdar$trueIntercept), 5) == -0.03761,
+  round(as.numeric(sdar_result.2025$sdar$y.lowerBound), 3) == 5.457,
+  round(as.numeric(sdar_result.2025$sdar$y.upperBound), 2) == 14.36,
   identical(as.numeric(sdar_result.2025$sdar$finalSlope), as.numeric(sdar_result$sdar$finalSlope)),
   identical(as.numeric(sdar_result.2025$sdar$trueIntercept), as.numeric(sdar_result$sdar$trueIntercept))
 )
 ```
 
-The relative resolution of `r round(resolution.2025$x$Relative_resolution, 3)` (`r resolution.2025$x$Resolution_in_bits` bits) for x and y is identical to the values given in the standard.
+The relative resolution of `r round(resolution.2025$x$Relative_resolution, 3)` (`r resolution.2025$x$Resolution_in_bits` bits) for x and y is identical to the value given in the standard. All of the other results do not depend on the edition: ASTM E3076-25 lists the same values for the noise, the curvature, the fit range, the slope, and the intercept as ASTM E3076-18 (see table 1), and `sdar()` gives the same results for both of the editions.
 
 # Validation of the Deterministic Sub-Sampling Modification of the SDAR-algorithm (sdar_downsample) {#link_to_downsample_sdar}
 
@@ -292,7 +312,7 @@ The fit range found by `sdar_downsample()` is `r if (identical(as.numeric(downsa
 
 # Speed and Accuracy at Higher Resolutions
 
-The Reference Data Set is rather short. To compare speed and accuracy at higher resolutions, the test record is up-sampled by linear interpolation and noise is added. The standard deviation of the noise is the one of the residuals in the final fit of the Reference Data Set. Ten realizations of the noise are used for each of the resolutions. The result of `sdar()`, which evaluates all possible windows, is used as reference for `sdar_downsample()`.
+The Reference Data Set is rather short. To compare speed and accuracy at higher resolutions, the test record is up-sampled by linear interpolation and noise is added. The standard deviation of the noise is the one of the residuals in the final fit of the Reference Data Set. Ten realizations of the noise are used for each of the resolutions. The result of `sdar()`, which evaluates all possible windows, is used as reference for `sdar_downsample()`. See [Speed Benchmarking the SDAR-algorithm](speed_improvment.html) for a description of both functions and a benchmark with larger test records.
 
 ```{r upsampled_reference, message=FALSE, warning=FALSE, echo=FALSE}
 # standard deviation of residuals in the final fit
@@ -356,11 +376,11 @@ upsampled %>%
                   caption = "Table 3: Speed and accuracy for the up-sampled Reference Data Set (mean of 10 realizations)")
 ```
 
-The deterministic sub-sampling found the same fit as `sdar()` for `r sum(abs(upsampled$deviation[upsampled$algorithm == "sdar_downsample"]) < 1e-6)` of `r sum(upsampled$algorithm == "sdar_downsample")` test records. Its processing time is nearly independent of the number of points.
+The deterministic sub-sampling found the same fit as `sdar()` for `r sum(abs(upsampled$deviation[upsampled$algorithm == "sdar_downsample"]) < 1e-6)` of `r sum(upsampled$algorithm == "sdar_downsample")` test records. Its processing time increases much less with the number of points than the one of `sdar()`. The deviation in table 3 compares both of the functions for the same test record, i.e. the same resolution and the same noise. The slopes of the up-sampled test records are about 1 % higher than the slope of the Reference Data Set and differ slightly between the resolutions: the additional noise hides the slight curvature at the beginning of the test record, so the fit range starts at a lower force. This affects both of the functions in the same way.
 
 # Engineering vs. True Stress and Strain
 
-The algorithm does not depend on the definition of the data, but the slope does. For finite element analysis, material parameters typically have to be given in terms of true stress and strain. Synthetic, noise-free data of aluminium (EN AW-6060-T66) and titanium (grade 1) by the Ramberg-Osgood equation is used to compare both definitions.
+The algorithm does not depend on the definition of the data, but the slope does. For finite element analysis, material parameters typically have to be given in terms of true stress and strain, see the vignette on [material parameters for finite element analysis](material_parameters.html). Synthetic, noise-free data of aluminium (EN AW-6060-T66) and titanium (grade 1) by the Ramberg-Osgood equation is used to compare both definitions.
 
 ```{r true_stress_strain, message=FALSE, warning=FALSE}
 materials <- list(
@@ -434,7 +454,7 @@ A relative noise above 1 fails the data quality check of ASTM E3076, whether smo
 
 # Conclusion
 
-* **Slope and quality metrics:** the results of `sdar()` for the Reference Data Set are practically identical to the results listed in [ASTM E3076-18](https://doi.org/10.1520/E3076-18), [ASTM E3076-25](https://doi.org/10.1520/E3076-25), and in [NIST Technical Note 2050 by E. Lucon](https://doi.org/10.6028/NIST.TN.2050). Both of the editions give the same slope.
+* **Slope and quality metrics:** the results of `sdar()` for the Reference Data Set are practically identical to the results listed in ASTM E3076-18 [[1](#references)], ASTM E3076-25 [[3](#references)], and in NIST Technical Note 2050 by E. Lucon [[2](#references)]. Both of the editions give the same slope.
 * **Sub-sampling:** `sdar_downsample()` finds the same fit as `sdar()` for the Reference Data Set and for `r sum(abs(upsampled$deviation[upsampled$algorithm == "sdar_downsample"]) < 1e-6)` of `r sum(upsampled$algorithm == "sdar_downsample")` up-sampled test records with noise.
 * **Noisy data:** the slope is underestimated for noisy data, even for a relative noise below the limit of the standard. Searching the fit range on smoothed data (`smooth = "auto"`) reduces this error.
 
@@ -451,3 +471,9 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+# References
+
+1. Standard Practice for Determination of the Slope in the Linear Region of a Test Record (ASTM E3076-18). (2018). [doi: 10.1520/E3076-18](https://doi.org/10.1520/E3076-18)
+2. Lucon, E. (2019). Use and validation of the slope determination by the analysis of residuals (SDAR) algorithm (NIST TN 2050). National Institute of Standards and Technology. [doi: 10.6028/NIST.TN.2050](https://doi.org/10.6028/NIST.TN.2050)
+3. Standard Practice for Determination of the Slope in the Linear Region of a Test Record (ASTM E3076-25). (2025). [doi: 10.1520/E3076-25](https://doi.org/10.1520/E3076-25)

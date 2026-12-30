@@ -21,7 +21,7 @@ knitr::opts_chunk$set(
 
 # sdarr
 
-The sdarr-package provides a R implementation of the algorithm for Slope Determination by Analysis of Residuals (SDAR) as standardized in [ASTM E3076-25](https://doi.org/10.1520/E3076-25). The previous edition [ASTM E3076-18](https://doi.org/10.1520/E3076-18) is available by setting `edition = "2018"`.  
+The sdarr-package provides an R implementation of the algorithm for Slope Determination by Analysis of Residuals (SDAR) as standardized in [ASTM E3076-25](https://doi.org/10.1520/E3076-25). The previous edition [ASTM E3076-18](https://doi.org/10.1520/E3076-18) is available by setting `edition = "2018"`.  
 It allows for automated and objective linear-fitting of mechanical test-data. See a detailed description of the algorithm in the [NIST Technical Note 2050 by E. Lucon](https://doi.org/10.6028/NIST.TN.2050) or in [Graham & Adler (2011)](https://doi.org/10.1520/JTE103038).  
   
 The standard algorithm is implemented in `sdar()`. For very large test records, `sdar_downsample()` accelerates finding the optimum region for the final linear regression by deterministic sub-sampling.  
@@ -33,15 +33,15 @@ Yield point and hardening of ductile materials can be determined by Ramberg-Osgo
 You can install the latest release version of sdarr from [GitHub](https://github.com/soylentOrange/sdarr/releases/) with:
 
 ```r
-# install.packages("devtools")
-devtools::install_github("soylentOrange/sdarr@*release")
+# install.packages("remotes")
+remotes::install_github("soylentOrange/sdarr@*release")
 ```
 
 You can install the development version of sdarr from [GitHub](https://github.com/soylentOrange/sdarr/) with:
 
 ```r
-# install.packages("devtools")
-devtools::install_github("soylentOrange/sdarr")
+# install.packages("remotes")
+remotes::install_github("soylentOrange/sdarr")
 ```
 
 ## Examples
@@ -81,7 +81,7 @@ sdar_report(Al_6060_T66.result, specimen = "EN AW-6060-T66 (synthetic)", lab = "
 
 ### Yield point and Ramberg-Osgood fitting
 
-`fit_ramberg_osgood()` finds the yield point and the exponent of the Ramberg-Osgood equation for tensile and bending tests, see `vignette("ramberg_osgood")`. Use `synthesize_ramberg_osgood()` to create synthetic test data from given parameters.
+`fit_ramberg_osgood()` finds the yield point and the exponent of the Ramberg-Osgood equation for tensile and bending tests, see `vignette("ramberg_osgood")`. The results of a tensile test can be used to create material parameters for finite element analysis, see `vignette("material_parameters")`. Use `synthesize_ramberg_osgood()` to create synthetic test data from given parameters.
 
 ```{r example-ramberg-osgood}
 Al_6060_T66.ro <- fit_ramberg_osgood(Al_6060_T66,
@@ -90,6 +90,8 @@ Al_6060_T66.ro <- fit_ramberg_osgood(Al_6060_T66,
 
 Al_6060_T66.ro$ramberg_osgood[c("yield.y", "exponent", "slope", "intercept")]
 ```
+
+The yield point of 170 MPa includes the offset of 10 MPa, which was added to the stress of this synthetic test record. Subtract such an offset beforehand for real test data, e.g. when the load cell was not tared.
 
 ### Engineering vs. true stress and strain
 
@@ -150,7 +152,7 @@ Al_6060_T66.result %>% {
   # create the ggplot2
   plot.data %>% ggplot(aes(x = x.data, y = y.data,
                            color = "Test data\n(EN AW-6060-T66)")) +
-    geom_line() +
+    geom_path() +
     geom_line(data = plot.data %>%
                 dplyr::filter(y.fit <= plot.y.data.max),
               aes(x = x.data, y = y.fit, color = "fit (sdar)")) +

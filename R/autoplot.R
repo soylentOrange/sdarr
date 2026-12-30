@@ -111,7 +111,8 @@ autoplot_final_fit <- function(env) {
     ggplot2::geom_hline(
       yintercept = c(env$y.lowerBound, env$y.upperBound), linetype = "dashed"
     ) +
-    ggplot2::geom_line(ggplot2::aes(color = "test record")) +
+    # keep the order of the data, x may decrease for single points
+    ggplot2::geom_path(ggplot2::aes(color = "test record")) +
     ggplot2::geom_line(ggplot2::aes(y = .data$y.fit, color = "fit"), data = data.fit) +
     ggplot2::annotate("text",
       x = min(env$plot.data$x.data), y = (env$y.lowerBound + env$y.upperBound) / 2,
@@ -127,7 +128,7 @@ autoplot_record <- function(env) {
     env$plot.data,
     ggplot2::aes(x = .data[[env$plot.x]], y = .data[[env$plot.y]])
   ) +
-    ggplot2::geom_line(color = "red") +
+    ggplot2::geom_path(color = "red") +
     autoplot_labels(env)
 }
 
@@ -165,7 +166,8 @@ autoplot_tangency <- function(env) {
   )
 
   ggplot2::ggplot(env$plot.data, ggplot2::aes(x = .data$x.data, y = .data$y.data)) +
-    ggplot2::geom_line(ggplot2::aes(color = "test record")) +
+    # keep the order of the data, x may decrease for single points
+    ggplot2::geom_path(ggplot2::aes(color = "test record")) +
     ggplot2::geom_line(ggplot2::aes(color = "tangent line"), data = data.tangent) +
     ggplot2::geom_point(ggplot2::aes(color = "offset point"), data = data.tangent[1, ], size = 2) +
     ggplot2::geom_point(ggplot2::aes(color = "tangency point"), data = data.tangent[2, ], size = 2) +
@@ -210,7 +212,8 @@ autoplot_ramberg_osgood <- function(env) {
   shown <- c(TRUE, env$has.fit, TRUE, TRUE)
 
   ggplot2::ggplot(env$plot.data, ggplot2::aes(x = .data$x.data, y = .data$y.data)) +
-    ggplot2::geom_line(ggplot2::aes(color = "test record")) +
+    # keep the order of the data, x may decrease for single points
+    ggplot2::geom_path(ggplot2::aes(color = "test record")) +
     ggplot2::geom_line(
       ggplot2::aes(x = .data$x.fit, y = .data$y.fit, color = "Ramberg-Osgood fit"),
       data = env$data.fit
@@ -248,7 +251,8 @@ autoplot_regression <- function(env) {
     inside(env$plot.data),
     ggplot2::aes(x = .data$x.log, y = .data$y.log)
   ) +
-    ggplot2::geom_line(ggplot2::aes(color = "test record")) +
+    # keep the order of the data, x may decrease for single points
+    ggplot2::geom_path(ggplot2::aes(color = "test record")) +
     ggplot2::geom_point(ggplot2::aes(color = "used data"), data = env$data.used, size = 1) +
     ggplot2::geom_line(ggplot2::aes(color = "robust linear regression"), data = data.fit) +
     ggplot2::geom_point(ggplot2::aes(color = "yield point"),

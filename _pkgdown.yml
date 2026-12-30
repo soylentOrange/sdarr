@@ -29,6 +29,7 @@ articles:
   navbar: ~
   contents:
   - ramberg_osgood
+  - material_parameters
   - articles/sdarr_validation
   - articles/round_robin_validation
   - articles/tenstand_validation
