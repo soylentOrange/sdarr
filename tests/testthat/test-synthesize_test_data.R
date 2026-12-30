@@ -79,7 +79,7 @@ test_that("invalid parameters give informative errors", {
   expect_error(aluminium(slope = -1), "positive")
   expect_error(aluminium(toe.start.y = 12), "toe.end.y")
   expect_warning(aluminium(toe.end.y = 0), "toe.start.y is ignored")
-  expect_warning(aluminium(enob.x_FS = 16), "deprecated")
+  expect_error(aluminium(enob.x_FS = 16), "unused argument")
 })
 
 test_that("preload shifts x-values, but not y-values", {

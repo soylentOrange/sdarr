@@ -10,8 +10,8 @@ normalize_data.execute <- function(data, otr.info = NULL,
   shift <- list("x.shift" = data$x.data[1], "y.shift" = data$y.data[1])
 
   # Shift data (6.2.1)
-  data.offset <- data %>%
-    dplyr::mutate("x.data" = .data$x.data - shift$x.shift) %>%
+  data.offset <- data |>
+    dplyr::mutate("x.data" = .data$x.data - shift$x.shift) |>
     dplyr::mutate("y.data" = .data$y.data - shift$y.shift)
 
   # find the tangency point, if not given
@@ -45,20 +45,16 @@ normalize_data.execute <- function(data, otr.info = NULL,
 
   if (return_data.normalized) {
     # truncate all data beyond the tangency point and normalize (6.3)
-    data.normalized <- data.offset %>%
-      utils::head(idx.tangency) %>%
-      dplyr::mutate(x.normalized = .data$x.data / x.tangent) %>%
-      dplyr::mutate(y.normalized = .data$y.data / y.tangent) %>%
+    data.normalized <- data.offset |>
+      utils::head(idx.tangency) |>
+      dplyr::mutate(x.normalized = .data$x.data / x.tangent) |>
+      dplyr::mutate(y.normalized = .data$y.data / y.tangent) |>
       dplyr::select(-c("x.data", "y.data"))
 
-    # return results with data
-    results %>%
-      append(list("data.normalized" = data.normalized)) %>%
-      return()
-  } else {
-    # return bare results
-    return(results)
+    results$data.normalized <- data.normalized
   }
+
+  results
 }
 
 #' Find the offset point (chapters 6.2.2 and 6.2.3 in ASTM E3076)
@@ -220,8 +216,8 @@ normalize_data <- function(data,
     plot.otr <- carrier::crate(
       function(value) {
         plot(
-          x = unlist(plot.data$x.data, TRUE, FALSE),
-          y = unlist(plot.data$y.data, TRUE, FALSE),
+          x = plot.data$x.data,
+          y = plot.data$y.data,
           type = "l",
           col = "red",
           lwd = 1.25,
@@ -231,8 +227,8 @@ normalize_data <- function(data,
         )
       },
       plot.data = data.frame(
-        "x.data" = data$x.data %>% unlist(TRUE, FALSE),
-        "y.data" = data$y.data %>% unlist(TRUE, FALSE)
+        "x.data" = data$x.data,
+        "y.data" = data$y.data
       ),
       plot.x = "x.data",
       plot.y = "y.data",
@@ -297,8 +293,8 @@ normalize_data <- function(data,
     plot.normalized <- carrier::crate(
       function(value) {
         plot(
-          x = unlist(plot.data$x.normalized, TRUE, FALSE),
-          y = unlist(plot.data$y.normalized, TRUE, FALSE),
+          x = plot.data$x.normalized,
+          y = plot.data$y.normalized,
           type = "l",
           col = "red",
           lwd = 1.25,
@@ -308,8 +304,8 @@ normalize_data <- function(data,
         )
       },
       plot.data = data.frame(
-        "x.normalized" = normalized_data$data.normalized$x.normalized %>% unlist(TRUE, FALSE),
-        "y.normalized" = normalized_data$data.normalized$y.normalized %>% unlist(TRUE, FALSE)
+        "x.normalized" = normalized_data$data.normalized$x.normalized,
+        "y.normalized" = normalized_data$data.normalized$y.normalized
       ),
       plot.x = "x.normalized",
       plot.y = "y.normalized",
@@ -328,13 +324,11 @@ normalize_data <- function(data,
   results <- normalized_data
 
   if (plotFun) {
-    results <- results %>% append(list(
-      "plots" = list(
-        "plot.otr" = plot.otr,
-        "plot.tangency" = plot.tangency,
-        "plot.normalized" = plot.normalized
-      )
-    ))
+    results$plots <- list(
+      "plot.otr" = plot.otr,
+      "plot.tangency" = plot.tangency,
+      "plot.normalized" = plot.normalized
+    )
   }
 
   # return results

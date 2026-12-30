@@ -142,7 +142,7 @@ sdar_execute <- function(prepared_data,
     "passed.check.fit" = assembled_results$Fit_Quality_Metrics$passed.check,
     "definition" = definition,
     "smooth" = smooth
-  ) %>%
+  ) |>
     set_units(.labels = results.labels)
 
   # return full results
@@ -154,14 +154,12 @@ sdar_execute <- function(prepared_data,
 
   # append plot
   if (plotFun || plotFun.all) {
-    results <- results %>% append(list("plots" = list(
-      "final.fit" = assembled_results$plots$plot.fit
-    )))
+    results$plots <- list("final.fit" = assembled_results$plots$plot.fit)
   }
 
   # append more plots
   if (plotFun.all) {
-    results$plots <- results$plots %>% append(list(
+    results$plots <- c(results$plots, list(
       "otr" = assembled_results$plots$plot.otr,
       "tangency" = assembled_results$plots$plot.tangency,
       "normalized" = assembled_results$plots$plot.normalized,

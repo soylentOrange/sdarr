@@ -16,8 +16,6 @@ synthesize_test_data(
   toe.end.y = 0,
   enob.x = 14,
   enob.y = 14,
-  enob.x_FS = NULL,
-  enob.y_FS = NULL,
   enob.x_noise = 0,
   enob.y_noise = 0,
   x.name = "strain",
@@ -60,9 +58,6 @@ given.}
 
 \item{enob.y}{Effective number of bits for the synthetic data y-range. Used
 for quantization, i.e. y-values will have \code{2^enob.y} levels.}
-
-\item{enob.x_FS, enob.y_FS}{Deprecated, without any effect. The resolution is
-solely determined by \code{enob.x} and \code{enob.y}.}
 
 \item{enob.x_noise, enob.y_noise}{Add noise to the data. Give the number of
 bits affected by noise: normally distributed noise with a standard

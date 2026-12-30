@@ -13,7 +13,6 @@ knitr::opts_chunk$set(
 ```{r setup, message = FALSE, warning = FALSE, include = FALSE}
 # attach required packages
 library(sdarr)
-library(magrittr)
 library(ggplot2)
 
 # common appearance of plots and tables
@@ -71,7 +70,7 @@ The residuals of data without noise, e.g. from simulations, are smaller than the
 
 ```{r single_loop, eval = nzchar(Sys.getenv("SDARR_PYTHON")), message = FALSE, warning = FALSE, echo = FALSE}
 # SDARR_PYTHON is a python interpreter with numpy, SDARR_DS1_CSV is the Reference Data Set
-reference <- read.csv(Sys.getenv("SDARR_DS1_CSV")) %>%
+reference <- read.csv(Sys.getenv("SDARR_DS1_CSV")) |>
   sdar(extensometer, force, verbose = FALSE, plot = FALSE)
 reference <- rlang::fn_env(reference$plots$normalized)$plot.data
 
@@ -114,8 +113,8 @@ benchmark.machine <- read.csv("benchmark_results.csv")$machine[1]
 Table 1 compares the processing time for finding the optimum fit. The single loop method, i.e. the fastest of the methods with identical results, was implemented in Python according to the description in the paper by Kozar [[2](#references)]. The Reference Data Set was resampled to different lengths by linear interpolation. All of the implementations find the same fit. The times were measured on the following machine: `r single_loop.machine`.
 
 ```{r single_loop_table, message = FALSE, warning = FALSE, echo = FALSE}
-single_loop <- read.csv("single_loop_results.csv") %>%
-  dplyr::mutate("factor" = time[method == "single_loop"] / time, .by = "points") %>%
+single_loop <- read.csv("single_loop_results.csv") |>
+  dplyr::mutate("factor" = time[method == "single_loop"] / time, .by = "points") |>
   tidyr::pivot_wider(id_cols = "points", names_from = "method", values_from = c("time", "factor"))
 
 milliseconds <- function(time) format(signif(1000 * time, 2), big.mark = ",", trim = TRUE,
@@ -125,13 +124,13 @@ with_factor <- function(time, factor) {
     format(signif(value, 2), trim = TRUE)
   }, ""), "x)")
 }
-single_loop %>%
+single_loop |>
   dplyr::transmute(
     "Points in search range" = format(points, big.mark = ",", trim = TRUE),
     "Single loop method (Python)" = vapply(time_single_loop, milliseconds, ""),
     "Eq. (3) (Python)" = with_factor(time_closed_form, factor_closed_form),
     "sdar() (R)" = with_factor(time_sdarr, factor_sdarr)
-  ) %>%
+  ) |>
   show_table(align = c("r", "r", "r", "r"),
              caption = "Table 1: Processing time in ms for finding the optimum fit, speed-up compared to the single loop method in Python in brackets")
 ```
@@ -174,24 +173,22 @@ write.csv(benchmark, "benchmark_results.csv", row.names = FALSE)
 ```{r benchmark_plot, message=FALSE, warning=FALSE, echo=FALSE, fig.height=4, fig.width=6}
 benchmark <- read.csv("benchmark_results.csv")
 
-{
-  ggplot(benchmark, aes(x = points, y = time, color = algorithm)) +
-    geom_line() +
-    geom_point() +
-    scale_x_log10() +
-    scale_y_log10() +
-    theme_bw() +
-    labs(title = "Processing Time over Number of Points in Search Range",
-         x = "Points in search range", y = "Time (in seconds)")
-} %>%
-  show_plot(dynamicTicks = FALSE)
+benchmark.plot <- ggplot(benchmark, aes(x = points, y = time, color = algorithm)) +
+  geom_line() +
+  geom_point() +
+  scale_x_log10() +
+  scale_y_log10() +
+  theme_bw() +
+  labs(title = "Processing Time over Number of Points in Search Range",
+       x = "Points in search range", y = "Time (in seconds)")
+show_plot(benchmark.plot, dynamicTicks = FALSE)
 ```
 
 ```{r benchmark_table, message=FALSE, warning=FALSE, echo=FALSE}
-benchmark %>%
+benchmark |>
   dplyr::mutate("deviation" = (slope / slope[algorithm == "sdar()"] - 1) * 100,
-                .by = "points") %>%
-  dplyr::filter(points %in% unique(points)[c(1, 5, 9, 13)]) %>%
+                .by = "points") |>
+  dplyr::filter(points %in% unique(points)[c(1, 5, 9, 13)]) |>
   dplyr::transmute(
     "Points in search range" = points,
     "Nmin" = ceiling(0.2 * points - 1e-9), # rounded up as in sdar()
@@ -202,8 +199,8 @@ benchmark %>%
     "Time (in s)" = sprintf("%.3f", time),
     "Slope (in GPa)" = sprintf("%.3f", slope / 1000),
     "Deviation from sdar() (in %)" = sprintf("%.4f", deviation)
-  ) %>%
-  dplyr::select(-"Nmin") %>%
+  ) |>
+  dplyr::select(-"Nmin") |>
   show_table(align = c("c", "r", "l", "c", "c", "c"),
                   caption = "Table 2: Processing time and resulting slope")
 ```

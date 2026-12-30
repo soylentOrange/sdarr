@@ -52,9 +52,6 @@
 #' @param enob.y Effective number of bits for the synthetic data y-range. Used
 #'   for quantization, i.e. y-values will have `2^enob.y` levels.
 #'
-#' @param enob.x_FS,enob.y_FS Deprecated, without any effect. The resolution is
-#'   solely determined by `enob.x` and `enob.y`.
-#'
 #' @param enob.x_noise,enob.y_noise Add noise to the data. Give the number of
 #'   bits affected by noise: normally distributed noise with a standard
 #'   deviation of `2^enob_noise - 1` quantization levels is added before
@@ -123,7 +120,7 @@
 synthesize_test_data <- function(slope, yield.y, yield.xp = 0.002,
                                  ultimate.y, ultimate.x, offset = 0,
                                  toe.start.y = 0, toe.start.slope = slope, toe.end.y = 0,
-                                 enob.x = 14, enob.y = 14, enob.x_FS = NULL, enob.y_FS = NULL,
+                                 enob.x = 14, enob.y = 14,
                                  enob.x_noise = 0, enob.y_noise = 0,
                                  x.name = "strain", y.name = "stress",
                                  x.unit = NULL, y.unit = "MPa",
@@ -135,11 +132,6 @@ synthesize_test_data <- function(slope, yield.y, yield.xp = 0.002,
   definition.output <- match.arg(definition.output)
 
   # check parameters
-  if (!is.null(enob.x_FS) || !is.null(enob.y_FS)) {
-    warning("enob.x_FS and enob.y_FS are deprecated and do not have any effect.",
-      call. = FALSE
-    )
-  }
   if (any(c(slope, yield.y, yield.xp, ultimate.y, ultimate.x) <= 0)) {
     stop("slope, yield, and ultimate values must be positive.", call. = FALSE)
   }
@@ -404,8 +396,7 @@ synthesize_record <- function(slope, yield.y, yield.xp, exponent, ultimate.y,
   }
 
   # set labels and names
-  result %>%
-    set_units(
-      .labels = list("strain" = x.unit, "stress" = y.unit)) %>%
-    magrittr::set_names(c(x.name, y.name))
+  result |>
+    set_units(.labels = list("strain" = x.unit, "stress" = y.unit)) |>
+    stats::setNames(c(x.name, y.name))
 }

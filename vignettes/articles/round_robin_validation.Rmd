@@ -18,7 +18,6 @@ results.file <- "round_robin_results.csv"
 ```{r setup, message = FALSE, warning = FALSE, include = FALSE}
 # attach required packages
 library(sdarr)
-library(magrittr)
 
 # common appearance of plots and tables
 source("style.R")
@@ -138,9 +137,9 @@ The slopes are given in table 1. The slopes of `sdar()` and pySDAR are identical
 ```{r slope, echo = FALSE}
 data.frame(
   1:8, reference$description, significant(reference$mean), significant(reference$nist),
-  formatC(reference$kozar, digits = 4, format = "fg", flag = "#") %>% sub("[.]$", "", .),
+  sub("[.]$", "", formatC(reference$kozar, digits = 4, format = "fg", flag = "#")),
   significant(reference$pysdar), significant(results$slope), results$points
-) %>%
+) |>
   show_table(
     align = c("c", "l", "r", "r", "r", "r", "r", "r"),
     col.names = c("Data set", "Description", "Round robin (mean)", "NIST", "Kozar", "pySDAR",
@@ -163,7 +162,7 @@ data.frame(
   1:8, number(results$x.resolution), number(results$y.resolution), number(results$x.noise),
   number(results$y.noise), number(results$first.quartile), number(results$fourth.quartile),
   number(results$fit.range), ifelse(results$failed == "", "none", results$failed)
-) %>%
+) |>
   show_table(
     align = c("c", rep("r", 7), "l"),
     col.names = c("Data set", "Relative x-resolution", "Relative y-resolution",

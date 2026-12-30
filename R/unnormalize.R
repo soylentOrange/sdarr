@@ -34,28 +34,6 @@ execute_unnormalize <- function(data.normalized,
   return(result)
 }
 
-#' execute un-normalize fit results
-#'
-#' @noRd
-execute_unnormalize.data <- function(data.normalized,
-                                     tangency.point,
-                                     shift) {
-  # shorthands for calculations
-  y.tangent <- tangency.point$y.tangent
-  x.tangent <- tangency.point$x.tangent
-  x.shift <- shift$x.shift
-  y.shift <- shift$y.shift
-
-  # Un-normalize data
-  data.normalized %>%
-    dplyr::mutate(
-      x.unnormalized = .data$x.normalized * x.tangent + x.shift) %>%
-    dplyr::mutate(
-      y.unnormalized = .data$y.normalized * y.tangent + y.shift) %>%
-    dplyr::select(-c("x.normalized", "y.normalized")) %>%
-    return()
-}
-
 #' un-normalize fit results
 #'
 #' @note
@@ -152,6 +130,5 @@ unnormalize_results <- function(normalized_data,
     "x.upperBound" = x.upperBound,
     "x.unit" = x.unit,
     "passed.check" = all.checks.passed
-  ) %>%
-    return()
+  )
 }

@@ -129,52 +129,35 @@ Al_6060_T66.result$plots$final.fit()
 ```
 
 ```{r example-plot-fun-gg}
-# satisfy pipe addiction...
-library(magrittr)
 # make nice and shiny graphics with ggplot2...
 library(ggplot2)
 
+# tap the environment of the crated plot function
+plot.env <- rlang::fn_env(Al_6060_T66.result$plots$final.fit)
+plot.data <- plot.env$plot.data
+
 # plot the final fit using ggplot2
-Al_6060_T66.result %>% {
-  
-  # tap the environment of the crated plot function
-  plot.env <- rlang::fn_env(.$plots$final.fit)
-
-  # get data and labels
-  plot.data <- plot.env$plot.data
-  plot.main <- plot.env$plot.main
-  plot.xlab <- plot.env$plot.xlab
-  plot.ylab <- plot.env$plot.ylab
-  plot.y.data.max <- plot.data$y.data %>% max()
-  plot.y.lowerBound <- plot.env$y.lowerBound
-  plot.y.upperBound <- plot.env$y.upperBound
-
-  # create the ggplot2
-  plot.data %>% ggplot(aes(x = x.data, y = y.data,
-                           color = "Test data\n(EN AW-6060-T66)")) +
-    geom_path() +
-    geom_line(data = plot.data %>%
-                dplyr::filter(y.fit <= plot.y.data.max),
-              aes(x = x.data, y = y.fit, color = "fit (sdar)")) +
-    geom_hline(aes(color = "fit range",
-                   yintercept = plot.y.lowerBound),
-               linetype = "dashed", show.legend = TRUE) +
-    geom_hline(aes(color = "fit range",
-                   yintercept = plot.y.upperBound),
-               linetype = "dashed",show.legend = TRUE) +
-    theme_bw() +
-    labs(title = plot.main,
-         x = plot.xlab,
-         y = plot.ylab,
-         caption = paste0("Result of the SDAR algorithm:",
-                          "\n\nFinal Slope: ",
-                          round(.$sdar$finalSlope / 1000, 1), " GPa",
-                          "\nTrue Intercept: ",
-                          round(.$sdar$trueIntercept, 1), " MPa","
-                          \n\nFit Range: ",
-                          round(plot.y.lowerBound, 1), " MPa - ",
-                          round(plot.y.upperBound, 1), " MPa"))
-}
+ggplot(plot.data, aes(x = x.data, y = y.data,
+                      color = "Test data\n(EN AW-6060-T66)")) +
+  geom_path() +
+  geom_line(data = dplyr::filter(plot.data, y.fit <= max(y.data)),
+            aes(x = x.data, y = y.fit, color = "fit (sdar)")) +
+  geom_hline(aes(color = "fit range", yintercept = plot.env$y.lowerBound),
+             linetype = "dashed", show.legend = TRUE) +
+  geom_hline(aes(color = "fit range", yintercept = plot.env$y.upperBound),
+             linetype = "dashed", show.legend = TRUE) +
+  theme_bw() +
+  labs(title = plot.env$plot.main,
+       x = plot.env$plot.xlab,
+       y = plot.env$plot.ylab,
+       caption = paste0("Result of the SDAR algorithm:",
+                        "\n\nFinal Slope: ",
+                        round(Al_6060_T66.result$sdar$finalSlope / 1000, 1), " GPa",
+                        "\nTrue Intercept: ",
+                        round(Al_6060_T66.result$sdar$trueIntercept, 1), " MPa",
+                        "\n\nFit Range: ",
+                        round(plot.env$y.lowerBound, 1), " MPa - ",
+                        round(plot.env$y.upperBound, 1), " MPa"))
 ```
 
 # Citation

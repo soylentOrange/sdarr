@@ -37,7 +37,6 @@ knitr::opts_chunk$set(
 # show interactive plots and striped tables on the website as in the articles
 show_table <- knitr::kable
 if (identical(Sys.getenv("IN_PKGDOWN"), "true")) {
-  library(magrittr)
   source("articles/style.R")
   registerS3method("knit_print", "ggplot", function(x, ...) {
     knitr::knit_print(show_plot(x), ...)

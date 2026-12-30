@@ -19,7 +19,6 @@ noise.file <- "tenstand_noise.csv"
 ```{r setup, message = FALSE, warning = FALSE, include = FALSE}
 # attach required packages
 library(sdarr)
-library(magrittr)
 library(ggplot2)
 
 # common appearance of plots and tables
@@ -231,7 +230,7 @@ issues <- ifelse(results$passed, "none", sub("digital ", "", tolower(results$not
 data.frame(
   results$file, results$material, span(results$slope.low, results$slope.high),
   number(results$slope), issues
-) %>%
+) |>
   show_table(
     align = c("l", "l", "r", "r", "l"),
     col.names = c("File", "Material", "Agreed", "sdarr", "Issues of test data*"),
@@ -263,7 +262,7 @@ data.frame(
   results$file, results$material,
   mapply(span, results$yield.low, results$yield.high, digits),
   number_file(results$offset.method), number_file(results$yield), number_file(results$yield.wide)
-)[!is.na(results$yield.low), ] %>%
+)[!is.na(results$yield.low), ] |>
   show_table(
     align = c("l", "l", "r", "r", "r", "r"), row.names = FALSE,
     col.names = c("File", "Material", "Agreed", "Offset method", "Ramberg-Osgood",
@@ -307,7 +306,7 @@ deviation_plot <- function(rows, reference) {
     theme(panel.grid.minor = element_blank(), panel.grid.major.x = element_blank()) +
     labs(x = "file", y = "deviation (in %)")
 }
-deviation_plot(which(real), (results$yield.low + results$yield.high) / 2) %>%
+deviation_plot(which(real), (results$yield.low + results$yield.high) / 2) |>
   show_plot(dynamicTicks = FALSE)
 ```
 
@@ -316,7 +315,7 @@ deviation_plot(which(real), (results$yield.low + results$yield.high) / 2) %>%
 Files 57, 61, and 63 are based on the same synthetic curve, so the yield point should be the same: `r true.yield` MPa as given by file 57 without noise. The agreed values for the files with noise are higher, i.e. they describe the influence of the noise on the usual evaluation and not the curve. The offset method uses the first intersection of the test record with the shifted elastic line and gives similar values, as a single data point is sufficient for an intersection. Ramberg-Osgood fitting uses all points within a range and is less affected. The plot shows the deviation from the value without noise.
 
 ```{r noise-plot, echo = FALSE, message = FALSE, warning = FALSE, fig.height = 4, fig.width = 6}
-deviation_plot(which(synthetic), rep(true.yield, nrow(results))) %>%
+deviation_plot(which(synthetic), rep(true.yield, nrow(results))) |>
   show_plot(dynamicTicks = FALSE)
 ```
 
@@ -342,7 +341,7 @@ text <- function(method, file) {
 data.frame(
   names(noise.methods), vapply(noise.methods, text, "", file = "61"),
   vapply(noise.methods, text, "", file = "63")
-) %>%
+) |>
   show_table(
     align = c("l", "r", "r"), row.names = FALSE,
     col.names = c("Method and range (relative to the offset strain)", "Noise as in file 61 (in %)",
@@ -363,7 +362,7 @@ There are no agreed values for the exponent. Table 4 shows its dependency on the
 data.frame(
   results$file, results$material, number(results$n), number(results$n.wide),
   number(results$n.separate)
-)[!is.na(results$yield.low), ] %>%
+)[!is.na(results$yield.low), ] |>
   show_table(
     align = c("l", "l", "r", "r", "r"), row.names = FALSE,
     col.names = c("File", "Material", "Default range (0.8\u00a0-\u00a01.25)", "Wider range (0.5\u00a0-\u00a02)",
@@ -388,7 +387,7 @@ The Ramberg-Osgood fit is often used to extrapolate the curve, e.g. for finite e
 data.frame(
   curves$file, curves$material, number(curves$plastic), number(curves$n),
   number(curves$deviation), number(curves$n.whole), number(curves$deviation.whole)
-) %>%
+) |>
   show_table(
     align = c("l", "l", "r", "r", "r", "r", "r"), row.names = FALSE,
     col.names = c("File", "Material", "Plastic strain at maximum (in %)", "n, default range",

@@ -1,5 +1,19 @@
 # sdarr (development version)
 
+## Breaking changes
+
+* Removed `sdar_lazy()`, which only gave an error since version 0.10.0. Use
+  `sdar_downsample()` instead.
+* Removed the parameters `enob.x_FS` and `enob.y_FS` of `synthesize_test_data()`, which did
+  not have any effect.
+* The pipe `%>%` is no longer exported, as the package uses the native pipe `|>` of R now.
+  Load magrittr or dplyr when you use `%>%` in your scripts.
+
+## Other changes
+
+* The package magrittr is no longer required. The plot functions in the results only need
+  the package graphics, so they also work without sdarr and dplyr.
+* Added a citation for `citation("sdarr")`.
 * Fixed `autoplot()` for test records with single points of decreasing x, e.g. at
   fracture: the points were connected in the order of x and not in the order of the record.
 * Split the vignette on Ramberg-Osgood fitting: it covers the yield point of tensile and bending

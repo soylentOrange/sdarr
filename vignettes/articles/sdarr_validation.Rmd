@@ -13,7 +13,6 @@ knitr::opts_chunk$set(
 ```{r setup, message = FALSE, warning = FALSE, include = FALSE}
 # attach required packages
 library(sdarr)
-library(magrittr)
 library(ggplot2)
 
 # common appearance of plots and tables
@@ -33,13 +32,10 @@ A plot of the Reference Data Set (after downloading, unpacking and labeling) for
 ```{r Reference_Data_Set, message=FALSE, warning=FALSE, include=FALSE, echo=FALSE}
 # Get Data from Reference Data Set E3076-DS1(2018)
 get_DS1.data <- function() {
-  # satisfy pipe addiction...
-  `%>%` <- magrittr::`%>%`
-
   # use a local copy (csv file with columns extensometer and force), if available
   local.copy <- Sys.getenv("SDARR_DS1_CSV")
   if (nzchar(local.copy) && file.exists(local.copy)) {
-    return(utils::read.csv(local.copy) %>%
+    return(utils::read.csv(local.copy) |>
       labelled::set_variable_labels(extensometer = "mm", force = "kN"))
   }
 
@@ -57,22 +53,22 @@ get_DS1.data <- function() {
   E3076_DS1_2018.rowwise <- readr::read_csv(Reference_Data_Set.file,
     col_names = FALSE,
     trim_ws = FALSE,
-    show_col_types = FALSE) %>%
+    show_col_types = FALSE) |>
     dplyr::mutate(rownum = dplyr::row_number())
 
   # find start of the data section
-  data.startIdx <- E3076_DS1_2018.rowwise %>%
-    dplyr::mutate(data.start = stringr::str_detect(.data$X1, stringr::coll("<Data>"))) %>%
-    dplyr::filter(data.start) %>% {
-      .$rownum %>% as.numeric()
-    }
+  data.startIdx <- E3076_DS1_2018.rowwise |>
+    dplyr::mutate(data.start = stringr::str_detect(.data$X1, stringr::coll("<Data>"))) |>
+    dplyr::filter(data.start) |>
+    dplyr::pull("rownum") |>
+    as.numeric()
 
   # find end of the data section
-  data.endIdx <- E3076_DS1_2018.rowwise %>%
-    dplyr::mutate(data.end = stringr::str_detect(.data$X1, stringr::coll("</Data>"))) %>%
-    dplyr::filter(data.end) %>% {
-      .$rownum %>% as.numeric()
-    }
+  data.endIdx <- E3076_DS1_2018.rowwise |>
+    dplyr::mutate(data.end = stringr::str_detect(.data$X1, stringr::coll("</Data>"))) |>
+    dplyr::filter(data.end) |>
+    dplyr::pull("rownum") |>
+    as.numeric()
 
   # read the names and units from test record
   E3076_DS1_2018.names <- readr::read_table(Reference_Data_Set.file,
@@ -85,10 +81,10 @@ get_DS1.data <- function() {
     col_names = FALSE,
     show_col_types = FALSE,
     skip = data.startIdx + 5,
-    n_max = data.endIdx - data.startIdx - 5) %>%
-    magrittr::set_names(E3076_DS1_2018.names %>% names()) %>%
-    labelled::set_variable_labels(.labels = E3076_DS1_2018.names) %>%
-    magrittr::set_attr("spec", NULL)
+    n_max = data.endIdx - data.startIdx - 5) |>
+    stats::setNames(names(E3076_DS1_2018.names)) |>
+    labelled::set_variable_labels(.labels = E3076_DS1_2018.names)
+  attr(E3076_DS1_2018.data, "spec") <- NULL
 
   # remove temporary files
   unlink(Reference_Data_Set.file)
@@ -104,62 +100,49 @@ E3076_DS1_2018 <- get_DS1.data()
 
 ```{r plot-Reference_Data_Set, echo=FALSE, message=FALSE, warning=FALSE, fig.height=4, fig.width=6}
 # plot of the data
-E3076_DS1_2018 %>% {
-  ggplot(data = ., aes(x = extensometer, y = force,
-                       color = "Reference Data Set\n(E3076_DS1_2018)")) +
-    # keep the order of the data, as the extensometer moves back at fracture
-    geom_path() +
-    theme_bw() +
-    labs(title = "Plot of the Reference Data Set", color = NULL,
-         x = "extensometer (in mm)",
-         y = "force (in kN)")
-} %>%
-  show_plot()
+record.plot <- ggplot(E3076_DS1_2018,
+                      aes(x = extensometer, y = force,
+                          color = "Reference Data Set\n(E3076_DS1_2018)")) +
+  # keep the order of the data, as the extensometer moves back at fracture
+  geom_path() +
+  theme_bw() +
+  labs(title = "Plot of the Reference Data Set", color = NULL,
+       x = "extensometer (in mm)",
+       y = "force (in kN)")
+show_plot(record.plot)
 ```
 
 # Validation of the Standard SDAR Algorithm (sdar) {#link_to_standard_sdar}
 
 ```{r sdar_check, fig.height=4, fig.width=6}
 # Run the algorithm, results are compared to ASTM E3076-18
-sdar_result <- E3076_DS1_2018 %>%
+sdar_result <- E3076_DS1_2018 |>
   sdar(extensometer, force,
     plot = FALSE, edition = "2018")
 ```
 
 ```{r sdar_check_plot, echo=FALSE, message=FALSE, warning=FALSE, fig.height=4, fig.width=6}
 # show the plot of the final fit
-sdar_result %>% {
-  # tap the environment of the crated plot function
-  plot.env <- rlang::fn_env(.$plots$final.fit)
+# (tap the environment of the crated plot function)
+plot.env <- rlang::fn_env(sdar_result$plots$final.fit)
+plot.data <- plot.env$plot.data
+plot.y.lowerBound <- plot.env$y.lowerBound
+plot.y.upperBound <- plot.env$y.upperBound
 
-  # get data and labels
-  plot.data <- plot.env$plot.data
-  plot.main <- plot.env$plot.main
-  plot.xlab <- plot.env$plot.xlab
-  plot.ylab <- plot.env$plot.ylab
-  y.data.max <- plot.data$y.data %>% max()
-  plot.y.lowerBound <- plot.env$y.lowerBound
-  plot.y.upperBound <- plot.env$y.upperBound
-
-  # create the ggplot2
-  plot.data %>% ggplot(aes(x = x.data,
-                           y = y.data,
-                           color = "Reference Data Set\n(E3076_DS1_2018)")) +
-    geom_path() +
-    geom_line(data = plot.data %>%
-                dplyr::filter(y.fit <= y.data.max),
-              aes(x = x.data, y = y.fit, 
-                  color = "fit (sdar)")) +
-    geom_hline(aes(color = "fit range",
-                   yintercept = plot.y.lowerBound),
-               linetype = "dashed", show.legend = TRUE) +
-    geom_hline(aes(color = "fit range",
-                   yintercept = plot.y.upperBound),
-               linetype = "dashed",show.legend = TRUE) +
-    theme_bw() +
-    labs(title = plot.main, x = plot.xlab, y = plot.ylab, color = NULL)
-} %>%
-  show_plot()
+# create the ggplot2
+fit.plot <- ggplot(plot.data, aes(x = x.data, y = y.data,
+                                  color = "Reference Data Set\n(E3076_DS1_2018)")) +
+  geom_path() +
+  geom_line(data = dplyr::filter(plot.data, y.fit <= max(y.data)),
+            aes(x = x.data, y = y.fit, color = "fit (sdar)")) +
+  geom_hline(aes(color = "fit range", yintercept = plot.y.lowerBound),
+             linetype = "dashed", show.legend = TRUE) +
+  geom_hline(aes(color = "fit range", yintercept = plot.y.upperBound),
+             linetype = "dashed", show.legend = TRUE) +
+  theme_bw() +
+  labs(title = plot.env$plot.main, x = plot.env$plot.xlab, y = plot.env$plot.ylab,
+       color = NULL)
+show_plot(fit.plot)
 ```
 
 Result of the SDAR algorithm: The final slope is `r round(as.numeric(sdar_result$sdar$finalSlope), 2)` kN/mm with a true intercept of `r round(as.numeric(sdar_result$sdar$trueIntercept), 5)` kN. The fit range is `r round(as.numeric(sdar_result$sdar$y.lowerBound), 3)` kN to `r round(as.numeric(sdar_result$sdar$y.upperBound), 3)` kN.
@@ -217,12 +200,12 @@ sdar_result.table <- tibble::tibble("Parameter/result" = c("Relative x-resolutio
                                                paste0(round(sdar_result$Fit_Quality_Metrics$Curvature$first_quartile$relative_residual_slope, 3)),
                                                paste0(round(sdar_result$Fit_Quality_Metrics$Curvature$fourth_quartile$relative_residual_slope, 3)),
                                                paste0(round(sdar_result$Fit_Quality_Metrics$Fit_range$relative_fit_range, 5)),
-                                               paste0(round(sdar_result$sdar$finalSlope %>% as.numeric(), 2)),
-                                               paste0(round(sdar_result$sdar$trueIntercept %>% as.numeric(), 5)),
-                                               paste0(round(sdar_result$sdar$y.lowerBound %>% as.numeric(), 3)),
-                                               paste0(round(sdar_result$sdar$y.upperBound %>% as.numeric(), 3))))
+                                               paste0(round(as.numeric(sdar_result$sdar$finalSlope), 2)),
+                                               paste0(round(as.numeric(sdar_result$sdar$trueIntercept), 5)),
+                                               paste0(round(as.numeric(sdar_result$sdar$y.lowerBound), 3)),
+                                               paste0(round(as.numeric(sdar_result$sdar$y.upperBound), 3))))
 
-sdar_result.table %>% 
+sdar_result.table |>
   show_table(align = c("l", "c", "c", "c"), escape = FALSE,
                   caption = "Table 1: Result comparison for the standard SDAR algorithm")
 ```
@@ -232,7 +215,7 @@ sdar_result.table %>%
 The current edition ASTM E3076-25 [[3](#references)] uses another metric for the digital resolution. It is given in bits: at least 11 bits are required, and the relative resolution is 11 divided by this value. This edition is used by default.
 
 ```{r sdar_2025}
-sdar_result.2025 <- E3076_DS1_2018 %>%
+sdar_result.2025 <- E3076_DS1_2018 |>
   sdar(extensometer, force, verbose = FALSE, plot = FALSE)
 
 sdar_report(sdar_result.2025, specimen = "File 01")
@@ -277,7 +260,7 @@ The relative resolution of `r round(resolution.2025$x$Relative_resolution, 3)` (
 
 ```{r sdar_downsample_check}
 # no random seed required, as the algorithm is deterministic
-downsample_result <- E3076_DS1_2018 %>%
+downsample_result <- E3076_DS1_2018 |>
   sdar_downsample(extensometer, force, plot = FALSE, n.grid = 50, edition = "2018")
 ```
 
@@ -302,8 +285,8 @@ summarize_result <- function(result) {
   ))
 }
 
-sdar_result.table %>%
-  dplyr::mutate("sdar_downsample" = summarize_result(downsample_result)) %>%
+sdar_result.table |>
+  dplyr::mutate("sdar_downsample" = summarize_result(downsample_result)) |>
   show_table(align = c("l", "c", "c", "c", "c"), escape = FALSE,
                   caption = "Table 2: Result comparison for the deterministic subsampling SDAR algorithm")
 ```
@@ -312,17 +295,15 @@ The fit range found by `sdar_downsample()` is `r if (identical(as.numeric(downsa
 
 # Speed and Accuracy at Higher Resolutions
 
-The Reference Data Set is rather short. To compare speed and accuracy at higher resolutions, the test record is upsampled by linear interpolation and noise is added. The standard deviation of the noise is the one of the residuals in the final fit of the Reference Data Set. Ten realizations of the noise are used for each of the resolutions. The result of `sdar()`, which evaluates all possible windows, is used as reference for `sdar_downsample()`. See [Speed Benchmarking the SDAR Algorithm](speed_improvment.html) for a description of both functions and a benchmark with larger test records.
+The Reference Data Set is rather short. To compare speed and accuracy at higher resolutions, the test record is upsampled by linear interpolation and noise is added. The standard deviation of the noise is the one of the residuals in the final fit of the Reference Data Set. Ten realizations of the noise are used for each of the resolutions. The result of `sdar()`, which evaluates all possible windows, is used as reference for `sdar_downsample()`. See [Speed Benchmarking the SDAR Algorithm](speed_improvement.html) for a description of both functions and a benchmark with larger test records.
 
 ```{r upsampled_reference, message=FALSE, warning=FALSE, echo=FALSE}
 # standard deviation of residuals in the final fit
-residual.sd <- E3076_DS1_2018 %>%
+fit.data <- E3076_DS1_2018 |>
   dplyr::filter(dplyr::between(extensometer,
     as.numeric(sdar_result$sdar$x.lowerBound),
-    as.numeric(sdar_result$sdar$x.upperBound))) %>%
-  lm(force ~ extensometer, data = .) %>%
-  residuals() %>%
-  sd()
+    as.numeric(sdar_result$sdar$x.upperBound)))
+residual.sd <- sd(residuals(lm(force ~ extensometer, data = fit.data)))
 
 # upsample over the index, limited to the part relevant for the algorithm
 # (maximum force has to be included)
@@ -356,13 +337,13 @@ invisible(lapply(c("sdar", "sdar_downsample"), evaluate, upsample(1)))
 upsampled <- lapply(c(2, 5, 10, 20), function(factor) {
   lapply(1:10, function(repetition) {
     data <- upsample(factor)
-    lapply(c("sdar", "sdar_downsample"), evaluate, data) %>%
-      purrr::list_rbind() %>%
+    lapply(c("sdar", "sdar_downsample"), evaluate, data) |>
+      purrr::list_rbind() |>
       dplyr::mutate("factor" = factor, "deviation" = (slope / slope[1] - 1) * 100)
-  }) %>% purrr::list_rbind()
-}) %>% purrr::list_rbind()
+  }) |> purrr::list_rbind()
+}) |> purrr::list_rbind()
 
-upsampled %>%
+upsampled |>
   dplyr::summarise(
     "Points in search range" = round(mean(points)),
     "Time (in s)" = sprintf("%.3f", mean(time)),
@@ -370,8 +351,8 @@ upsampled %>%
     "Max. deviation from sdar() (in %)" = sprintf("%.3f", max(abs(deviation))),
     "Identical to sdar()" = paste(sum(abs(deviation) < 1e-6), "of", dplyr::n()),
     .by = c("factor", "algorithm")
-  ) %>%
-  dplyr::rename("Resolution (multiple)" = "factor", "Function" = "algorithm") %>%
+  ) |>
+  dplyr::rename("Resolution (multiple)" = "factor", "Function" = "algorithm") |>
   show_table(align = c("c", "l", "c", "c", "c", "c", "c"),
                   caption = "Table 3: Speed and accuracy for the upsampled Reference Data Set (mean of 10 realizations)")
 ```
@@ -399,12 +380,12 @@ slopes <- lapply(names(materials), function(name) {
              "Input" = materials[[name]]$slope,
              "Engineering" = round(slope("engineering")),
              "True" = round(slope("true")))
-}) %>%
+}) |>
   purrr::list_rbind()
 ```
 
 ```{r true_stress_strain_table, message=FALSE, warning=FALSE, echo=FALSE}
-slopes %>%
+slopes |>
   show_table(caption = "Table 4: Young's modulus (in MPa) in terms of engineering and true values")
 ```
 
@@ -416,7 +397,7 @@ ASTM E3076 selects the window with the lowest normalized residual. For noisy dat
 
 ```{r smoothing, message=FALSE, warning=FALSE, echo=FALSE}
 set.seed(50041180)
-smoothing <- expand.grid(repetition = 1:40, noise = c(2, 4, 5, 6), enob = c(13, 14, 15)) %>%
+smoothing <- expand.grid(repetition = 1:40, noise = c(2, 4, 5, 6), enob = c(13, 14, 15)) |>
   purrr::pmap(\(repetition, noise, enob) {
     data <- synthesize_test_data(
       slope = 69000, yield.y = 160, ultimate.y = 215, ultimate.x = 0.08,
@@ -432,10 +413,10 @@ smoothing <- expand.grid(repetition = 1:40, noise = c(2, 4, 5, 6), enob = c(13, 
         "smooth" = as.numeric(result$sdar$smooth), "auto" = smooth == "auto",
         "deviation" = (as.numeric(result$sdar$finalSlope) / 69000 - 1) * 100
       )
-    }) %>% purrr::list_rbind()
-  }) %>% purrr::list_rbind()
+    }) |> purrr::list_rbind()
+  }) |> purrr::list_rbind()
 
-smoothing %>%
+smoothing |>
   dplyr::summarise(
     "Points in search range" = round(median(points[!auto])),
     "Relative y-noise" = sprintf("%.2f", median(noise[!auto])),
@@ -445,8 +426,8 @@ smoothing %>%
     "RMSE, smooth = 0 (in %)" = sprintf("%.2f", sqrt(mean(deviation[!auto]^2))),
     "RMSE, smooth = \"auto\" (in %)" = sprintf("%.2f", sqrt(mean(deviation[auto]^2))),
     .by = c("enob", "bits")
-  ) %>%
-  dplyr::select(-c("enob", "bits")) %>%
+  ) |>
+  dplyr::select(-c("enob", "bits")) |>
   show_table(align = "c", caption = "Table 5: Error of the slope with and without smoothing (synthetic data with a slope of 69 GPa, 40 test records each)")
 ```
 

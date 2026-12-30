@@ -115,8 +115,19 @@ test_that("only known editions are accepted", {
   expect_equal(result$sdar$settings$edition, "2018")
 })
 
-test_that("sdar_lazy() refers to its replacement", {
-  expect_error(sdar_lazy(aluminium(), strain, stress), "sdar_downsample", class = "defunctError")
+test_that("the plot functions do not need any packages except graphics", {
+  result <- quiet(fit_ramberg_osgood(aluminium(), strain, stress, plot = FALSE))
+  plots <- c(result$plots, result$sdar$plots)
+  expect_length(plots, 9)
+  for (plot.fun in plots) {
+    used <- all.names(body(plot.fun))
+    expect_true(all(used[which(used %in% c("::", ":::")) + 1] == "graphics"))
+    # everything else is either in the environment of the function or part of base R
+    expect_identical(parent.env(environment(plot.fun)), baseenv())
+  }
+})
+
+test_that("unknown parameters give a warning", {
   expect_warning(
     suppressMessages(sdar(aluminium(), strain, stress, plot = FALSE, enforce_subsampling = TRUE)),
     "Unknown parameters"

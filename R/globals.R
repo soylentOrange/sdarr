@@ -1,6 +1,5 @@
 utils::globalVariables(c(
   # pseudo-global variables for piping and tidyverse
-  ".",
   ".data",
 
   # pseudo-global variables for crated functions

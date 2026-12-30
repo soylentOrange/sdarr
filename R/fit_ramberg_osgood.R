@@ -182,8 +182,8 @@ fit_ramberg_osgood <- function(data, x, y,
   )
 
   # use data between the linear region and the maximum only, get deformation
-  record <- input$prepared_data %>%
-    utils::head(which.max(.$y.data)) %>%
+  record <- input$prepared_data |>
+    utils::head(which.max(input$prepared_data$y.data)) |>
     dplyr::mutate("x.plastic" = .data$x.data - (.data$y.data - intercept) / slope)
 
   # conventional offset method: first intersection with the shifted elastic line
@@ -239,7 +239,7 @@ fit_ramberg_osgood <- function(data, x, y,
     "Num.Obs.fit" = nrow(used),
     "Num.Obs.exponent" = nrow(used.exponent),
     "definition" = definition.fit
-  ) %>%
+  ) |>
     set_units(.labels = list(
       "yield.y" = input$otr.info$y$unit,
       "slope" = get_unit(sdar.result$sdar$finalSlope),
@@ -309,11 +309,11 @@ check_interval <- function(interval, name) {
 #'
 #' @noRd
 plastic_range <- function(record, y.lowerBound, offset, interval) {
-  record %>%
-    dplyr::filter(.data$y.data > max(y.lowerBound, 0)) %>%
-    dplyr::filter(.data$x.plastic > interval[1] * offset) %>%
-    dplyr::filter(.data$x.plastic <= interval[2] * offset) %>%
-    dplyr::mutate("x.log" = log(.data$x.plastic / offset)) %>%
+  record |>
+    dplyr::filter(.data$y.data > max(y.lowerBound, 0)) |>
+    dplyr::filter(.data$x.plastic > interval[1] * offset) |>
+    dplyr::filter(.data$x.plastic <= interval[2] * offset) |>
+    dplyr::mutate("x.log" = log(.data$x.plastic / offset)) |>
     dplyr::mutate("y.log" = log(.data$y.data))
 }
 
