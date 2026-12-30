@@ -100,14 +100,22 @@ error is given for the edition of 2018.
 
 The algorithm itself does not depend on the definition of the data, but the
 resulting slope does (see \code{\link[=engineering_to_true]{engineering_to_true()}}). By default, data is used
-as is. Set \code{definition.data} to the definition of your data to have it
-reported in the results. Set \code{definition.fit} to have the data converted
-before the analysis, e.g. use \code{definition.data = "engineering"} and
-\code{definition.fit = "true"} to get a Young's modulus for finite element
-analysis from a tensile test. Data beyond the maximum engineering stress is
+as is, i.e. engineering values are analyzed as engineering values and true
+values as true values. Set \code{definition.data} to the definition of your data to
+have it reported in the results. Set \code{definition.fit} as well to have the data
+converted before the analysis. Data beyond the maximum engineering stress is
 removed before a conversion.
 
-Do not use the conversion for force-displacement data and bending tests.
+Use engineering values to report the results of a tensile test. For metals,
+Young's modulus in true values typically differs by less than 0.5\%. The
+linear region of very soft metals might not be found in true values, as the
+curve can be nearly straight for a long range after yielding. The quality
+checks do not pass in this case.
+
+Force-displacement data and bending tests can be analyzed as well, but only as
+is: the conversion between engineering and true values requires a homogeneous,
+uniaxial stress, i.e. stress and strain from a tensile test. Do not set
+\code{definition.data} and \code{definition.fit} in this case.
 }
 
 \section{Smoothing}{

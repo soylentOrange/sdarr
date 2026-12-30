@@ -44,7 +44,7 @@ There is no \code{"regression"} when the yield point is only available by the of
 method.
 }
 \examples{
-\dontshow{if (requireNamespace("ggplot2", quietly = TRUE)) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
+\dontshow{if (requireNamespace("ggplot2", quietly = TRUE)) withAutoprint(\{ # examplesIf}
 library(ggplot2)
 
 # Synthesize a test record resembling EN AW-6060-T66

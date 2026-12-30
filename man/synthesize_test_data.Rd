@@ -104,7 +104,7 @@ n of the Ramberg-Osgood equation are calculated from the yield strength
 (e.g. the point of ultimate stress) as proposed by Hill.
 }
 \note{
-As random values are drawn, set a \code{\link[base:Random]{random seed}} beforehand
+As random values are drawn, set a \code{\link[base:RNG]{random seed}} beforehand
 to get reproducible results.
 }
 \section{Measurement model}{

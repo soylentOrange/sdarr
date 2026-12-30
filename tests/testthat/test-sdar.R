@@ -65,7 +65,7 @@ test_that("plots and labels are available", {
   data <- aluminium(x.unit = "mm/mm")
   result <- quiet(sdar(data, strain, stress, plot = FALSE))
   expect_named(result$plots, c("final.fit", "otr", "tangency", "normalized", "hist.x", "hist.y", "residuals"))
-  expect_equal(labelled::var_label(result$sdar$finalSlope), "MPa/mm/mm")
+  expect_equal(attr(result$sdar$finalSlope, "label"), "MPa/mm/mm")
   grDevices::pdf(NULL)
   on.exit(grDevices::dev.off())
   for (plot.fun in result$plots) expect_no_error(plot.fun())

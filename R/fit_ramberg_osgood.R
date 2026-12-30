@@ -56,6 +56,29 @@
 #'
 #' @inheritSection sdar Engineering vs. true stress and strain
 #'
+#' @section Material model for finite element analysis:
+#'   Finite element software typically requires a material model in true stress and
+#'   strain. Fit engineering values and convert the fitted curve afterwards:
+#'   1. Fit the Ramberg-Osgood equation to engineering values. Data is fitted as is
+#'      by default. If the data is given in true values, set
+#'      `definition.data = "true"` and `definition.fit = "engineering"` to have it
+#'      converted before the fit.
+#'   2. Calculate points of the fitted curve and convert them by
+#'      [engineering_to_true()], see the examples.
+#'
+#'   Do not use yield point and exponent from engineering values as parameters of
+#'   the curve in true values. A curve with a constant exponent \eqn{n} in
+#'   engineering values does not have a constant exponent in true values: its
+#'   reciprocal is approx. \eqn{1/n} plus the plastic strain.
+#'
+#'   True values can be fitted directly as well (`definition.fit = "true"`). The
+#'   resulting curve is nearly the same in the vicinity of the yield point, but
+#'   differs at larger strains. The linear region of very soft metals might not be
+#'   found in true values.
+#'
+#'   See `vignette("material_parameters", package = "sdarr")` for creating the input
+#'   for finite element software.
+#'
 #' @references Hill, H. N. (1944). Determination of stress-strain relations from
 #'   "offset" yield strength values. Technical Note No. 927, National Advisory
 #'   Committee For Aeronautics, Washington DC.
@@ -115,6 +138,11 @@
 #'
 #' # predict strain from stress
 #' result$fun(c(50, 160, 200))
+#'
+#' # points of the curve in true stress and strain for finite element analysis,
+#' # fun(0) is the strain at zero stress, e.g. caused by a preload
+#' stress <- c(50, 100, 150, 160, 180, 200)
+#' engineering_to_true(result$fun(stress) - result$fun(0), stress)
 #'
 #' # use a wider range for the exponent only
 #' fit_ramberg_osgood(Al_6060_T66, strain, stress,

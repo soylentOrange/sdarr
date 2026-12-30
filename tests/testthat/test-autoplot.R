@@ -75,6 +75,7 @@ test_that("autoplot() handles results without an exponent", {
 })
 
 test_that("autoplot() keeps the order of the test record", {
+  skip_if_not_installed("ggplot2")
   data <- synthesize_test_data(
     slope = 69000, yield.y = 160, ultimate.y = 215, ultimate.x = 0.08, enob.x = 12
   )

@@ -46,8 +46,8 @@ test_that("bending test with preload and noise can be recovered", {
   expect_equal(result$intercept, 5, tolerance = 0.05)
   expect_equal(result$yield.y, 131, tolerance = 0.005)
   expect_equal(result$exponent, 10.6, tolerance = 0.05)
-  expect_equal(labelled::var_label(full$ramberg_osgood$yield.y), "N")
-  expect_equal(labelled::var_label(full$ramberg_osgood$slope), "N/mm")
+  expect_equal(attr(full$ramberg_osgood$yield.y, "label"), "N")
+  expect_equal(attr(full$ramberg_osgood$slope, "label"), "N/mm")
 })
 
 test_that("fitted function is the inverse of the data", {
@@ -224,4 +224,19 @@ test_that("arguments of the generator are checked", {
   expect_error(synthesize_ramberg_osgood(69000, exponent = 12, ultimate.x = 0.08), "yield.y or K")
   expect_error(synthesize_ramberg_osgood(69000, 160, 0.5, 0.08), "exponent")
   expect_error(synthesize_ramberg_osgood(69000, 160, 12, 0.08, enob = 3), "Unknown")
+})
+
+test_that("true values can be converted to engineering values before the fit", {
+  data <- synthesize_ramberg_osgood(
+    slope = 69000, yield.y = 160, exponent = 12.35, ultimate.x = 0.08
+  )
+  true <- engineering_to_true(data$strain, data$stress)
+  fit <- function(data, ...) {
+    result <- quiet(fit_ramberg_osgood(data, strain, stress, plot = FALSE, ...))
+    vapply(result$ramberg_osgood[c("slope", "yield.y", "exponent")], as.numeric, 0)
+  }
+  engineering <- fit(data)
+  expect_equal(fit(true, definition.data = "true", definition.fit = "engineering"), engineering)
+  # the exponent is lower in true values, data is used as is by default
+  expect_equal(1 / fit(true)[["exponent"]], 1 / engineering[["exponent"]] + 0.002, tolerance = 0.01)
 })

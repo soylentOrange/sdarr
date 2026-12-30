@@ -70,7 +70,7 @@ span as given in ASTM F382 for four-point bending. Definitions of stress and
 strain do not apply.
 }
 \note{
-As random values are drawn, set a \code{\link[base:Random]{random seed}} beforehand
+As random values are drawn, set a \code{\link[base:RNG]{random seed}} beforehand
 to get reproducible results.
 }
 \section{Measurement model}{
