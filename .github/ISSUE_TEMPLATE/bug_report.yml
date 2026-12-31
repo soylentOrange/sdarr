@@ -1,0 +1,40 @@
+name: Bug report
+description: Report an error or an unexpected result
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Issues are public. Please do not upload confidential test data or reference data of ASTM, which is protected by copyright. A synthetic test record created by `synthesize_test_data()` often shows the same problem.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happened, and what did you expect?
+      description: Please mention the type of test, e.g. tensile or bending test, if it matters.
+    validations:
+      required: true
+  - type: textarea
+    id: code
+    attributes:
+      label: Code
+      description: The smallest example that shows the problem, including the data or the code creating it.
+      placeholder: |
+        library(sdarr)
+        data <- synthesize_test_data(slope = 69000, yield.y = 160, ultimate.y = 215, ultimate.x = 0.08)
+        result <- sdar(data, strain, stress)
+      render: r
+    validations:
+      required: true
+  - type: textarea
+    id: report
+    attributes:
+      label: Report, warnings, and error messages
+      description: Output of `sdar_report(result)` if there is a result, otherwise the error message.
+      render: text
+  - type: textarea
+    id: version
+    attributes:
+      label: Version
+      description: Output of `packageVersion("sdarr")` and `R.version.string`, and your operating system.
+    validations:
+      required: true

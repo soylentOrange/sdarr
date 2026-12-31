@@ -126,7 +126,7 @@ sdar_report(Al_6060_T66.result, specimen = "EN AW-6060-T66 (synthetic)", lab = "
 #> Slope Determination in the Linear Region of a Test Record (ASTM E3076-25)
 #> 
 #> Lab:      My Lab
-#> Date:     2026-12-30
+#> Date:     2026-12-31
 #> Specimen: EN AW-6060-T66 (synthetic)
 #> 
 #> Digital Resolution
@@ -157,7 +157,7 @@ sdar_report(Al_6060_T66.result, specimen = "EN AW-6060-T66 (synthetic)", lab = "
 #> * Procedure according to ASTM E3076-25.
 #> * The offset point is 15% of the maximum y-value above the first point
 #>   exceeding 5%.
-#> * Analyzed with R package sdarr, version 0.10.2.9000.
+#> * Analyzed with R package sdarr, version 0.11.0.
 ```
 
 ### Yield point and Ramberg-Osgood fitting
@@ -293,10 +293,9 @@ Please cite sdarr when you use it for a publication:
 > <https://doi.org/10.5281/zenodo.25650815>
 
 This DOI represents all versions and resolves to the latest one. Every
-version also has its own DOI. Use it to refer to the version used for an
-analysis,
-e.g. [10.5281/zenodo.25700470](https://doi.org/10.5281/zenodo.25700470)
-for version 0.10.2.
+version also has its own DOI, which is listed under *Versions* on the
+page at Zenodo. Please use it to refer to the version used for an
+analysis.
 
 ## Acknowledgements
 

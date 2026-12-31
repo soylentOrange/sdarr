@@ -1,4 +1,4 @@
-# sdarr (development version)
+# sdarr 0.11.0
 
 ## Breaking changes
 
@@ -29,6 +29,8 @@
 * The vignette on material parameters covers Ansys, Abaqus, CalculiX, code_aster, and Autodesk
   Inventor Nastran. The input was checked by simulating a tensile and a compression test
   (except for Abaqus).
+* Clarified in the documentation when to use engineering and true values, and how to get a
+  material model in true stress and strain from a Ramberg-Osgood fit.
 * Unified the spelling in the documentation and in messages. The results are not affected.
 
 # sdarr 0.10.2
