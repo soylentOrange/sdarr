@@ -47,7 +47,7 @@ window_residuals <- function(sums, start, end) {
     s.xy <- sums$xy[upper] - sums$xy[start] - s.x * s.y / n
     residual <- 1 - s.xy^2 / (s.xx * s.yy)
   } else {
-    # The residuals of a regression do not change, when a straight line is
+    # The residuals of a regression do not change when a straight line is
     # subtracted beforehand. This avoids the difference of almost equal numbers.
     s.d <- sums$d[upper] - sums$d[start]
     s.dd <- sums$dd[upper] - sums$dd[start] - s.d^2 / n
@@ -57,7 +57,7 @@ window_residuals <- function(sums, start, end) {
     residual[residual < 1e-28] <- 0
   }
 
-  # windows without any variation in x or y (e.g. when holding a preload) can not
+  # windows without any variation in x or y (e.g. when holding a preload) cannot
   # be fitted: sums of squares are within the round-off of the cumulated sums
   last <- length(sums$xx)
   residual[s.xx <= 1e-12 * sums$xx[last] | s.yy <= 1e-12 * sums$yy[last]] <- Inf
@@ -84,7 +84,7 @@ minimum_window <- function(samples, Nmin_factor = 0.2) {
 #' good. In this case, the search is repeated with the deviations from the line
 #' found by the first search.
 #'
-#' @param n.grid number of limits for sub-sampling, NULL for searching all windows
+#' @param n.grid number of limits for subsampling, NULL for searching all windows
 #'
 #' @returns a data.frame with start, end, and residual of the best window
 #' @noRd
@@ -193,7 +193,7 @@ search_windows.exact <- function(x, y, Nmin, line = NULL) {
 #' Search windows on a deterministic grid and refine
 #'
 #' @description
-#' Only the limits of the windows are sub-sampled (equidistant in index), while
+#' Only the limits of the windows are subsampled (equidistant in index), while
 #' each of the regressions uses all points within its window. The best windows
 #' on the grid are refined to the full resolution of the data.
 #'
@@ -222,7 +222,8 @@ search_windows.grid <- function(x, y, Nmin, n.grid = 200, candidates = 5,
     selected <- rbind(selected, windows[1, ])
     windows <- windows[
       abs(windows$start - windows$start[1]) > stride |
-        abs(windows$end - windows$end[1]) > stride, ]
+        abs(windows$end - windows$end[1]) > stride,
+    ]
   }
 
   # refine each of the candidates to single points

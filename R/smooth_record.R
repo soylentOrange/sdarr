@@ -28,9 +28,9 @@ smooth_record <- function(prepared_data, window) {
 #' Check the number of points for smoothing
 #'
 #' @description
-#' For "auto", 2.5 % of the number of points in the search range are used. In
-#' simulations with noisy data, the error of the slope was lowest for 2 % to 3 %,
-#' and might exceed the error without smoothing for more than approx. 8 %.
+#' For "auto", 2.5% of the number of points in the search range are used. In
+#' simulations with noisy data, the error of the slope was lowest for 2% to 3%,
+#' and might exceed the error without smoothing for more than approx. 8%.
 #'
 #' @returns number of points
 #' @noRd
@@ -57,7 +57,7 @@ check_smooth <- function(smooth, prepared_data, edition = "2018") {
     stop("smooth exceeds the number of points in the test record.", call. = FALSE)
   }
   if (smooth > 0.05 * search_range_size(prepared_data, edition)) {
-    warning("smooth exceeds 5 % of the points in the search range. ",
+    warning("smooth exceeds 5% of the points in the search range. ",
       "This might increase the error of the slope, consider using 'auto'.",
       call. = FALSE
     )

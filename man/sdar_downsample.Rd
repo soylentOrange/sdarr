@@ -2,7 +2,7 @@
 % Please edit documentation in R/sdarr_downsample.R
 \name{sdar_downsample}
 \alias{sdar_downsample}
-\title{Deterministic Sub-Sampling Variant of the SDAR-Algorithm}
+\title{Deterministic Subsampling Variant of the SDAR Algorithm}
 \usage{
 sdar_downsample(
   data,
@@ -55,12 +55,12 @@ or \code{"2018"} (ASTM E3076-18).}
 }
 \value{
 A list containing a data.frame with the results of the final fit,
-lists with the quality- and fit-metrics, a list containing the crated
-plot-functions, and a list with the settings.
+lists with the quality and fit metrics, a list containing the crated
+plot functions, and a list with the settings.
 }
 \description{
-Run a deterministic sub-sampling modification of the SDAR
-algorithm as standardized in "ASTM E3076". The variant is intended for
+Run a deterministic subsampling modification of the SDAR
+algorithm as standardized in ASTM E3076. The variant is intended for
 very large test records (i.e. several thousand points in the search range).
 As no random values are used, results are reproducible.
 }
@@ -68,7 +68,7 @@ As no random values are used, results are reproducible.
 Instead of evaluating all possible windows within the search range,
 only windows with limits on an equidistant grid of \code{n.grid} points are
 evaluated in a first step. The best of these windows are then refined to
-single data points. Only the limits of the windows are sub-sampled: each of
+single data points. Only the limits of the windows are subsampled: each of
 the linear regressions uses all points within its window. Hence, there is
 neither a loss of information nor aliasing of periodic noise as there would
 be when thinning out the data.
@@ -76,7 +76,7 @@ be when thinning out the data.
 All other steps of the algorithm, i.e. truncation, normalization, and quality
 metrics, are identical to \code{\link[=sdar]{sdar()}} and use all of the data.
 
-Results are identical to \code{\link[=sdar]{sdar()}}, when the optimum window is found. This is
+Results are identical to \code{\link[=sdar]{sdar()}} when the optimum window is found. This is
 not guaranteed: for noisy data there might be several, almost equally good
 windows. If the search range has no more than \code{n.grid} points, all windows
 are evaluated.
@@ -91,7 +91,7 @@ procedure. The editions differ in:
 with at least 11 bits required for the edition of 2025. The relative
 resolution is 11 divided by this value. The result is limited to 12 bits.
 \item test records without a knee, e.g. of brittle materials (6.6.1): the edition of
-2025 gives a result, when the linear region extends to the maximum of y. An
+2025 gives a result when the linear region extends to the maximum of y. An
 error is given for the edition of 2018.
 }
 }
@@ -100,14 +100,22 @@ error is given for the edition of 2018.
 
 The algorithm itself does not depend on the definition of the data, but the
 resulting slope does (see \code{\link[=engineering_to_true]{engineering_to_true()}}). By default, data is used
-as is. Set \code{definition.data} to the definition of your data to have it
-reported in the results. Set \code{definition.fit} to have the data converted
-before the analysis, e.g. use \code{definition.data = "engineering"} and
-\code{definition.fit = "true"} to get a Young's modulus for finite element
-analysis from a tensile test. Data beyond the maximum engineering stress is
+as is, i.e. engineering values are analyzed as engineering values and true
+values as true values. Set \code{definition.data} to the definition of your data to
+have it reported in the results. Set \code{definition.fit} as well to have the data
+converted before the analysis. Data beyond the maximum engineering stress is
 removed before a conversion.
 
-Do not use the conversion for force-displacement data and bending tests.
+Use engineering values to report the results of a tensile test. For metals,
+Young's modulus in true values typically differs by less than 0.5\%. The
+linear region of very soft metals might not be found in true values, as the
+curve can be nearly straight for a long range after yielding. The quality
+checks do not pass in this case.
+
+Force-displacement data and bending tests can be analyzed as well, but only as
+is: the conversion between engineering and true values requires a homogeneous,
+uniaxial stress, i.e. stress and strain from a tensile test. Do not set
+\code{definition.data} and \code{definition.fit} in this case.
 }
 
 \section{Smoothing}{
@@ -119,9 +127,16 @@ linear regression and all quality metrics always use the original data. The
 number of points used for smoothing is given in the results. Note that
 smoothing is not part of ASTM E3076.
 
-The number of points should be 2 \% to 3 \% of the points in the search range,
+The number of points should be 2\% to 3\% of the points in the search range,
 which is used for \code{smooth = "auto"}. Smoothing over too many points increases
 the error of the slope.
+
+Smoothing is worthwhile for a relative y-noise above approx. 0.3, see the data
+quality metrics. The error of the slope is small anyway with less noise. It
+might also help if the fit range is found beyond the yield point, which gives a
+warning. This might happen if the linear region ends abruptly, e.g. at an upper
+yield point. If the linear region has too few points, repeat the test with a
+higher sampling rate instead.
 }
 
 \examples{
@@ -141,8 +156,8 @@ result <- sdar_downsample(Al_6060_T66, strain, stress)
 }
 \references{
 Lucon, E. (2019). Use and validation of the slope determination
-by the analysis of residuals (SDAR) algorithm (NIST TN 2050; p. NIST TN
-2050). National Institute of Standards and Technology.
+by the analysis of residuals (SDAR) algorithm (NIST Technical Note 2050).
+National Institute of Standards and Technology.
 \doi{10.6028/NIST.TN.2050}
 
 Standard Practice for Determination of the Slope in the Linear
@@ -153,8 +168,8 @@ Region of a Test Record (ASTM E3076-18). (2018). \doi{10.1520/E3076-18}
 
 Graham, S., & Adler, M. (2011). Determining the Slope and Quality
 of Fit for the Linear Part of a Test Record. Journal of Testing and
-Evaluation - J TEST EVAL, 39. \doi{10.1520/JTE103038}
+Evaluation, 39(2), 260-268. \doi{10.1520/JTE103038}
 }
 \seealso{
-\code{\link[=sdar]{sdar()}} for the standard SDAR-algorithm.
+\code{\link[=sdar]{sdar()}} for the standard SDAR algorithm.
 }

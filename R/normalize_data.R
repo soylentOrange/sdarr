@@ -1,4 +1,4 @@
-#' 1st step of SDAR-algorithm: offset, truncation, and normalization
+#' 1st step of SDAR algorithm: offset, truncation, and normalization
 #' actual implementation of normalization
 #' @noRd
 normalize_data.execute <- function(data, otr.info = NULL,
@@ -10,8 +10,8 @@ normalize_data.execute <- function(data, otr.info = NULL,
   shift <- list("x.shift" = data$x.data[1], "y.shift" = data$y.data[1])
 
   # Shift data (6.2.1)
-  data.offset <- data %>%
-    dplyr::mutate("x.data" = .data$x.data - shift$x.shift) %>%
+  data.offset <- data |>
+    dplyr::mutate("x.data" = .data$x.data - shift$x.shift) |>
     dplyr::mutate("y.data" = .data$y.data - shift$y.shift)
 
   # find the tangency point, if not given
@@ -45,20 +45,16 @@ normalize_data.execute <- function(data, otr.info = NULL,
 
   if (return_data.normalized) {
     # truncate all data beyond the tangency point and normalize (6.3)
-    data.normalized <- data.offset %>%
-      utils::head(idx.tangency) %>%
-      dplyr::mutate(x.normalized = .data$x.data / x.tangent) %>%
-      dplyr::mutate(y.normalized = .data$y.data / y.tangent) %>%
+    data.normalized <- data.offset |>
+      utils::head(idx.tangency) |>
+      dplyr::mutate(x.normalized = .data$x.data / x.tangent) |>
+      dplyr::mutate(y.normalized = .data$y.data / y.tangent) |>
       dplyr::select(-c("x.data", "y.data"))
 
-    # return results with data
-    results %>%
-      append(list("data.normalized" = data.normalized)) %>%
-      return()
-  } else {
-    # return bare results
-    return(results)
+    results$data.normalized <- data.normalized
   }
+
+  results
 }
 
 #' Find the offset point (chapters 6.2.2 and 6.2.3 in ASTM E3076)
@@ -68,7 +64,7 @@ normalize_data.execute <- function(data, otr.info = NULL,
 #' @returns a list with x and y of the offset point (in shifted data)
 #' @noRd
 find_offset_point <- function(x.data, y.data, raise_offset_times = 0) {
-  # find first point exceeding 5 % of the maximum (6.2.2)
+  # find first point exceeding 5% of the maximum (6.2.2)
   y.max <- max(y.data)
   idx.offset <- which(y.data > 0.05 * y.max)[1]
 
@@ -84,7 +80,7 @@ find_offset_point <- function(x.data, y.data, raise_offset_times = 0) {
 #' @description
 #' The method assumes a linear region early in the test record (chapter 1.1 in ASTM E3076).
 #' A negative slope is found for negative x-values or when the data are in reversed order.
-#' Only the points between 10 % and 30 % of the maximum are used, and only up to the
+#' Only the points between 10% and 30% of the maximum are used, and only up to the
 #' maximum, as unloading or failure might follow.
 #'
 #' @param x.data,y.data shifted data
@@ -127,10 +123,14 @@ find_tangency_point <- function(x.data, y.data, raise_offset_times = 0,
   y.offset <- offset$y
 
   if (y.offset >= y.max) {
-    stop("Data is unfit for processing: no optimum fit region was found ",
-      "below the last point in the truncated test record.",
-      call. = FALSE
-    )
+    # sdar_execute() adds a hint on smoothing to this error
+    stop(errorCondition(
+      paste(
+        "Data is unfit for processing: no optimum fit region was found",
+        "below the last point in the truncated test record."
+      ),
+      class = "sdarr_no_fit_region"
+    ))
   }
 
   # find tangency point: line to the offset point has the largest slope (6.2.4)
@@ -153,7 +153,7 @@ find_tangency_point <- function(x.data, y.data, raise_offset_times = 0,
   idx.tangency
 }
 
-#' 1st step of SDAR-algorithm: offset, truncation, and normalization
+#' 1st step of SDAR algorithm: offset, truncation, and normalization
 #' @noRd
 normalize_data <- function(data,
                            otr.info = NULL,
@@ -220,8 +220,8 @@ normalize_data <- function(data,
     plot.otr <- carrier::crate(
       function(value) {
         plot(
-          x = unlist(plot.data$x.data, TRUE, FALSE),
-          y = unlist(plot.data$y.data, TRUE, FALSE),
+          x = plot.data$x.data,
+          y = plot.data$y.data,
           type = "l",
           col = "red",
           lwd = 1.25,
@@ -231,8 +231,8 @@ normalize_data <- function(data,
         )
       },
       plot.data = data.frame(
-        "x.data" = data$x.data %>% unlist(TRUE, FALSE),
-        "y.data" = data$y.data %>% unlist(TRUE, FALSE)
+        "x.data" = data$x.data,
+        "y.data" = data$y.data
       ),
       plot.x = "x.data",
       plot.y = "y.data",
@@ -276,7 +276,8 @@ normalize_data <- function(data,
       },
       # show some data beyond the tangency point
       plot.data = data.frame("x.data" = data$x.data, "y.data" = data$y.data)[
-        data$x.data <= shift$x.shift + 1.25 * tangency.point$x.tangent, ],
+        data$x.data <= shift$x.shift + 1.25 * tangency.point$x.tangent,
+      ],
       plot.x = "x.data",
       plot.y = "y.data",
       plot.xlab = x.lab,
@@ -297,8 +298,8 @@ normalize_data <- function(data,
     plot.normalized <- carrier::crate(
       function(value) {
         plot(
-          x = unlist(plot.data$x.normalized, TRUE, FALSE),
-          y = unlist(plot.data$y.normalized, TRUE, FALSE),
+          x = plot.data$x.normalized,
+          y = plot.data$y.normalized,
           type = "l",
           col = "red",
           lwd = 1.25,
@@ -308,8 +309,8 @@ normalize_data <- function(data,
         )
       },
       plot.data = data.frame(
-        "x.normalized" = normalized_data$data.normalized$x.normalized %>% unlist(TRUE, FALSE),
-        "y.normalized" = normalized_data$data.normalized$y.normalized %>% unlist(TRUE, FALSE)
+        "x.normalized" = normalized_data$data.normalized$x.normalized,
+        "y.normalized" = normalized_data$data.normalized$y.normalized
       ),
       plot.x = "x.normalized",
       plot.y = "y.normalized",
@@ -328,13 +329,11 @@ normalize_data <- function(data,
   results <- normalized_data
 
   if (plotFun) {
-    results <- results %>% append(list(
-      "plots" = list(
-        "plot.otr" = plot.otr,
-        "plot.tangency" = plot.tangency,
-        "plot.normalized" = plot.normalized
-      )
-    ))
+    results$plots <- list(
+      "plot.otr" = plot.otr,
+      "plot.tangency" = plot.tangency,
+      "plot.normalized" = plot.normalized
+    )
   }
 
   # return results

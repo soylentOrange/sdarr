@@ -65,7 +65,7 @@ test_that("plots and labels are available", {
   data <- aluminium(x.unit = "mm/mm")
   result <- quiet(sdar(data, strain, stress, plot = FALSE))
   expect_named(result$plots, c("final.fit", "otr", "tangency", "normalized", "hist.x", "hist.y", "residuals"))
-  expect_equal(labelled::var_label(result$sdar$finalSlope), "MPa/mm/mm")
+  expect_equal(attr(result$sdar$finalSlope, "label"), "MPa/mm/mm")
   grDevices::pdf(NULL)
   on.exit(grDevices::dev.off())
   for (plot.fun in result$plots) expect_no_error(plot.fun())
@@ -115,8 +115,70 @@ test_that("only known editions are accepted", {
   expect_equal(result$sdar$settings$edition, "2018")
 })
 
-test_that("sdar_lazy() refers to its replacement", {
-  expect_error(sdar_lazy(aluminium(), strain, stress), "sdar_downsample", class = "defunctError")
+test_that("a fit range beyond a sudden yield point gives a warning", {
+  data <- sudden_yield(1)
+  messages <- testthat::capture_warnings(
+    result <- sdar(data, strain, stress, verbose = FALSE, plot = FALSE)
+  )
+  expect_match(messages, "beyond the yield point.*smooth = \"auto\" might help \\(not part of", all = FALSE)
+  expect_lt(as.numeric(result$sdar$finalSlope), 10000)
+  expect_false(as.logical(result$sdar$passed.check))
+  expect_true(result$settings$beyond_yield)
+  expect_match(format(sdar_report(result)), "is beyond the yield", all = FALSE)
+
+  # smoothing solves the problem as given in the message
+  messages <- testthat::capture_warnings(
+    result <- sdar(data, strain, stress, verbose = FALSE, plot = FALSE, smooth = "auto")
+  )
+  expect_false(any(grepl("beyond the yield point", messages)))
+  expect_equal(as.numeric(result$sdar$finalSlope), 200000, tolerance = 0.002)
+  expect_false(result$settings$beyond_yield)
+  expect_no_match(format(sdar_report(result)), "is beyond the yield")
+})
+
+test_that("too few points in the linear region give a warning", {
+  data <- synthesize_test_data(
+    slope = 69000, yield.y = 40, ultimate.y = 90, ultimate.x = 0.2, n.points = 400
+  )
+  messages <- testthat::capture_warnings(
+    result <- sdar(data, strain, stress, verbose = FALSE, plot = FALSE, smooth = "auto")
+  )
+  expect_match(messages, "the linear region has too few points or ends abruptly", all = FALSE)
+  expect_true(result$settings$beyond_yield)
+  # no warning for a sufficient number of points
+  result <- quiet(sdar_downsample(
+    synthesize_test_data(
+      slope = 69000, yield.y = 40, ultimate.y = 90, ultimate.x = 0.2, n.points = 20000
+    ), strain, stress, plot = FALSE
+  ))
+  expect_false(result$settings$beyond_yield)
+})
+
+test_that("a missing fit range due to a sudden yield point gives a hint", {
+  data <- sudden_yield(1, drop = 0, hardening = 0)
+  expect_error(
+    quiet(sdar(data, strain, stress, plot = FALSE)),
+    "no optimum fit region.*ends abruptly, smooth = \"auto\" might help \\(not part of"
+  )
+  result <- quiet(sdar(data, strain, stress, plot = FALSE, smooth = "auto"))
+  expect_equal(as.numeric(result$sdar$finalSlope), 200000, tolerance = 0.002)
+  # no hint when data is smoothed already
+  expect_identical(hint_smoothing(5), "")
+})
+
+test_that("the plot functions do not need any packages except graphics", {
+  result <- quiet(fit_ramberg_osgood(aluminium(), strain, stress, plot = FALSE))
+  plots <- c(result$plots, result$sdar$plots)
+  expect_length(plots, 9)
+  for (plot.fun in plots) {
+    used <- all.names(body(plot.fun))
+    expect_true(all(used[which(used %in% c("::", ":::")) + 1] == "graphics"))
+    # everything else is either in the environment of the function or part of base R
+    expect_identical(parent.env(environment(plot.fun)), baseenv())
+  }
+})
+
+test_that("unknown parameters give a warning", {
   expect_warning(
     suppressMessages(sdar(aluminium(), strain, stress, plot = FALSE, enforce_subsampling = TRUE)),
     "Unknown parameters"

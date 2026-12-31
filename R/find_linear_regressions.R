@@ -1,4 +1,4 @@
-#' 2nd step of SDAR-algorithm: successive linear regressions
+#' 2nd step of SDAR algorithm: successive linear regressions
 #'
 #' @note
 #' Refer to chapter 6.6 in ASTM E3076
@@ -49,7 +49,7 @@ execute_find_linear_regressions <- function(data.normalized,
 }
 
 
-#' 2nd step of SDAR-algorithm: successive linear regressions
+#' 2nd step of SDAR algorithm: successive linear regressions
 #'
 #' @note
 #' Refer to chapter 6.6 in ASTM E3076
@@ -72,7 +72,7 @@ find_linear_regressions <- function(normalized_data,
   # print messages
   if (verbose) {
     # find minimum size of window for linear regression
-    samples <- normalized_data$data.normalized %>% nrow()
+    samples <- nrow(normalized_data$data.normalized)
     Nmin <- minimum_window(samples, Nmin_factor)
 
     # find number of required fits
@@ -93,14 +93,14 @@ find_linear_regressions <- function(normalized_data,
     ))
     message(paste0(
       "      --> optimum fit found between indices:      ",
-      results$otr.idx.start %>% unlist(TRUE, FALSE), " and ",
-      results$otr.idx.end %>% unlist(TRUE, FALSE)
+      results$otr.idx.start, " and ",
+      results$otr.idx.end
     ))
-    message(paste0("      m = ", results$m %>% unlist(TRUE, FALSE)))
-    message(paste0("      b = ", results$b %>% unlist(TRUE, FALSE)))
+    message(paste0("      m = ", results$m))
+    message(paste0("      b = ", results$b))
     message(paste0(
       "      --> Upper index of the optimum region is ",
-      ifelse(results$offset_raise_required %>% unlist(TRUE, FALSE),
+      ifelse(results$offset_raise_required,
         "", "not "
       ),
       "the last point in the truncated test record\n"

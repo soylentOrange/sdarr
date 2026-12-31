@@ -10,50 +10,26 @@ execute_unnormalize <- function(data.normalized,
   x.tangent <- tangency.point$x.tangent
   x.shift <- shift$x.shift
   y.shift <- shift$y.shift
-  y.min <- data.normalized[data.normalized$otr.idx == fit$otr.idx.start,
-                           "y.normalized"]
-  y.max <- data.normalized[data.normalized$otr.idx == fit$otr.idx.end,
-                           "y.normalized"]
-  x.min <- data.normalized[data.normalized$otr.idx == fit$otr.idx.start,
-                           "x.normalized"]
-  x.max <- data.normalized[data.normalized$otr.idx == fit$otr.idx.end,
-                           "x.normalized"]
+  y.min <- data.normalized[data.normalized$otr.idx == fit$otr.idx.start, "y.normalized"]
+  y.max <- data.normalized[data.normalized$otr.idx == fit$otr.idx.end, "y.normalized"]
+  x.min <- data.normalized[data.normalized$otr.idx == fit$otr.idx.start, "x.normalized"]
+  x.max <- data.normalized[data.normalized$otr.idx == fit$otr.idx.end, "x.normalized"]
   m <- fit$m
   b <- fit$b
 
   # Un-normalize fit
-  result <- list("finalSlope" = m * y.tangent / x.tangent,
-       "finalIntercept" = b * y.tangent,
-       "trueIntercept" = b * y.tangent - x.shift * m * y.tangent / x.tangent + y.shift,
-       "y.lowerBound" = y.min * y.tangent + y.shift,
-       "y.upperBound" = y.max * y.tangent + y.shift,
-       "x.lowerBound" = x.min * x.tangent + x.shift,
-       "x.upperBound" = x.max * x.tangent + x.shift)
+  result <- list(
+    "finalSlope" = m * y.tangent / x.tangent,
+    "finalIntercept" = b * y.tangent,
+    "trueIntercept" = b * y.tangent - x.shift * m * y.tangent / x.tangent + y.shift,
+    "y.lowerBound" = y.min * y.tangent + y.shift,
+    "y.upperBound" = y.max * y.tangent + y.shift,
+    "x.lowerBound" = x.min * x.tangent + x.shift,
+    "x.upperBound" = x.max * x.tangent + x.shift
+  )
 
   # return result
   return(result)
-}
-
-#' execute un-normalize fit results
-#'
-#' @noRd
-execute_unnormalize.data <- function(data.normalized,
-                                     tangency.point,
-                                     shift) {
-  # shorthands for calculations
-  y.tangent <- tangency.point$y.tangent
-  x.tangent <- tangency.point$x.tangent
-  x.shift <- shift$x.shift
-  y.shift <- shift$y.shift
-
-  # Un-normalize data
-  data.normalized %>%
-    dplyr::mutate(
-      x.unnormalized = .data$x.normalized * x.tangent + x.shift) %>%
-    dplyr::mutate(
-      y.unnormalized = .data$y.normalized * y.tangent + y.shift) %>%
-    dplyr::select(-c("x.normalized", "y.normalized")) %>%
-    return()
 }
 
 #' un-normalize fit results
@@ -98,7 +74,8 @@ unnormalize_results <- function(normalized_data,
     data.normalized = normalized_data$data.normalized,
     tangency.point = normalized_data$tangency.point,
     shift = normalized_data$shift,
-    fit = fit)
+    fit = fit
+  )
 
   finalSlope <- fit.unnormalized[["finalSlope"]]
   finalIntercept <- fit.unnormalized[["finalIntercept"]]
@@ -152,6 +129,5 @@ unnormalize_results <- function(normalized_data,
     "x.upperBound" = x.upperBound,
     "x.unit" = x.unit,
     "passed.check" = all.checks.passed
-  ) %>%
-    return()
+  )
 }

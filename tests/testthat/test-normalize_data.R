@@ -65,7 +65,7 @@ test_that("plot of the tangent construction uses the coordinates of the test rec
     env <- rlang::fn_env(result$plots$tangency)
     x <- as.numeric(data$strain)
     y <- as.numeric(data$stress)
-    # offset point: 15 % above the first point exceeding 5 % of the maximum
+    # offset point: 15% above the first point exceeding 5% of the maximum
     first <- which(y - y[1] > 0.05 * max(y - y[1]))[1]
     expect_equal(result$settings$raise_offset_times, 0)
     expect_equal(env$x.offset, x[first])

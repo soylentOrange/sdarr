@@ -1,0 +1,11 @@
+bibentry(
+  bibtype = "Manual",
+  key = "sdarr",
+  header = "Please cite sdarr when you use it for a publication:",
+  title = "sdarr: Slope Determination by Analysis of Residuals",
+  author = person("Robert", "Wendlandt", comment = c(ORCID = "0000-0001-6368-1622")),
+  year = "2026",
+  organization = "Zenodo",
+  note = paste("R package version", meta$Version),
+  doi = "10.5281/zenodo.25650815"
+)

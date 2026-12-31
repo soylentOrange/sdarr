@@ -16,8 +16,6 @@ synthesize_test_data(
   toe.end.y = 0,
   enob.x = 14,
   enob.y = 14,
-  enob.x_FS = NULL,
-  enob.y_FS = NULL,
   enob.x_noise = 0,
   enob.y_noise = 0,
   x.name = "strain",
@@ -34,35 +32,32 @@ synthesize_test_data(
 \arguments{
 \item{slope}{Slope in the linear region.}
 
-\item{yield.y}{y-value at yield point, i.e. at a plastic deformation of
+\item{yield.y}{y-value at the yield point, i.e. at a plastic deformation of
 \code{yield.xp}.}
 
-\item{yield.xp}{Plastic deformation at yield point. Defaults to 0.002.}
+\item{yield.xp}{Plastic deformation at the yield point. Defaults to 0.002.}
 
 \item{ultimate.y}{Maximum y-value in the post-linear region.}
 
 \item{ultimate.x}{Maximum x-value in the post-linear region (dimensionless,
-i.e. not in percent, when data is to be converted).}
+i.e. not in percent when data is to be converted).}
 
 \item{offset}{Value of y-offset, i.e. a constant error of the y-values.}
 
-\item{toe.start.y}{Intersection of toe-region with y-axis (before adding an
+\item{toe.start.y}{Intersection of toe region with y-axis (before adding an
 offset).}
 
 \item{toe.start.slope}{Initial slope of toe region.}
 
-\item{toe.end.y}{End of toe region. Without a toe region, when set to 0.}
+\item{toe.end.y}{End of toe region. Without a toe region when set to 0.}
 
 \item{enob.x}{Effective number of bits for the synthetic data x-range. Used
 for quantization, i.e. x-values will have \code{2^enob.x} levels. Will also
-determine the number of points in the returned data, when \code{n.points} is not
+determine the number of points in the returned data when \code{n.points} is not
 given.}
 
 \item{enob.y}{Effective number of bits for the synthetic data y-range. Used
 for quantization, i.e. y-values will have \code{2^enob.y} levels.}
-
-\item{enob.x_FS, enob.y_FS}{Deprecated, without any effect. The resolution is
-solely determined by \code{enob.x} and \code{enob.y}.}
 
 \item{enob.x_noise, enob.y_noise}{Add noise to the data. Give the number of
 bits affected by noise: normally distributed noise with a standard
@@ -104,12 +99,12 @@ Synthesize Test Data by Ramberg-Osgood equation.
 \details{
 Use the Ramberg-Osgood equation in the formulation of Hill to create
 synthetic data similar to quasi-static mechanical testing. Parameters K and
-n of the Ramberg-Osgood equation are calculated from the yield-strength
+n of the Ramberg-Osgood equation are calculated from the yield strength
 (typically at 0.2\% offset) and a second point in the post-yield region
 (e.g. the point of ultimate stress) as proposed by Hill.
 }
 \note{
-As random values are drawn, set a \code{\link[base:Random]{random seed}} beforehand
+As random values are drawn, set a \code{\link[base:RNG]{random seed}} beforehand
 to get reproducible results.
 }
 \section{Measurement model}{
@@ -119,7 +114,7 @@ quantization are applied to engineering values, regardless of the
 definitions chosen for parameters and output. Points are equidistant in
 (error-free) engineering strain. Noise in x- and y-values is independent and
 values are given in the order of recording. Thus, x-values may decrease
-between points, when noise is added.
+between points when noise is added.
 
 No necking is modeled: \code{ultimate.x} is the strain at ultimate stress.
 }

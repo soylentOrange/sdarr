@@ -1,7 +1,7 @@
 #' Check and prepare data and parameters
 #'
 #' @description
-#' Common to all variants of the SDAR-algorithm.
+#' Common to all variants of the SDAR algorithm.
 #'
 #' @param x,y quosures
 #' @param dots list of additional parameters
@@ -48,7 +48,8 @@ prepare_input <- function(data, x, y, dots, definition.data, definition.fit,
   )
   prepared_data$otr.idx <- as.numeric(seq_len(nrow(prepared_data)))
   prepared_data <- prepared_data[
-    is.finite(prepared_data$x.data) & is.finite(prepared_data$y.data), ]
+    is.finite(prepared_data$x.data) & is.finite(prepared_data$y.data),
+  ]
   rownames(prepared_data) <- NULL
 
   if (nrow(prepared_data) < 10) {
@@ -64,7 +65,7 @@ prepare_input <- function(data, x, y, dots, definition.data, definition.fit,
     message("Determination of Slope in the Linear Region of a Test Record:")
   }
 
-  # convert between engineering and true values, when requested
+  # convert between engineering and true values when requested
   definitions <- c("unspecified", "engineering", "true")
   definition.data <- match.arg(definition.data, definitions)
   definition.fit <- match.arg(definition.fit, definitions)

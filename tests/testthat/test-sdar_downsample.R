@@ -6,7 +6,7 @@ test_that("small search ranges are evaluated exactly", {
   sampled <- summarized(sdar_downsample(data, strain, stress, plot = FALSE))
   expect_lte(sampled$Num.Obs.normalized, 200)
   expect_equal(sampled[names(exact)], exact)
-  expect_equal(sampled$method, "SDAR with deterministic sub-sampling")
+  expect_equal(sampled$method, "SDAR with deterministic subsampling")
 })
 
 test_that("large search ranges give the result of the standard algorithm", {

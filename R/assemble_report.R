@@ -150,23 +150,20 @@ assemble_report <- function(normalized_data,
     y.upperBound <- unnormalized_results[["y.upperBound"]]
     finalSlope <- unnormalized_results[["finalSlope"]]
     trueIntercept <- unnormalized_results[["trueIntercept"]]
-    data.normalized.unnormalized <- normalized_data[["data.normalized"]] %>%
-      dplyr::mutate("x.data" = .data$x.normalized * x.tangent + x.shift) %>%
-      dplyr::mutate("y.data" = .data$y.normalized * y.tangent + y.shift) %>%
-      dplyr::mutate("y.fit" = .data$x.data * finalSlope + trueIntercept) %>%
+    data.normalized.unnormalized <- normalized_data[["data.normalized"]] |>
+      dplyr::mutate("x.data" = .data$x.normalized * x.tangent + x.shift) |>
+      dplyr::mutate("y.data" = .data$y.normalized * y.tangent + y.shift) |>
+      dplyr::mutate("y.fit" = .data$x.data * finalSlope + trueIntercept) |>
       dplyr::select(-c("otr.idx", "x.normalized", "y.normalized"))
 
 
     # generate function for plotting the Test Record with fit
     plot.fit <- carrier::crate(
       function(value) {
-        # satisfy pipe addiction...
-        `%>%` <- magrittr::`%>%`
-
         # Plot Test Record with fit
         plot(
-          x = unlist(plot.data$x.data, TRUE, FALSE),
-          y = unlist(plot.data$y.data, TRUE, FALSE),
+          x = plot.data$x.data,
+          y = plot.data$y.data,
           type = "l",
           col = "red",
           lwd = 1.25,
@@ -176,9 +173,9 @@ assemble_report <- function(normalized_data,
         )
 
         # add the fit
-        data.fit <- plot.data %>%
-          dplyr::filter(.data$y.fit <= max(.data$y.data)) %>%
-          dplyr::filter(.data$y.fit >= min(.data$y.data))
+        in.range <- plot.data$y.fit <= max(plot.data$y.data) &
+          plot.data$y.fit >= min(plot.data$y.data)
+        data.fit <- plot.data[in.range, ]
         graphics::lines(data.fit$x.data, data.fit$y.fit,
           type = "l",
           lwd = 1.25,
@@ -198,9 +195,9 @@ assemble_report <- function(normalized_data,
         )
       },
       plot.data = data.frame(
-        "x.data" = data.normalized.unnormalized$x.data %>% unlist(TRUE, FALSE),
-        "y.data" = data.normalized.unnormalized$y.data %>% unlist(TRUE, FALSE),
-        "y.fit" = data.normalized.unnormalized$y.fit %>% unlist(TRUE, FALSE)
+        "x.data" = data.normalized.unnormalized$x.data,
+        "y.data" = data.normalized.unnormalized$y.data,
+        "y.fit" = data.normalized.unnormalized$y.fit
       ),
       plot.x = "x.data",
       plot.y = "y.data",
@@ -228,14 +225,12 @@ assemble_report <- function(normalized_data,
 
   # append plot
   if (plotFun || plotFun.all) {
-    results <- results %>% append(list("plots" = list(
-      "plot.fit" = plot.fit
-    )))
+    results$plots <- list("plot.fit" = plot.fit)
   }
 
   # append more plots
   if (plotFun.all) {
-    results$plots <- results$plots %>% append(list(
+    results$plots <- c(results$plots, list(
       "plot.otr" = normalized_data$plots$plot.otr,
       "plot.tangency" = normalized_data$plots$plot.tangency,
       "plot.normalized" = normalized_data$plots$plot.normalized

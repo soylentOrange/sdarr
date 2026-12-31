@@ -1,0 +1,289 @@
+---
+title: "Smoothing and Subsampling"
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  out.width = "100%"
+)
+```
+
+```{r setup, message = FALSE, warning = FALSE, include = FALSE}
+# attach required packages
+library(sdarr)
+library(ggplot2)
+
+# common appearance of plots and tables
+source("style.R")
+
+# test records as used in smoothing_study.R
+curves <- data.frame(
+  curve = c("soft", "aluminium", "titanium", "sharp"),
+  slope = c(69000, 69000, 114000, 200000),
+  yield = c(40, 160, 880, 350),
+  ultimate = c(90, 215, 950, 360),
+  strain = c(0.2, 0.08, 0.1, 0.03)
+)
+curves$exponent <- with(curves, log((strain - ultimate / slope) / 0.002) / log(ultimate / yield))
+curves$label <- sprintf("%s (n = %.0f)", curves$curve, curves$exponent)
+
+# results of smoothing_study.R
+widths <- read.csv("smoothing_results.csv")
+noise <- read.csv("smoothing_noise_results.csv")
+grid <- read.csv("subsampling_results.csv", colClasses = c("smooth" = "character"))
+stopifnot(
+  setequal(widths$curve, curves$curve),
+  setequal(noise$method, c("none", "auto")),
+  all(noise$points == 1000),
+  identical(grid$smooth, c("0", "auto"))
+)
+
+# error for a curve and the given number of points: without smoothing and with "auto"
+error <- function(curve, points, method, column = "q95") {
+  smooth <- if (method == "auto") 2 * floor(0.0125 * points) + 1 else 0
+  found <- widths$curve == curve & widths$points == points & widths$smooth == smooth
+  stopifnot(sum(found) == 1)
+  widths[[column]][found]
+}
+percent <- function(value) paste0(formatC(value, digits = 2, format = "fg", flag = "#"), "%")
+```
+
+`sdar()` determines the slope of the linear region of a test record as given in ASTM E3076 [[1](#references)]: it calculates a linear regression for every possible fit range and uses the range with the lowest normalized residual. This works well for data with little noise and a moderate number of points, but there are two limitations in practice:
+
+* **Noise** hides the beginning of the curvature, so the fit range tends to be too long and the slope too low.
+* **Large test records** need a long processing time, as the number of possible fit ranges scales with the square of the number of points. If the regression is calculated from all points of each fit range, the processing time even scales with the cube. `sdar()` avoids this by using cumulated sums, see [Speed Benchmarking the SDAR Algorithm](speed_improvement.html), but the quadratic scaling remains.
+
+sdarr provides an option for each of them. With **smoothing** (`smooth = "auto"`), the fit range is searched on smoothed data. With **subsampling** (`sdar_downsample()`), only a part of the possible fit ranges is evaluated. Both options are not part of ASTM E3076, so `sdar()` does not use them by default.
+
+This article shows how both options affect the slope and when to use them. The slope of a real tensile test is not known exactly, so synthetic test records with a known slope are used.
+
+# Test Records
+
+The test records are not meant to represent certain materials. They were chosen to cover the properties affecting the algorithm:
+
+* **Sharpness of the knee:** the more gradual the transition from elastic to plastic deformation, the more difficult it is to find the end of the linear region. It is given by the exponent n of the Ramberg-Osgood equation, see Table 1. The exponents of the real tensile tests in the TENSTAND data files [[2](#references)] range from 5 to 80, see [Validation with the TENSTAND Data Files](tenstand_validation.html).
+* **Noise:** a relative y-noise of 0.1, 0.3, 0.6, and 1, which is the limit given in ASTM E3076.
+* **Number of points:** 100, 300, 1,000, and 3,000 points in the search range, i.e. up to the tangency point.
+
+For comparison, the 12 real tensile tests of the TENSTAND data files and the 8 synthetic data sets of the ASTM round robin [[3](#references)] have 67 to 1,334 points in the search range, see also [Validation with the ASTM Round Robin Data Sets](round_robin_validation.html). The relative y-noise is within the limit for 18 of these 20 test records. The three synthetic TENSTAND files are used as a separate example, see [below](#example-tenstand-data-files).
+
+```{r curves, message=FALSE, warning=FALSE, echo=FALSE}
+curves |>
+  dplyr::transmute(curve, slope = slope / 1000, yield, ultimate, strain = 100 * strain,
+                   exponent = sprintf("%.0f", exponent)) |>
+  show_table(
+    align = c("l", rep("c", 5)),
+    col.names = c("Curve", "Slope (in GPa)", "Yield strength (in MPa)",
+                  "Ultimate strength (in MPa)", "Strain at the end (in %)", "Exponent n"),
+    caption = "Table 1: Synthetic test records"
+  )
+```
+
+Every combination is repeated 50 times with different noise, half of the test records have a toe region. This gives `r format(sum(widths$records[widths$smooth == 0]), big.mark = ",")` test records. The selection shows the influence of the properties, but not how often such errors occur in practice.
+
+# Smoothing
+
+Using `smooth`, the fit range is searched on a moving average of the data. The final linear regression and all quality metrics always use the original data.
+
+The following plot shows the error of the slope which is not exceeded by 95% of the test records. The maximum depends on single outliers, while the mean hides that large errors are possible. Each point summarizes `r unique(widths$records)` test records. Table 2 gives the number of errors above 1%.
+
+```{r widths, message=FALSE, warning=FALSE, echo=FALSE, fig.height=6}
+data <- merge(widths, curves[c("curve", "label")])
+data$label <- factor(data$label, levels = curves$label)
+data$width <- 100 * data$smooth / data$points
+data$points <- factor(data$points, labels = paste(format(sort(unique(data$points)), big.mark = ",", trim = TRUE), "points"))
+data <- data[order(data$label, data$points, data$width), ]
+
+width.plot <- ggplot(data, aes(x = width, y = q95, color = points)) +
+  geom_vline(xintercept = 2.5, color = "gray60", linetype = "dashed") +
+  geom_line() +
+  geom_point(size = 1) +
+  facet_wrap(~label) +
+  scale_x_continuous(breaks = c(0, 2.5, 5, 7.5, 10)) +
+  scale_y_log10() +
+  scale_color_manual(values = c("#9ecae1", "#4a98c9", "#1764ab", "#08306b")) +
+  theme_bw() +
+  labs(title = "Error of the Slope (95% of the Test Records)", color = NULL,
+       x = "Points used for smoothing (in % of the search range)", y = "Error (in %)")
+show_plot(width.plot, dynamicTicks = FALSE)
+```
+
+The dashed line shows the 2.5% used for `smooth = "auto"`:
+
+* **Without smoothing**, more points in the search range hardly reduce the error, as long as the knee is not very sharp. For the curve *aluminium*, it is `r percent(error("aluminium", 100, "none"))` for 100 points and `r percent(error("aluminium", 3000, "none"))` for 3,000 points.
+* **With smoothing**, the error is reduced to `r percent(error("aluminium", 100, "auto"))` and `r percent(error("aluminium", 3000, "auto"))`, respectively. So smoothing is required to benefit from a high sampling rate.
+* **Too many points** used for smoothing increase the error again. Smoothing makes short parts of the test record look straighter than they are, so a much too short fit range might be found.
+* **The curve *soft*** hardly has a linear region. The error remains above `r percent(min(widths$q95[widths$curve == "soft"]))`, whether smoothing is used or not.
+
+Large errors are rare, except for the curve *soft*:
+
+```{r above1, message=FALSE, warning=FALSE, echo=FALSE}
+largest <- tapply(widths$smooth, widths$points, max)
+selected <- list(
+  widths$smooth == 0,
+  widths$smooth == 2 * floor(0.0125 * widths$points) + 1,
+  widths$smooth == largest[as.character(widths$points)]
+)
+stopifnot(vapply(selected, sum, 0) == 16)
+total <- unique(vapply(curves$curve, function(curve) {
+  sum(widths$records[selected[[1]] & widths$curve == curve])
+}, 0))
+counts <- lapply(selected, function(rows) {
+  vapply(curves$curve, function(curve) sum(widths$above1[rows & widths$curve == curve]), 0)
+})
+data.frame(curves$label, counts, row.names = NULL) |>
+  show_table(
+    align = c("l", "c", "c", "c"),
+    col.names = c("Curve", "Without smoothing", "smooth = \"auto\" (2.5%)", "Smoothing with approx. 10%"),
+    caption = paste("Table 2: Number of test records with an error of the slope above 1%, out of",
+                    total, "for each curve")
+  )
+```
+
+The benefit depends on the noise, see Table 3. The relative y-noise is one of the data quality metrics, so it is given for every test record.
+
+```{r noise, message=FALSE, warning=FALSE, echo=FALSE}
+value <- function(level, curve, method) {
+  noise$q95[noise$noise == level & noise$curve == curve & noise$method == method]
+}
+levels <- sort(unique(noise$noise))
+columns <- lapply(curves$curve, function(curve) {
+  vapply(levels, function(level) {
+    paste(sprintf("%.2f", c(value(level, curve, "none"), value(level, curve, "auto"))),
+          collapse = " / ")
+  }, "")
+})
+data.frame(format(levels), columns) |>
+  show_table(
+    align = "c", col.names = c("Relative y-noise", curves$label),
+    caption = "Table 3: Error of the slope in % without smoothing / with smooth = \"auto\" (95% of the test records, 1,000 points in the search range)"
+  )
+```
+
+The sharper the knee, the smaller is the benefit of smoothing. Apart from the curve *soft*, the error is small without smoothing for a relative y-noise below approx. 0.3 as well, so there is no need to deviate from the standard. This is a rule of thumb and not a sharp limit.
+
+## Example: TENSTAND Data Files
+
+```{r tenstand, include = FALSE}
+# files 61 and 63: noise of the same level added to file 57, 100 repetitions each,
+# see tenstand_validation.Rmd
+tenstand <- read.csv("tenstand_noise.csv", colClasses = c("file" = "character", "smooth" = "character"))
+tenstand$error <- 100 * (tenstand$slope / 207.5 - 1)
+tenstand.error <- function(file, smooth) tenstand$error[tenstand$file == file & tenstand$smooth == smooth]
+stopifnot(all(table(tenstand$file, tenstand$smooth) == 100))
+pair <- function(file, value) {
+  paste(sprintf("%.2f", c(value(tenstand.error(file, "0")), value(tenstand.error(file, "auto")))),
+        collapse = " / ")
+}
+q95 <- function(error) quantile(abs(error), 0.95)
+closer <- sum(abs(tenstand.error("63", "auto")) < abs(tenstand.error("63", "0")))
+```
+
+The [TENSTAND data files](tenstand_validation.html) [[2](#references)] are provided for the validation of software and contain a synthetic curve without noise (file 57) and with two levels of noise (files 61 and 63). The slope is 207.5 GPa without noise. Noise of the same level was added to file 57, with 100 repetitions each:
+
+```{r tenstand-table, message=FALSE, warning=FALSE, echo=FALSE}
+data.frame(
+  c("61 (0.5% noise)", "63 (1% noise)"), c("2.7", "4.9"),
+  vapply(c("61", "63"), pair, "", value = mean), vapply(c("61", "63"), pair, "", value = q95),
+  row.names = NULL
+) |>
+  show_table(
+    align = c("l", "c", "c", "c"),
+    col.names = c("Noise as in file", "Relative y-noise", "Mean error", "Error (95% of the test records)"),
+    caption = "Table 4: Error of the slope in % without smoothing / with smooth = \"auto\" for the noise of the TENSTAND data files"
+  )
+```
+
+The slope is too low on average, and most of this mean error is removed by smoothing. This does not hold for every single test record: the slope is closer to the true value for `r closer` of 100 test records with the noise of file 63. Smoothing does not replace a better measurement, as the noise exceeds the limit of ASTM E3076 for both files.
+
+The 12 real tensile tests cannot show whether smoothing improves the slope, as the true slope is not known. When all of them are smoothed, the slope changes by up to 1.3%. The slope is within the range agreed by the laboratories for 11 tensile tests without smoothing (all but file 46) and for 9 with smoothing (all but files 10, 13, and 30). According to the rule of thumb, only files 30, 42, and 50 would be smoothed, as the relative y-noise is below 0.3 for the others. This gives 10 tensile tests within the agreed range (all but files 30 and 46). The slope deviates from this range by less than 0.15% in the other cases.
+
+# Subsampling
+
+`sdar_downsample()` evaluates fit ranges with limits on a grid of 200 points and refines the best ones to single data points. All points within a range are always used for the linear regression. The slope is identical to the result of `sdar()` when the same range is found. This is not guaranteed: noise causes many local minima of the residuals, so another range which is almost as good might be found. Table 5 does not include the test records with 100 points, as all fit ranges are evaluated for up to 200 points in the search range.
+
+```{r grid, message=FALSE, warning=FALSE, echo=FALSE}
+grid |>
+  dplyr::transmute(
+    smooth = c("0", "\"auto\""), records = format(records, big.mark = ","),
+    identical = sprintf("%.1f%%", 100 * identical / grid$records), above0.1,
+    maximum = sprintf("%.2f%%", maximum)
+  ) |>
+  show_table(
+    align = "c",
+    col.names = c("smooth", "Test records", "Identical slope", "Difference above 0.1%",
+                  "Largest difference"),
+    caption = "Table 5: Slope found by sdar_downsample() compared to sdar() (300 to 3,000 points in the search range)"
+  )
+```
+
+Smoothing removes most of the local minima, so differences are even less frequent.
+
+# Fit Range beyond the Yield Point
+
+The offset is raised as long as the best fit range reaches the last point of the search range. This might continue until the search range extends beyond the yield point, so that the fit range is found in the plastic region. There are two reasons:
+
+* The linear region has **too few points**. Repeat the test with a higher sampling rate, as smoothing does not help in this case.
+* The linear region **ends abruptly**, e.g. at an upper yield point. Smoothing might help: it rounds off the end of the linear region, so the best fit range does not reach the last point.
+
+These results fail the quality checks. In addition, `sdar()` gives a warning if the slope is less than half of the slope of the first tangent. The following example is a synthetic test record with an upper yield point and a slope of 200 GPa:
+
+```{r sudden, echo=FALSE, message=FALSE, fig.height=3.5}
+set.seed(1)
+strain <- c(seq(0, 0.00525, by = 0.0000175), seq(0.00525, 0.1, length.out = 600)[-1])
+stress <- approx(c(0, 0.00175, 0.001925, 0.1), c(0, 350, 322, 322), strain)$y +
+  70 * (1 - exp(-pmax(strain - 0.017, 0) / 0.03)) + rnorm(length(strain), 0, 0.1)
+sudden <- data.frame(strain, stress)
+messages <- character()
+result <- withCallingHandlers(
+  sdar(sudden, strain, stress, verbose = FALSE, plot = FALSE),
+  warning = function(w) {
+    messages <<- c(messages, conditionMessage(w))
+    invokeRestart("muffleWarning")
+  }
+)
+message <- grep("beyond the yield point", messages, value = TRUE)
+smoothed <- suppressWarnings(
+  sdar(sudden, strain, stress, verbose = FALSE, plot = FALSE, smooth = "auto")
+)
+stopifnot(length(message) == 1, abs(smoothed$sdar$finalSlope / 200000 - 1) < 0.005)
+fit_line <- function(result, label) {
+  x <- c(result$sdar$x.lowerBound, result$sdar$x.upperBound)
+  data.frame(strain = as.numeric(x), label,
+             stress = as.numeric(result$sdar$finalSlope * x + result$sdar$trueIntercept))
+}
+fits <- rbind(fit_line(result, "smooth = 0"), fit_line(smoothed, "smooth = \"auto\""))
+sudden.plot <- ggplot(sudden[sudden$strain < 0.05, ], aes(x = 100 * strain, y = stress)) +
+  geom_line(color = "gray60") +
+  geom_line(data = fits, aes(color = label), linewidth = 1.2) +
+  scale_color_manual(values = c("smooth = 0" = "#d95f02", "smooth = \"auto\"" = "#1764ab")) +
+  theme_bw() +
+  labs(title = "Fit Ranges for a Test Record with an Upper Yield Point", color = NULL,
+       x = "Strain (in %)", y = "Stress (in MPa)")
+show_plot(sudden.plot, dynamicTicks = FALSE)
+```
+
+Without smoothing, the fit range is found beyond the yield point. The slope is `r sprintf("%.1f", result$sdar$finalSlope / 1000)` GPa and `sdar()` gives this warning:
+
+```{r sudden-warning, echo=FALSE}
+cat(strwrap(message, 90), sep = "\n")
+```
+
+Using `smooth = "auto"`, the slope is `r sprintf("%.1f", smoothed$sdar$finalSlope / 1000)` GPa.
+
+# Conclusion
+
+* Use `sdar()` without smoothing by default, as only this is the procedure of ASTM E3076.
+* Use `smooth = "auto"` for noisy data, i.e. a relative y-noise above approx. 0.3, or if the linear region ends abruptly and `sdar()` gives a warning. State that smoothing was used, as given in the remarks of `sdar_report()`.
+* Use a high sampling rate in the linear region. A large number of points in the complete test is not sufficient.
+* Use `sdar_downsample()` for several thousand points in the search range, see [Speed Benchmarking the SDAR Algorithm](speed_improvement.html).
+
+The results were calculated with `r unique(grid$version)` using the script [smoothing_study.R](https://github.com/soylentOrange/sdarr/blob/main/vignettes/articles/smoothing_study.R).
+
+# References
+
+1. Standard Practice for Determination of the Slope in the Linear Region of a Test Record (ASTM E3076-25). (2025). [doi: 10.1520/E3076-25](https://doi.org/10.1520/E3076-25)
+2. Lord, J., Loveday, M., Rides, M., & McEnteggart, I. (2005). TENSTAND WP2 Final Report: Digital Tensile Software Evaluation. NPL Report DEPC MPE 015, National Physical Laboratory, Teddington. [npl.co.uk](https://www.npl.co.uk/products-services/advanced-materials/tensile-testing)
+3. Graham, S. M., & Maciejewski, K. E. (2025). Validation of the SDAR Algorithm and ASTM Standard Practice E3076. In: Application of Automation Technology and Advanced Analysis Techniques in Fatigue and Fracture Testing: 7th Volume (ASTM STP 1654), 22–51. [doi: 10.1520/STP165420240006](https://doi.org/10.1520/STP165420240006)

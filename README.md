@@ -3,26 +3,26 @@
 
 [![R-CMD-check](https://github.com/soylentOrange/sdarr/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/soylentOrange/sdarr/actions/workflows/R-CMD-check.yaml)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25650815.svg)](https://doi.org/10.5281/zenodo.25650815)
-<!-- [![CRAN](http://www.r-pkg.org/badges/version/sdarr)](https://cran.r-project.org/package=sdarr) -->
+<!-- [![CRAN](https://www.r-pkg.org/badges/version/sdarr)](https://cran.r-project.org/package=sdarr) -->
 <!-- badges: end -->
 
 <!-- README.md is generated from README.Rmd. Please edit only README.Rmd -->
 
 # sdarr
 
-The sdarr-package provides a R implementation of the algorithm for Slope
-Determination by Analysis of Residuals (SDAR) as standardized in [ASTM
-E3076-25](https://doi.org/10.1520/E3076-25). The previous edition [ASTM
-E3076-18](https://doi.org/10.1520/E3076-18) is available by setting
-`edition = "2018"`.  
-It allows for automated and objective linear-fitting of mechanical
-test-data. See a detailed description of the algorithm in the [NIST
-Technical Note 2050 by E. Lucon](https://doi.org/10.6028/NIST.TN.2050)
-or in [Graham & Adler (2011)](https://doi.org/10.1520/JTE103038).
+The sdarr package provides an R implementation of the algorithm for
+Slope Determination by Analysis of Residuals (SDAR) as standardized in
+[ASTM E3076-25](https://doi.org/10.1520/E3076-25). The previous edition
+[ASTM E3076-18](https://doi.org/10.1520/E3076-18) is available by
+setting `edition = "2018"`.\
+It allows for automated and objective linear fitting of mechanical test
+data. See a detailed description of the algorithm in the [NIST Technical
+Note 2050 by E. Lucon](https://doi.org/10.6028/NIST.TN.2050) or in
+[Graham & Adler (2011)](https://doi.org/10.1520/JTE103038).
 
 The standard algorithm is implemented in `sdar()`. For very large test
 records, `sdar_downsample()` accelerates finding the optimum region for
-the final linear regression by deterministic sub-sampling.
+the final linear regression by deterministic subsampling.
 
 Yield point and hardening of ductile materials can be determined by
 Ramberg-Osgood fitting. Data can be evaluated in terms of engineering or
@@ -35,28 +35,28 @@ You can install the latest release version of sdarr from
 [GitHub](https://github.com/soylentOrange/sdarr/releases/) with:
 
 ``` r
-# install.packages("devtools")
-devtools::install_github("soylentOrange/sdarr@*release")
+# install.packages("remotes")
+remotes::install_github("soylentOrange/sdarr@*release")
 ```
 
 You can install the development version of sdarr from
 [GitHub](https://github.com/soylentOrange/sdarr/) with:
 
 ``` r
-# install.packages("devtools")
-devtools::install_github("soylentOrange/sdarr")
+# install.packages("remotes")
+remotes::install_github("soylentOrange/sdarr")
 ```
 
 ## Examples
 
-### Standard SDAR-algorithm
+### Standard SDAR algorithm
 
 A basic example of using `sdar()` on a synthetic data set, which is
-based on the properties of aluminium (EN AW-6060-T66). A toe-region and
+based on the properties of aluminium (EN AW-6060-T66). A toe region and
 a non-zero intercept are added to make the test data less boring.
 
 `sdar()` analyzes the data and will give a small report as a message. It
-should confirm the Young’s-modulus of 69 GPa and an intercept of 10 MPa.
+should confirm the Young’s modulus of 69 GPa and an intercept of 10 MPa.
 
 ``` r
 library(sdarr)
@@ -74,7 +74,7 @@ Al_6060_T66 <- synthesize_test_data(
 Al_6060_T66.result <- sdar(Al_6060_T66,
   x = strain, y = stress)
 #> Determination of Slope in the Linear Region of a Test Record:
-#> SDAR-algorithm
+#> SDAR algorithm
 #>   Data Quality Metric: Digital Resolution
 #>     x
 #>       Relative x-Resolution:   0.916666666666667
@@ -89,15 +89,15 @@ Al_6060_T66.result <- sdar(Al_6060_T66,
 #>       Relative x-Noise:        1.10082740397172e-14
 #>       --> pass
 #>     y
-#>       Relative y-Noise:        0.0713471822005224
+#>       Relative y-Noise:        0.0713471822005225
 #>       --> pass
 #>   Fit Quality Metric: Curvature
 #>     1st Quartile
-#>       Relative Residual Slope: 0.00477988028977647
+#>       Relative Residual Slope: 0.0047798802897739
 #>       Number of Points:        43
 #>       --> pass
 #>     4th Quartile
-#>       Relative Residual Slope: -0.00592534913613454
+#>       Relative Residual Slope: -0.00592534913614759
 #>       Number of Points:        43
 #>       --> pass
 #>   Fit Quality Metric: Fit Range
@@ -109,7 +109,7 @@ Al_6060_T66.result <- sdar(Al_6060_T66,
 #>       y-Range:                 24.1469816272966 MPa - 81.0892388451444 MPa
 ```
 
-<img src="man/figures/README-example-sdar-1.png" width="100%" />
+<img src="man/figures/README-example-sdar-1.png" alt="" width="100%" />
 
 ### Report
 
@@ -126,7 +126,7 @@ sdar_report(Al_6060_T66.result, specimen = "EN AW-6060-T66 (synthetic)", lab = "
 #> Slope Determination in the Linear Region of a Test Record (ASTM E3076-25)
 #> 
 #> Lab:      My Lab
-#> Date:     2026-12-27
+#> Date:     2026-12-31
 #> Specimen: EN AW-6060-T66 (synthetic)
 #> 
 #> Digital Resolution
@@ -155,16 +155,18 @@ sdar_report(Al_6060_T66.result, specimen = "EN AW-6060-T66 (synthetic)", lab = "
 #> Remarks
 #> * All quality metrics passed.
 #> * Procedure according to ASTM E3076-25.
-#> * The offset point is 15 % of the maximum y-value above the first point
-#>   exceeding 5 %.
-#> * Analyzed with R-package sdarr, version 0.10.2.
+#> * The offset point is 15% of the maximum y-value above the first point
+#>   exceeding 5%.
+#> * Analyzed with R package sdarr, version 0.11.0.
 ```
 
 ### Yield point and Ramberg-Osgood fitting
 
 `fit_ramberg_osgood()` finds the yield point and the exponent of the
 Ramberg-Osgood equation for tensile and bending tests, see
-`vignette("ramberg_osgood")`. Use `synthesize_ramberg_osgood()` to
+`vignette("ramberg_osgood")`. The results of a tensile test can be used
+to create material parameters for finite element analysis, see
+`vignette("material_parameters")`. Use `synthesize_ramberg_osgood()` to
 create synthetic test data from given parameters.
 
 ``` r
@@ -173,7 +175,7 @@ Al_6060_T66.ro <- fit_ramberg_osgood(Al_6060_T66,
   sdar.result = Al_6060_T66.result)
 ```
 
-<img src="man/figures/README-example-ramberg-osgood-1.png" width="100%" />
+<img src="man/figures/README-example-ramberg-osgood-1.png" alt="" width="100%" />
 
 ``` r
 
@@ -181,6 +183,11 @@ Al_6060_T66.ro$ramberg_osgood[c("yield.y", "exponent", "slope", "intercept")]
 #>    yield.y exponent    slope intercept
 #> 1 170.0005 13.12663 68997.71  10.00092
 ```
+
+The yield point of 170 MPa includes the offset of 10 MPa, which was
+added to the stress of this synthetic test record. Subtract such an
+offset beforehand for real test data, e.g. when the load cell was not
+tared.
 
 ### Engineering vs. true stress and strain
 
@@ -201,7 +208,7 @@ Al_6060_T66.result_true$sdar$finalSlope
 #> [1] "MPa"
 ```
 
-### Deterministic sub-sampling modification of the SDAR-algorithm
+### Deterministic subsampling modification of the SDAR algorithm
 
 `sdar_downsample()` evaluates windows on an equidistant grid first and
 refines the best ones to single data points. Each of the linear
@@ -217,79 +224,67 @@ Al_6060_T66.result_downsample$sdar$finalSlope
 #> [1] "MPa"
 ```
 
-### Plot Functions
+### Plot functions
 
 `sdar()` and `sdar_downsample()` will create diagnostic plots throughout
 calculations, which will only be shown when requested (i.e. set
 `plot = TRUE` for showing a plot of the final fit, or `plot.all = TRUE`
 for showing all additional diagnostic plots). To have a plot drawn
-later, you can call the provided plot-function from the results.
-
-Use `autoplot()` to get any of these plots as a
-[ggplot2-graphic](https://ggplot2.tidyverse.org/),
-e.g. `plotly::ggplotly(autoplot(result))` for an interactive plot. For
-full control, tap the environment of the plot-functions, which are
-[crated](https://github.com/r-lib/carrier).
+later, you can call the provided plot function from the results:
 
 ``` r
 # show plot of final fit using the plot function from the result (see above)
 Al_6060_T66.result$plots$final.fit()
 ```
 
-<img src="man/figures/README-example-plot-fun-1.png" width="100%" />
+Use `autoplot()` to get any of these plots as a [ggplot2
+graphic](https://ggplot2.tidyverse.org/),
+e.g. `plotly::ggplotly(autoplot(result))` for an interactive plot:
 
 ``` r
-# satisfy pipe addiction...
-library(magrittr)
 # make nice and shiny graphics with ggplot2...
 library(ggplot2)
 
-# plot the final fit using ggplot2
-Al_6060_T66.result %>% {
-  
-  # tap the environment of the crated plot-function
-  plot.env <- rlang::fn_env(.$plots$final.fit)
-
-  # get data and labels
-  plot.data <- plot.env$plot.data
-  plot.main <- plot.env$plot.main
-  plot.xlab <- plot.env$plot.xlab
-  plot.ylab <- plot.env$plot.ylab
-  plot.y.data.max <- plot.data$y.data %>% max()
-  plot.y.lowerBound <- plot.env$y.lowerBound
-  plot.y.upperBound <- plot.env$y.upperBound
-
-  # create the ggplot2
-  plot.data %>% ggplot(aes(x = x.data, y = y.data,
-                           color = "Test data\n(EN AW-6060-T66)")) +
-    geom_line() +
-    geom_line(data = plot.data %>%
-                dplyr::filter(y.fit <= plot.y.data.max),
-              aes(x = x.data, y = y.fit, color = "fit (sdar)")) +
-    geom_hline(aes(color = "fit range",
-                   yintercept = plot.y.lowerBound),
-               linetype = "dashed", show.legend = TRUE) +
-    geom_hline(aes(color = "fit range",
-                   yintercept = plot.y.upperBound),
-               linetype = "dashed",show.legend = TRUE) +
-    theme_bw() +
-    labs(title = plot.main,
-         x = plot.xlab,
-         y = plot.ylab,
-         caption = paste0("Result of the SDAR-algorithm:",
-                          "\n\nFinal Slope: ",
-                          round(.$sdar$finalSlope / 1000, 1), " GPa",
-                          "\nTrue Intercept: ",
-                          round(.$sdar$trueIntercept, 1), " MPa","
-                          \n\nFit Range: ",
-                          round(plot.y.lowerBound, 1), " MPa - ",
-                          round(plot.y.upperBound, 1), " MPa"))
-}
+autoplot(Al_6060_T66.result)
 ```
 
-<img src="man/figures/README-example-plot-fun-gg-1.png" width="100%" />
+<img src="man/figures/README-example-autoplot-1.png" alt="" width="100%" />
 
-# Citation
+For full control, tap the environment of the plot functions, which are
+[crated](https://github.com/r-lib/carrier):
+
+``` r
+# tap the environment of the crated plot function
+plot.env <- rlang::fn_env(Al_6060_T66.result$plots$final.fit)
+plot.data <- plot.env$plot.data
+
+# plot the final fit using ggplot2
+ggplot(plot.data, aes(x = x.data, y = y.data,
+                      color = "Test data\n(EN AW-6060-T66)")) +
+  geom_path() +
+  geom_line(data = dplyr::filter(plot.data, y.fit <= max(y.data)),
+            aes(x = x.data, y = y.fit, color = "fit (sdar)")) +
+  geom_hline(aes(color = "fit range", yintercept = plot.env$y.lowerBound),
+             linetype = "dashed", show.legend = TRUE) +
+  geom_hline(aes(color = "fit range", yintercept = plot.env$y.upperBound),
+             linetype = "dashed", show.legend = TRUE) +
+  theme_bw() +
+  labs(title = plot.env$plot.main,
+       x = plot.env$plot.xlab,
+       y = plot.env$plot.ylab,
+       caption = paste0("Result of the SDAR algorithm:",
+                        "\n\nFinal Slope: ",
+                        round(Al_6060_T66.result$sdar$finalSlope / 1000, 1), " GPa",
+                        "\nTrue Intercept: ",
+                        round(Al_6060_T66.result$sdar$trueIntercept, 1), " MPa",
+                        "\n\nFit Range: ",
+                        round(plot.env$y.lowerBound, 1), " MPa - ",
+                        round(plot.env$y.upperBound, 1), " MPa"))
+```
+
+<img src="man/figures/README-example-plot-fun-gg-1.png" alt="" width="100%" />
+
+## Citation
 
 Please cite sdarr when you use it for a publication:
 
@@ -298,13 +293,12 @@ Please cite sdarr when you use it for a publication:
 > <https://doi.org/10.5281/zenodo.25650815>
 
 This DOI represents all versions and resolves to the latest one. Every
-version also has its own DOI. Use it to refer to the version used for an
-analysis,
-e.g. [10.5281/zenodo.25700470](https://doi.org/10.5281/zenodo.25700470)
-for version 0.10.2.
+version also has its own DOI, which is listed under *Versions* on the
+page at Zenodo. Please use it to refer to the version used for an
+analysis.
 
-# Acknowledgements
+## Acknowledgements
 
-The sdarr-package was created for the analysis of mechanical test data
-for the project LOBio, which is funded by the German ministry of
-education and research (BMBF) under grant number 13XP5174C.
+The sdarr package was created for the analysis of mechanical test data
+for the project LOBio, which is funded by the German Federal Ministry of
+Education and Research (BMBF) under grant number 13XP5174C.

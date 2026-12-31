@@ -44,11 +44,15 @@ test_that("Young's modulus is found in terms of true values", {
 
 test_that("strain in percent is handled", {
   data <- ramberg_osgood(69000, 160, 215, 0.08)
-  expected <- summarized(sdar(data, strain, stress, plot = FALSE,
-    definition.data = "engineering", definition.fit = "true"))$finalSlope
+  expected <- summarized(sdar(data, strain, stress,
+    plot = FALSE,
+    definition.data = "engineering", definition.fit = "true"
+  ))$finalSlope
   data$strain <- data$strain * 100
-  result <- summarized(sdar(data, strain, stress, plot = FALSE, strain.scale = 0.01,
-    definition.data = "engineering", definition.fit = "true"))$finalSlope
+  result <- summarized(sdar(data, strain, stress,
+    plot = FALSE, strain.scale = 0.01,
+    definition.data = "engineering", definition.fit = "true"
+  ))$finalSlope
   expect_equal(result * 100, expected)
 })
 
@@ -66,6 +70,6 @@ test_that("data after the onset of necking is not converted", {
 test_that("unspecified data is never converted", {
   expect_error(
     sdar(aluminium(), strain, stress, definition.fit = "true"),
-    "can not be converted"
+    "cannot be converted"
   )
 })

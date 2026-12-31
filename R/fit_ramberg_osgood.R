@@ -27,14 +27,14 @@
 #'
 #'   The exponent describes the hardening in the vicinity of the yield point and
 #'   depends on the range used for fitting, as the Ramberg-Osgood equation is an
-#'   approximation. It is also sensitive to noise, when the range is narrow. Use a
+#'   approximation. It is also sensitive to noise when the range is narrow. Use a
 #'   wider `interval`, e.g. `c(0.5, 2)`, for noisy data. When the behavior at larger
 #'   strains is of interest, set `interval.exponent` only: The yield point is found
 #'   within `interval` as before. The exponent is then found by a robust linear
 #'   regression through this yield point for all points with a plastic deformation
 #'   within `interval.exponent * offset`.
 #'
-#'   A warning is given, when the exponent can not be determined, i.e. when no
+#'   A warning is given when the exponent cannot be determined, i.e. when no
 #'   hardening is found or when there are less than five points within the range. The
 #'   exponent is `NA` in this case. With less than five points within `interval`,
 #'   only the yield point by the conventional offset method is available.
@@ -56,6 +56,29 @@
 #'
 #' @inheritSection sdar Engineering vs. true stress and strain
 #'
+#' @section Material model for finite element analysis:
+#'   Finite element software typically requires a material model in true stress and
+#'   strain. Fit engineering values and convert the fitted curve afterwards:
+#'   1. Fit the Ramberg-Osgood equation to engineering values. Data is fitted as is
+#'      by default. If the data is given in true values, set
+#'      `definition.data = "true"` and `definition.fit = "engineering"` to have it
+#'      converted before the fit.
+#'   2. Calculate points of the fitted curve and convert them by
+#'      [engineering_to_true()], see the examples.
+#'
+#'   Do not use yield point and exponent from engineering values as parameters of
+#'   the curve in true values. A curve with a constant exponent \eqn{n} in
+#'   engineering values does not have a constant exponent in true values: its
+#'   reciprocal is approx. \eqn{1/n} plus the plastic strain.
+#'
+#'   True values can be fitted directly as well (`definition.fit = "true"`). The
+#'   resulting curve is nearly the same in the vicinity of the yield point, but
+#'   differs at larger strains. The linear region of very soft metals might not be
+#'   found in true values.
+#'
+#'   See `vignette("material_parameters", package = "sdarr")` for creating the input
+#'   for finite element software.
+#'
 #' @references Hill, H. N. (1944). Determination of stress-strain relations from
 #'   "offset" yield strength values. Technical Note No. 927, National Advisory
 #'   Committee For Aeronautics, Washington DC.
@@ -74,7 +97,7 @@
 #' @inheritParams sdar
 #'
 #' @param offset Plastic deformation at the yield point. Defaults to 0.002, i.e.
-#'   0.2 % strain. Give in units of x.
+#'   0.2% strain. Give in units of x.
 #'
 #' @param interval Range of plastic deformation used for fitting, given as
 #'   multiples of `offset`.
@@ -84,7 +107,7 @@
 #'   point and exponent are found by the same linear regression.
 #'
 #' @param sdar.result Result of [sdar()] or [sdar_downsample()]
-#'   for the same data. [sdar()] will be run, when not given.
+#'   for the same data. [sdar()] will be run when not given.
 #'
 #' @param ... <[`dynamic-dots`][rlang::dyn-dots]> Pass additional parameters to
 #'   [sdar()], e.g. `nu`, `strain.scale`, `smooth`, or `edition`.
@@ -102,8 +125,8 @@
 #'     y), the number of points used for the yield point (`Num.Obs.fit`) and for the
 #'     exponent (`Num.Obs.exponent`), and the definition of stress and strain,
 #'   * `fun`: the fitted equation as function of y, returning x,
-#'   * `plots`: a list containing the crated plot-functions,
-#'   * `sdar`: the result of the SDAR-algorithm.
+#'   * `plots`: a list containing the crated plot functions,
+#'   * `sdar`: the result of the SDAR algorithm.
 #'
 #' @examples
 #' # Synthesize a test record resembling EN AW-6060-T66
@@ -115,6 +138,11 @@
 #'
 #' # predict strain from stress
 #' result$fun(c(50, 160, 200))
+#'
+#' # points of the curve in true stress and strain for finite element analysis,
+#' # fun(0) is the strain at zero stress, e.g. caused by a preload
+#' stress <- c(50, 100, 150, 160, 180, 200)
+#' engineering_to_true(result$fun(stress) - result$fun(0), stress)
 #'
 #' # use a wider range for the exponent only
 #' fit_ramberg_osgood(Al_6060_T66, strain, stress,
@@ -182,8 +210,8 @@ fit_ramberg_osgood <- function(data, x, y,
   )
 
   # use data between the linear region and the maximum only, get deformation
-  record <- input$prepared_data %>%
-    utils::head(which.max(.$y.data)) %>%
+  record <- input$prepared_data |>
+    utils::head(which.max(input$prepared_data$y.data)) |>
     dplyr::mutate("x.plastic" = .data$x.data - (.data$y.data - intercept) / slope)
 
   # conventional offset method: first intersection with the shifted elastic line
@@ -207,7 +235,7 @@ fit_ramberg_osgood <- function(data, x, y,
     }
     warning("The yield point is given by the offset method only. ", reason, call. = FALSE)
   } else if (is.na(fit$exponent)) {
-    warning("The exponent can not be determined: ",
+    warning("The exponent cannot be determined: ",
       if (nrow(used.exponent) < 5) {
         paste0("only ", nrow(used.exponent), " points")
       } else {
@@ -239,7 +267,7 @@ fit_ramberg_osgood <- function(data, x, y,
     "Num.Obs.fit" = nrow(used),
     "Num.Obs.exponent" = nrow(used.exponent),
     "definition" = definition.fit
-  ) %>%
+  ) |>
     set_units(.labels = list(
       "yield.y" = input$otr.info$y$unit,
       "slope" = get_unit(sdar.result$sdar$finalSlope),
@@ -309,11 +337,11 @@ check_interval <- function(interval, name) {
 #'
 #' @noRd
 plastic_range <- function(record, y.lowerBound, offset, interval) {
-  record %>%
-    dplyr::filter(.data$y.data > max(y.lowerBound, 0)) %>%
-    dplyr::filter(.data$x.plastic > interval[1] * offset) %>%
-    dplyr::filter(.data$x.plastic <= interval[2] * offset) %>%
-    dplyr::mutate("x.log" = log(.data$x.plastic / offset)) %>%
+  record |>
+    dplyr::filter(.data$y.data > max(y.lowerBound, 0)) |>
+    dplyr::filter(.data$x.plastic > interval[1] * offset) |>
+    dplyr::filter(.data$x.plastic <= interval[2] * offset) |>
+    dplyr::mutate("x.log" = log(.data$x.plastic / offset)) |>
     dplyr::mutate("y.log" = log(.data$y.data))
 }
 
@@ -322,7 +350,7 @@ plastic_range <- function(record, y.lowerBound, offset, interval) {
 #' @description
 #' The yield point is given by the intercept. The exponent is the reciprocal slope
 #' of the same regression or, for a separate range, of a regression through the
-#' yield point. Values are NA, when they can not be determined.
+#' yield point. Values are NA when they cannot be determined.
 #'
 #' @noRd
 regress_ramberg_osgood <- function(used, used.exponent, same.range) {
@@ -366,6 +394,10 @@ offset_yield <- function(record, y.lowerBound, offset) {
   crossing <- valid[distance[valid] >= 0][1]
   if (is.na(crossing) || crossing == 1) {
     return(NA_real_)
+  }
+  # the previous point is not used and already beyond the line
+  if (distance[crossing - 1] >= 0) {
+    return(record$y.data[crossing])
   }
   # interpolate between the two points next to the line
   weight <- distance[crossing] / (distance[crossing] - distance[crossing - 1])

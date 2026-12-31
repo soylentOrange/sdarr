@@ -29,7 +29,7 @@ within data.}
 \item{verbose, plot}{Give a summarizing report / show a plot of the final fit.}
 
 \item{offset}{Plastic deformation at the yield point. Defaults to 0.002, i.e.
-0.2 \% strain. Give in units of x.}
+0.2\% strain. Give in units of x.}
 
 \item{interval}{Range of plastic deformation used for fitting, given as
 multiples of \code{offset}.}
@@ -39,7 +39,7 @@ exponent, given as multiples of \code{offset}. Defaults to \code{interval}, i.e.
 point and exponent are found by the same linear regression.}
 
 \item{sdar.result}{Result of \code{\link[=sdar]{sdar()}} or \code{\link[=sdar_downsample]{sdar_downsample()}}
-for the same data. \code{\link[=sdar]{sdar()}} will be run, when not given.}
+for the same data. \code{\link[=sdar]{sdar()}} will be run when not given.}
 
 \item{...}{<\code{\link[rlang:dyn-dots]{dynamic-dots}}> Pass additional parameters to
 \code{\link[=sdar]{sdar()}}, e.g. \code{nu}, \code{strain.scale}, \code{smooth}, or \code{edition}.}
@@ -62,8 +62,8 @@ standard deviation of the fit for the yield point (\code{residual.sd}, relative 
 y), the number of points used for the yield point (\code{Num.Obs.fit}) and for the
 exponent (\code{Num.Obs.exponent}), and the definition of stress and strain,
 \item \code{fun}: the fitted equation as function of y, returning x,
-\item \code{plots}: a list containing the crated plot-functions,
-\item \code{sdar}: the result of the SDAR-algorithm.
+\item \code{plots}: a list containing the crated plot functions,
+\item \code{sdar}: the result of the SDAR algorithm.
 }
 }
 \description{
@@ -95,14 +95,14 @@ already suggested by Ramberg and Osgood, see also Gabauer (2000).
 
 The exponent describes the hardening in the vicinity of the yield point and
 depends on the range used for fitting, as the Ramberg-Osgood equation is an
-approximation. It is also sensitive to noise, when the range is narrow. Use a
+approximation. It is also sensitive to noise when the range is narrow. Use a
 wider \code{interval}, e.g. \code{c(0.5, 2)}, for noisy data. When the behavior at larger
 strains is of interest, set \code{interval.exponent} only: The yield point is found
 within \code{interval} as before. The exponent is then found by a robust linear
 regression through this yield point for all points with a plastic deformation
 within \code{interval.exponent * offset}.
 
-A warning is given, when the exponent can not be determined, i.e. when no
+A warning is given when the exponent cannot be determined, i.e. when no
 hardening is found or when there are less than five points within the range. The
 exponent is \code{NA} in this case. With less than five points within \code{interval},
 only the yield point by the conventional offset method is available.
@@ -124,18 +124,53 @@ distributed homogeneously and the linear relation of force and stress does
 not hold after the onset of yielding.
 }
 
+\section{Material model for finite element analysis}{
+
+Finite element software typically requires a material model in true stress and
+strain. Fit engineering values and convert the fitted curve afterwards:
+\enumerate{
+\item Fit the Ramberg-Osgood equation to engineering values. Data is fitted as is
+by default. If the data is given in true values, set
+\code{definition.data = "true"} and \code{definition.fit = "engineering"} to have it
+converted before the fit.
+\item Calculate points of the fitted curve and convert them by
+\code{\link[=engineering_to_true]{engineering_to_true()}}, see the examples.
+}
+
+Do not use yield point and exponent from engineering values as parameters of
+the curve in true values. A curve with a constant exponent \eqn{n} in
+engineering values does not have a constant exponent in true values: its
+reciprocal is approx. \eqn{1/n} plus the plastic strain.
+
+True values can be fitted directly as well (\code{definition.fit = "true"}). The
+resulting curve is nearly the same in the vicinity of the yield point, but
+differs at larger strains. The linear region of very soft metals might not be
+found in true values.
+
+See \code{vignette("material_parameters", package = "sdarr")} for creating the input
+for finite element software.
+}
+
 \section{Engineering vs. true stress and strain}{
 
 The algorithm itself does not depend on the definition of the data, but the
 resulting slope does (see \code{\link[=engineering_to_true]{engineering_to_true()}}). By default, data is used
-as is. Set \code{definition.data} to the definition of your data to have it
-reported in the results. Set \code{definition.fit} to have the data converted
-before the analysis, e.g. use \code{definition.data = "engineering"} and
-\code{definition.fit = "true"} to get a Young's modulus for finite element
-analysis from a tensile test. Data beyond the maximum engineering stress is
+as is, i.e. engineering values are analyzed as engineering values and true
+values as true values. Set \code{definition.data} to the definition of your data to
+have it reported in the results. Set \code{definition.fit} as well to have the data
+converted before the analysis. Data beyond the maximum engineering stress is
 removed before a conversion.
 
-Do not use the conversion for force-displacement data and bending tests.
+Use engineering values to report the results of a tensile test. For metals,
+Young's modulus in true values typically differs by less than 0.5\%. The
+linear region of very soft metals might not be found in true values, as the
+curve can be nearly straight for a long range after yielding. The quality
+checks do not pass in this case.
+
+Force-displacement data and bending tests can be analyzed as well, but only as
+is: the conversion between engineering and true values requires a homogeneous,
+uniaxial stress, i.e. stress and strain from a tensile test. Do not set
+\code{definition.data} and \code{definition.fit} in this case.
 }
 
 \examples{
@@ -148,6 +183,11 @@ result <- fit_ramberg_osgood(Al_6060_T66, strain, stress)
 
 # predict strain from stress
 result$fun(c(50, 160, 200))
+
+# points of the curve in true stress and strain for finite element analysis,
+# fun(0) is the strain at zero stress, e.g. caused by a preload
+stress <- c(50, 100, 150, 160, 180, 200)
+engineering_to_true(result$fun(stress) - result$fun(0), stress)
 
 # use a wider range for the exponent only
 fit_ramberg_osgood(Al_6060_T66, strain, stress,

@@ -1,14 +1,14 @@
-#' @title Deterministic Sub-Sampling Variant of the SDAR-Algorithm
+#' @title Deterministic Subsampling Variant of the SDAR Algorithm
 #'
-#' @description Run a deterministic sub-sampling modification of the SDAR
-#'   algorithm as standardized in "ASTM E3076". The variant is intended for
+#' @description Run a deterministic subsampling modification of the SDAR
+#'   algorithm as standardized in ASTM E3076. The variant is intended for
 #'   very large test records (i.e. several thousand points in the search range).
 #'   As no random values are used, results are reproducible.
 #'
 #' @details Instead of evaluating all possible windows within the search range,
 #'   only windows with limits on an equidistant grid of `n.grid` points are
 #'   evaluated in a first step. The best of these windows are then refined to
-#'   single data points. Only the limits of the windows are sub-sampled: each of
+#'   single data points. Only the limits of the windows are subsampled: each of
 #'   the linear regressions uses all points within its window. Hence, there is
 #'   neither a loss of information nor aliasing of periodic noise as there would
 #'   be when thinning out the data.
@@ -16,7 +16,7 @@
 #'   All other steps of the algorithm, i.e. truncation, normalization, and quality
 #'   metrics, are identical to [sdar()] and use all of the data.
 #'
-#'   Results are identical to [sdar()], when the optimum window is found. This is
+#'   Results are identical to [sdar()] when the optimum window is found. This is
 #'   not guaranteed: for noisy data there might be several, almost equally good
 #'   windows. If the search range has no more than `n.grid` points, all windows
 #'   are evaluated.
@@ -29,11 +29,11 @@
 #'
 #' @param n.grid Number of grid points for the limits of the windows.
 #'
-#' @seealso [sdar()] for the standard SDAR-algorithm.
+#' @seealso [sdar()] for the standard SDAR algorithm.
 #'
 #' @returns A list containing a data.frame with the results of the final fit,
-#'   lists with the quality- and fit-metrics, a list containing the crated
-#'   plot-functions, and a list with the settings.
+#'   lists with the quality and fit metrics, a list containing the crated
+#'   plot functions, and a list with the settings.
 #'
 #' @examples
 #' # Synthesize a test record with a high resolution
@@ -84,6 +84,6 @@ sdar_downsample <- function(data, x, y,
     smooth = check_smooth(smooth, input$prepared_data, edition),
     edition = edition
   )
-  result$sdar$method <- "SDAR with deterministic sub-sampling"
+  result$sdar$method <- "SDAR with deterministic subsampling"
   result
 }

@@ -1,3 +1,38 @@
+# sdarr 0.11.0
+
+## Breaking changes
+
+* Removed the defunct function `sdar_lazy()`, which only gave an error since version 0.10.0.
+  Use `sdar_downsample()` instead.
+* Removed the parameters `enob.x_FS` and `enob.y_FS` of `synthesize_test_data()`, which did
+  not have any effect.
+* The pipe `%>%` is no longer exported, as the package uses the native pipe `|>` of R now.
+  Load magrittr or dplyr when you use `%>%` in your scripts.
+
+## Other changes
+
+* The package magrittr is no longer required. The plot functions in the results only need
+  the package graphics, so they also work without sdarr and dplyr.
+* Added a citation for `citation("sdarr")`.
+* Added a warning when the fit range is found beyond the yield point, as the linear region has
+  too few points or ends abruptly, e.g. at an upper yield point. These results already failed
+  the quality checks. Searching the fit range on smoothed data might help in the latter case.
+* Added an article on the influence of smoothing and subsampling on the slope.
+* Fixed `autoplot()` for test records with single points of decreasing x, e.g. at
+  fracture: the points were connected in the order of x and not in the order of the record.
+* Fixed the yield point by the offset method for the rare case that the first point used is
+  not the first point beyond the shifted elastic line.
+* Split the vignette on Ramberg-Osgood fitting: it covers the yield point of tensile and bending
+  tests now, the material parameters for finite element analysis are given in a vignette of their
+  own.
+* Extended the article on the TENSTAND data files by the influence of noise on the yield point.
+* The vignette on material parameters covers Ansys, Abaqus, CalculiX, code_aster, and Autodesk
+  Inventor Nastran. The input was checked by simulating a tensile and a compression test
+  (except for Abaqus).
+* Clarified in the documentation when to use engineering and true values, and how to get a
+  material model in true stress and strain from a Ramberg-Osgood fit.
+* Unified the spelling in the documentation and in messages. The results are not affected.
+
 # sdarr 0.10.2
 
 * Test records with decreasing x-values, e.g. in reversed order, are refused with a clear
@@ -14,7 +49,7 @@
   not affected. Results for measured data do not change.
 * An exact line gives no unique optimum. The longest range is used now.
 * Added an article on the validation with the ASTM round robin data sets and a comparison
-  with pySDAR to the article on the TENSTAND datafiles.
+  with pySDAR to the article on the TENSTAND data files.
 
 # sdarr 0.10.0
 
@@ -25,7 +60,7 @@
   The metric for the digital resolution differs, so the quality checks may give another
   result: the limited resolution of noisy data is detected by the edition of 2025 now.
 * Removed `sdar_lazy()`, which only gave an estimate for the fit range from random
-  sub-samples. Use `sdar_downsample()` instead, which is faster and gives reproducible
+  subsamples. Use `sdar_downsample()` instead, which is faster and gives reproducible
   results, or `sdar()`. Install version 0.9.0 to reproduce previous evaluations.
 
 ## New features
@@ -48,11 +83,11 @@
 
 ## Bug fixes
 
-* `sdar_report()`: a report written to a md-file does not contain links to missing plots
+* `sdar_report()`: a report written to a md file does not contain links to missing plots
   anymore.
 * The minimum number of points in the fit range is rounded up now, as clarified in ASTM
-  E3076-25. It was rounded down before, e.g. to 39 of 197 points (19.8 %). This only
-  affects results, when the optimum fit has the minimum number of points, i.e. for test
+  E3076-25. It was rounded down before, e.g. to 39 of 197 points (19.8%). This only
+  affects results when the optimum fit has the minimum number of points, i.e. for test
   records without a sufficient linear region or for ideal curves without any noise.
 
 ## Other changes
@@ -72,12 +107,12 @@
 * Added the parameter `interval.exponent` to `fit_ramberg_osgood()` to find the
   exponent within another range of plastic deformation than the yield point. By
   default, both are found within `interval` as before.
-* `fit_ramberg_osgood()` gives a warning instead of an error, when the exponent can
-  not be determined, e.g. for noisy data. The yield point is still given. An error is
-  only given, when the yield point can not be determined by the offset method either.
+* `fit_ramberg_osgood()` gives a warning instead of an error when the exponent
+  cannot be determined, e.g. for noisy data. The yield point is still given. An error is
+  only given when the yield point cannot be determined by the offset method either.
 * The number of points used for the exponent is given in the results of
   `fit_ramberg_osgood()` (`Num.Obs.exponent`).
-* Added an article on the validation with the TENSTAND datafiles of the National
+* Added an article on the validation with the TENSTAND data files of the National
   Physical Laboratory (NPL).
 
 ## Other changes
@@ -97,7 +132,7 @@
   and for `sdar_lazy()` in general (see bug fixes).
 * `sdar_lazy()` reports the slope and intercept of the final linear regression on
   all data within the estimated fit range (as in the printed report) instead of a
-  weighted mean of the sub-samples.
+  weighted mean of the subsamples.
 * `synthesize_test_data()`: noise in x-values is not compensated by y-values
   anymore and the order of recording is kept, so results differ for
   `enob.x_noise > 0`. The levels of quantization were corrected.
@@ -112,7 +147,7 @@
 
 * `sdar()` uses cumulated sums instead of single linear regressions, which is
   faster by orders of magnitude. All possible windows are still evaluated.
-* Added `sdar_downsample()`, a deterministic sub-sampling modification for very
+* Added `sdar_downsample()`, a deterministic subsampling modification for very
   large test records.
 * Added `fit_ramberg_osgood()` to find yield point and exponent of the
   Ramberg-Osgood equation for tensile and bending tests, and
@@ -138,7 +173,7 @@
 ## Bug fixes
 
 * `sdar_lazy()`: the need for raising the offset (6.6.1 in ASTM E3076-18) was
-  never detected. Also not detected by `sdar()`, when points were removed from the
+  never detected. Also not detected by `sdar()` when points were removed from the
   search range.
 * `sdar_lazy()`: confidence intervals of the slope were calculated from the
   standard deviation of the intercept.
@@ -150,7 +185,7 @@
   before the tangency point were removed as well.
 * The percentage in the zeroth bin was not considered in the check of the digital
   resolution (6.5.6).
-* Random sub-samples might have contained one point less than requested.
+* Random subsamples might have contained one point less than requested.
 * Warnings on data quality are only given for the final search range.
 * Grouped data, data with perfectly constant increments, and columns without any
   variation in parts of the data are handled.
@@ -162,14 +197,14 @@
 
 # sdarr 0.7.0
 
-* remove de-noising features (unstable)
+* remove denoising features (unstable)
 * update documents
 * breaking change:
   * renamed sdar.lazy to sdar_lazy (to be in line with usual function names)
 
 # sdarr 0.6.1
 
-* Added an article on speed-benchmarking.
+* Added an article on speed benchmarking.
 
 # sdarr 0.6.0
 
@@ -177,7 +212,7 @@
 
 # sdarr 0.5.0
 
-* Change of function-interfaces for simplicity.
+* Change of function interfaces for simplicity.
 * Improvement of algorithm for synthesizing test data.
 * Fixed typos.
 * Use tidyverse_style

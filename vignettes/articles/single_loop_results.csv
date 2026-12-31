@@ -1,13 +1,13 @@
-"points","method","time","start","end"
-220,"single_loop",0.00705022,58,154
-220,"closed_form",0.00117299,58,154
-800,"single_loop",0.0549148,208,560
-800,"closed_form",0.00537904,208,560
-3200,"single_loop",0.866714,828,2242
-3200,"closed_form",0.0348065,828,2242
-6000,"single_loop",3.8529,1552,4205
-6000,"closed_form",0.0933638,1552,4205
-220,"sdarr",0.00114428997039795,58,154
-800,"sdarr",0.00818312168121338,208,560
-3200,"sdarr",0.115820646286011,828,2242
-6000,"sdarr",0.393379926681519,1552,4205
+"points","method","time","start","end","machine"
+220,"single_loop",0.00806252,58,154,"AMD Ryzen 7 5800X 8-Core Processor, R 4.6.2, Python 3.14.11"
+220,"closed_form",0.00147786,58,154,"AMD Ryzen 7 5800X 8-Core Processor, R 4.6.2, Python 3.14.11"
+800,"single_loop",0.0525099,208,560,"AMD Ryzen 7 5800X 8-Core Processor, R 4.6.2, Python 3.14.11"
+800,"closed_form",0.00636315,208,560,"AMD Ryzen 7 5800X 8-Core Processor, R 4.6.2, Python 3.14.11"
+3200,"single_loop",0.75473,828,2242,"AMD Ryzen 7 5800X 8-Core Processor, R 4.6.2, Python 3.14.11"
+3200,"closed_form",0.0396721,828,2242,"AMD Ryzen 7 5800X 8-Core Processor, R 4.6.2, Python 3.14.11"
+6000,"single_loop",3.48227,1552,4205,"AMD Ryzen 7 5800X 8-Core Processor, R 4.6.2, Python 3.14.11"
+6000,"closed_form",0.096767,1552,4205,"AMD Ryzen 7 5800X 8-Core Processor, R 4.6.2, Python 3.14.11"
+220,"sdarr",0.000879287719726562,58,154,"AMD Ryzen 7 5800X 8-Core Processor, R 4.6.2, Python 3.14.11"
+800,"sdarr",0.0059511661529541,208,560,"AMD Ryzen 7 5800X 8-Core Processor, R 4.6.2, Python 3.14.11"
+3200,"sdarr",0.0773406028747559,828,2242,"AMD Ryzen 7 5800X 8-Core Processor, R 4.6.2, Python 3.14.11"
+6000,"sdarr",0.252997398376465,1552,4205,"AMD Ryzen 7 5800X 8-Core Processor, R 4.6.2, Python 3.14.11"

@@ -1,3 +1,15 @@
+#' Hint for test records with a sudden end of the linear region
+#' @noRd
+hint_smoothing <- function(smooth) {
+  if (smooth > 0) {
+    return("")
+  }
+  paste(
+    " If the linear region ends abruptly, smooth = \"auto\" might help",
+    "(not part of ASTM E3076)."
+  )
+}
+
 #' Run the SDAR algorithm on prepared data
 #' @noRd
 sdar_execute <- function(prepared_data,
@@ -19,7 +31,7 @@ sdar_execute <- function(prepared_data,
 
   # Give a welcome message
   if (verbose) {
-    message("SDAR-algorithm\n")
+    message("SDAR algorithm\n")
   }
 
   # fit range might be searched on smoothed data
@@ -27,8 +39,10 @@ sdar_execute <- function(prepared_data,
   if (smooth > 0) {
     search_data <- smooth_record(prepared_data, smooth)
     if (verbose) {
-      message("  Fit range is searched on smoothed data (moving average of ", smooth,
-        " points).\n  Note: smoothing is not part of ASTM E3076.\n")
+      message(
+        "  Fit range is searched on smoothed data (moving average of ", smooth,
+        " points).\n  Note: smoothing is not part of ASTM E3076.\n"
+      )
     }
   }
 
@@ -36,15 +50,21 @@ sdar_execute <- function(prepared_data,
   # repeat until the upper index is not the last point in the optimum region
   while (!optimum_fit_is_found) {
     # do step 1:
-    normalized_data <- normalize_data(
-      data = search_data,
-      otr.info = otr.info,
-      raise_offset_times = raise_offset_times,
-      edition = edition,
-      verbose = verbose.all,
-      plot = plot.all,
-      plotFun = plotFun.all
+    normalized_data <- tryCatch(
+      normalize_data(
+        data = search_data,
+        otr.info = otr.info,
+        raise_offset_times = raise_offset_times,
+        edition = edition,
+        verbose = verbose.all,
+        plot = plot.all,
+        plotFun = plotFun.all
+      ),
+      sdarr_no_fit_region = function(error) {
+        stop(conditionMessage(error), hint_smoothing(smooth), call. = FALSE)
+      }
     )
+    if (raise_offset_times == 0) first_tangent <- normalized_data$tangency.point
 
     # find best fit
     optimum_fit <- find_linear_regressions(
@@ -107,6 +127,20 @@ sdar_execute <- function(prepared_data,
     plotFun = plotFun
   )
 
+  # The best fit often reaches the last point, if the linear region ends abruptly
+  # (e.g. at an upper yield point) or has few points only. The offset might be raised
+  # beyond the yield point then. The slope is much lower than the one of the first
+  # tangent in this case.
+  beyond_yield <- raise_offset_times > 0 &&
+    assembled_results$Slope_Determination_Results$finalSlope <
+      0.5 * first_tangent$y.tangent / first_tangent$x.tangent
+  if (beyond_yield) {
+    warning("The fit range is beyond the yield point: the linear region has too few ",
+      "points or ends abruptly.", hint_smoothing(smooth),
+      call. = FALSE
+    )
+  }
+
   # get the number of points for the final fit
   points.fit <- sum(dplyr::between(
     normalized_data$data.normalized$otr.idx,
@@ -142,7 +176,7 @@ sdar_execute <- function(prepared_data,
     "passed.check.fit" = assembled_results$Fit_Quality_Metrics$passed.check,
     "definition" = definition,
     "smooth" = smooth
-  ) %>%
+  ) |>
     set_units(.labels = results.labels)
 
   # return full results
@@ -154,14 +188,12 @@ sdar_execute <- function(prepared_data,
 
   # append plot
   if (plotFun || plotFun.all) {
-    results <- results %>% append(list("plots" = list(
-      "final.fit" = assembled_results$plots$plot.fit
-    )))
+    results$plots <- list("final.fit" = assembled_results$plots$plot.fit)
   }
 
   # append more plots
   if (plotFun.all) {
-    results$plots <- results$plots %>% append(list(
+    results$plots <- c(results$plots, list(
       "otr" = assembled_results$plots$plot.otr,
       "tangency" = assembled_results$plots$plot.tangency,
       "normalized" = assembled_results$plots$plot.normalized,
@@ -183,6 +215,7 @@ sdar_execute <- function(prepared_data,
     "n.grid" = n.grid,
     "edition" = edition,
     "ends_at_maximum" = ends_at_maximum,
+    "beyond_yield" = beyond_yield,
     "version" = as.character(utils::packageVersion("sdarr"))
   )
 
@@ -191,9 +224,9 @@ sdar_execute <- function(prepared_data,
 }
 
 
-#' @title SDAR-Algorithm
+#' @title SDAR Algorithm
 #'
-#' @description Run the SDAR-algorithm as standardized in "ASTM E3076". All
+#' @description Run the SDAR algorithm as standardized in ASTM E3076. All
 #'   possible windows within the search range are evaluated. The linear
 #'   regressions are calculated from cumulated sums, so also test data with high
 #'   resolution can be analyzed in reasonable time.
@@ -206,20 +239,28 @@ sdar_execute <- function(prepared_data,
 #'     with at least 11 bits required for the edition of 2025. The relative
 #'     resolution is 11 divided by this value. The result is limited to 12 bits.
 #'   * test records without a knee, e.g. of brittle materials (6.6.1): the edition of
-#'     2025 gives a result, when the linear region extends to the maximum of y. An
+#'     2025 gives a result when the linear region extends to the maximum of y. An
 #'     error is given for the edition of 2018.
 #'
 #' @section Engineering vs. true stress and strain:
 #'   The algorithm itself does not depend on the definition of the data, but the
 #'   resulting slope does (see [engineering_to_true()]). By default, data is used
-#'   as is. Set `definition.data` to the definition of your data to have it
-#'   reported in the results. Set `definition.fit` to have the data converted
-#'   before the analysis, e.g. use `definition.data = "engineering"` and
-#'   `definition.fit = "true"` to get a Young's modulus for finite element
-#'   analysis from a tensile test. Data beyond the maximum engineering stress is
+#'   as is, i.e. engineering values are analyzed as engineering values and true
+#'   values as true values. Set `definition.data` to the definition of your data to
+#'   have it reported in the results. Set `definition.fit` as well to have the data
+#'   converted before the analysis. Data beyond the maximum engineering stress is
 #'   removed before a conversion.
 #'
-#'   Do not use the conversion for force-displacement data and bending tests.
+#'   Use engineering values to report the results of a tensile test. For metals,
+#'   Young's modulus in true values typically differs by less than 0.5%. The
+#'   linear region of very soft metals might not be found in true values, as the
+#'   curve can be nearly straight for a long range after yielding. The quality
+#'   checks do not pass in this case.
+#'
+#'   Force-displacement data and bending tests can be analyzed as well, but only as
+#'   is: the conversion between engineering and true values requires a homogeneous,
+#'   uniaxial stress, i.e. stress and strain from a tensile test. Do not set
+#'   `definition.data` and `definition.fit` in this case.
 #'
 #' @section Smoothing:
 #'   For noisy data, the window with the lowest normalized residual tends to be
@@ -229,13 +270,20 @@ sdar_execute <- function(prepared_data,
 #'   number of points used for smoothing is given in the results. Note that
 #'   smoothing is not part of ASTM E3076.
 #'
-#'   The number of points should be 2 % to 3 % of the points in the search range,
+#'   The number of points should be 2% to 3% of the points in the search range,
 #'   which is used for `smooth = "auto"`. Smoothing over too many points increases
 #'   the error of the slope.
 #'
+#'   Smoothing is worthwhile for a relative y-noise above approx. 0.3, see the data
+#'   quality metrics. The error of the slope is small anyway with less noise. It
+#'   might also help if the fit range is found beyond the yield point, which gives a
+#'   warning. This might happen if the linear region ends abruptly, e.g. at an upper
+#'   yield point. If the linear region has too few points, repeat the test with a
+#'   higher sampling rate instead.
+#'
 #' @references Lucon, E. (2019). Use and validation of the slope determination
-#'   by the analysis of residuals (SDAR) algorithm (NIST TN 2050; p. NIST TN
-#'   2050). National Institute of Standards and Technology.
+#'   by the analysis of residuals (SDAR) algorithm (NIST Technical Note 2050).
+#'   National Institute of Standards and Technology.
 #'   \doi{10.6028/NIST.TN.2050}
 #'
 #' @references Standard Practice for Determination of the Slope in the Linear
@@ -246,7 +294,7 @@ sdar_execute <- function(prepared_data,
 #'
 #' @references Graham, S., & Adler, M. (2011). Determining the Slope and Quality
 #'   of Fit for the Linear Part of a Test Record. Journal of Testing and
-#'   Evaluation - J TEST EVAL, 39. \doi{10.1520/JTE103038}
+#'   Evaluation, 39(2), 260-268. \doi{10.1520/JTE103038}
 #'
 #' @param data Data record to analyze. Labels of the data columns will be used
 #'   as units.
@@ -301,7 +349,7 @@ sdar_execute <- function(prepared_data,
 #' # will print a report and give a plot of the final fit
 #' result <- sdar(Al_6060_T66, strain, stress)
 #'
-#' # get Young's modulus for true stress and strain (e.g. for FEA)
+#' # convert the engineering values and analyze true stress and strain
 #' result_true <- sdar(Al_6060_T66, strain, stress,
 #'   verbose = FALSE, plot = FALSE,
 #'   definition.data = "engineering", definition.fit = "true"
@@ -309,8 +357,8 @@ sdar_execute <- function(prepared_data,
 #' result_true$sdar$finalSlope
 #'
 #' @returns A list containing a data.frame with the results of the final fit,
-#'   lists with the quality- and fit-metrics, a list containing the crated
-#'   plot-functions, and a list with the settings. See [sdar_report()] for
+#'   lists with the quality and fit metrics, a list containing the crated
+#'   plot functions, and a list with the settings. See [sdar_report()] for
 #'   creating a report.
 #'
 #' @export
@@ -328,7 +376,7 @@ sdar <- function(data, x, y,
     definition.data, definition.fit, verbose, plot
   )
 
-  # execute the SDAR-algorithm
+  # execute the SDAR algorithm
   sdar_execute(
     prepared_data = input$prepared_data,
     otr.info = input$otr.info,

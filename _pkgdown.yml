@@ -3,8 +3,11 @@ template:
   bootstrap: 5
   math-rendering: mathjax
 
+redirects:
+- ["articles/speed_improvment.html", "articles/speed_improvement.html"]
+
 reference:
-- title: SDAR-algorithm
+- title: SDAR algorithm
   desc: Determine the slope in the linear region of a test record.
   contents:
   - sdar
@@ -29,7 +32,9 @@ articles:
   navbar: ~
   contents:
   - ramberg_osgood
+  - material_parameters
   - articles/sdarr_validation
   - articles/round_robin_validation
   - articles/tenstand_validation
-  - articles/speed_improvment
+  - articles/speed_improvement
+  - articles/smoothing

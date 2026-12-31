@@ -1,0 +1,221 @@
+---
+title: "Speed Benchmarking the SDAR Algorithm"
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  out.width = "100%"
+)
+```
+
+```{r setup, message = FALSE, warning = FALSE, include = FALSE}
+# attach required packages
+library(sdarr)
+library(ggplot2)
+
+# common appearance of plots and tables
+source("style.R")
+
+# set a random seed
+set.seed(50041180)
+
+# name of the processor used for the benchmarks
+processor <- function() {
+  if (file.exists("/proc/cpuinfo")) {
+    info <- readLines("/proc/cpuinfo")
+    name <- sub("^[^:]*:\\s*", "", grep("^model name", info, value = TRUE)[1])
+    if (any(grepl("^flags.*hypervisor", info))) name <- paste(name, "(virtual machine)")
+  } else {
+    name <- tryCatch(system2("sysctl", c("-n", "machdep.cpu.brand_string"), stdout = TRUE),
+                     error = function(e) NA)
+  }
+  if (is.na(name)) name <- Sys.info()[["machine"]]
+  gsub("\\(R\\)|\\(TM\\)", "", name)
+}
+```
+
+# Number of Linear Regressions
+
+The SDAR algorithm as standardized in ASTM E3076-25 [[1](#references)] considers every possible linear fit of contiguous data within the search range. With $N$ points in the search range and at least $N_{min}$ points in a fit, the number of linear regressions is:
+
+$$N_{fits} = \frac{1}{2}\cdot\left[(N - N_{min} + 1)^2 + (N - N_{min} + 1)\right] \tag{1}$$
+
+So the number of linear regressions scales with the square of the number of points: `r format(0.5 * (177^2 + 177), big.mark = ",")` regressions are required for the 220 points of the Reference Data Set, and `r format(0.5 * (1601^2 + 1601), big.mark = ",")` for 2,000 points. This made the algorithm painfully slow for test data with high resolution.
+
+# Evaluating Windows by Cumulated Sums
+
+The optimum fit is the one with the lowest normalized residual:
+
+$$NormResidual = \frac{\sum\left(y_i - m\cdot x_i - b\right)^2}{\sum\left(y_i - \bar{y}\right)^2} \tag{2}$$
+
+For a linear regression, eq. (2) is identical to:
+
+$$NormResidual = 1 - \frac{S_{xy}^2}{S_{xx}\cdot S_{yy}} \tag{3}$$
+
+with
+
+$$S_{xy} = \sum x_i y_i - \frac{1}{n}\sum x_i \sum y_i \tag{4}$$
+
+and $S_{xx}$ and $S_{yy}$ accordingly. Only five sums ($x$, $y$, $x^2$, $y^2$, and $x\cdot y$) are required for each of the windows. When these sums are cumulated once for the complete search range, the sum for a window from $i$ to $j$ is just a difference of two values:
+
+$$\sum_{k=i}^{j} x_k = C_j - C_{i-1} \quad\textrm{with}\quad C_j = \sum_{k=1}^{j} x_k \tag{5}$$
+
+Hence, the effort for a window does not depend on the number of points within the window. `sdar()` still evaluates all possible windows as required by the standard. The final fit is a linear regression by the least squares method (`.lm.fit()`), which uses all points within the optimum window.
+
+Fast implementations of this step were also described by Kozar [[2](#references)]. The regressions are calculated from sums as well, which are updated point by point (as suggested by S. M. Graham) or cumulated for all windows with the same first point. The normalized residual is estimated from the sums and calculated by eq. (2) for promising windows only. With eq. (3), the exact residual of every window is obtained directly from the sums, so neither an estimate nor a threshold is required.
+
+The residuals of data without noise, e.g. from simulations, are smaller than the round-off of eq. (3). In this case, the search is repeated with the deviations from the line found by the first search.
+
+```{r single_loop, eval = nzchar(Sys.getenv("SDARR_PYTHON")), message = FALSE, warning = FALSE, echo = FALSE}
+# SDARR_PYTHON is a python interpreter with numpy, SDARR_DS1_CSV is the Reference Data Set
+reference <- read.csv(Sys.getenv("SDARR_DS1_CSV")) |>
+  sdar(extensometer, force, verbose = FALSE, plot = FALSE)
+reference <- rlang::fn_env(reference$plots$normalized)$plot.data
+
+resampled <- lapply(c(220, 800, 3200, 6000), function(points) {
+  position <- seq(1, nrow(reference), length.out = points)
+  as.data.frame(lapply(reference, function(value) {
+    approx(seq_along(value), value, position)$y
+  }))
+})
+paths <- replicate(length(resampled), tempfile(fileext = ".csv"))
+invisible(Map(write.csv, resampled, paths, row.names = FALSE))
+python <- read.csv(text = system2(Sys.getenv("SDARR_PYTHON"),
+  c("single_loop_benchmark.py", paths), stdout = TRUE))
+
+r <- purrr::list_rbind(lapply(resampled, function(data) {
+  search <- function() {
+    sdarr:::search_windows.exact(data[[1]], data[[2]], sdarr:::minimum_window(nrow(data)))
+  }
+  times <- replicate(max(5, round(30000 / nrow(data))), {
+    begin <- Sys.time()
+    search()
+    as.numeric(difftime(Sys.time(), begin, units = "secs"))
+  })
+  data.frame(points = nrow(data), method = "sdarr", time = median(times),
+             start = search()$start, end = search()$end)
+}))
+single_loop <- rbind(python, r)
+stopifnot(all(tapply(paste(single_loop$start, single_loop$end), single_loop$points,
+                     function(window) length(unique(window)) == 1)))
+single_loop$machine <- paste0(processor(), ", ", R.version$language, " ", getRversion(), ", ",
+  system2(Sys.getenv("SDARR_PYTHON"), "--version", stdout = TRUE))
+write.csv(single_loop, "single_loop_results.csv", row.names = FALSE)
+```
+
+```{r single_loop_machine, include = FALSE}
+single_loop.machine <- read.csv("single_loop_results.csv")$machine[1]
+benchmark.machine <- read.csv("benchmark_results.csv")$machine[1]
+```
+
+Table 1 compares the processing time for finding the optimum fit. The single loop method, i.e. the fastest of the methods with identical results, was implemented in Python according to the description in the paper by Kozar [[2](#references)]. The Reference Data Set was resampled to different lengths by linear interpolation. All of the implementations find the same fit. The times were measured on the following machine: `r single_loop.machine`.
+
+```{r single_loop_table, message = FALSE, warning = FALSE, echo = FALSE}
+single_loop <- read.csv("single_loop_results.csv") |>
+  dplyr::mutate("factor" = time[method == "single_loop"] / time, .by = "points") |>
+  tidyr::pivot_wider(id_cols = "points", names_from = "method", values_from = c("time", "factor"))
+
+# two significant digits, including a trailing zero
+two_digits <- function(value) {
+  value <- signif(value, 2)
+  formatC(value, format = "f", digits = max(0, 1 - floor(log10(value))), big.mark = ",")
+}
+milliseconds <- function(time) two_digits(1000 * time)
+with_factor <- function(time, factor) {
+  paste0(vapply(time, milliseconds, ""), " (", vapply(factor, two_digits, ""), "x)")
+}
+single_loop |>
+  dplyr::transmute(
+    "Points in search range" = format(points, big.mark = ",", trim = TRUE),
+    "Single loop method (Python)" = vapply(time_single_loop, milliseconds, ""),
+    "Eq. (3) (Python)" = with_factor(time_closed_form, factor_closed_form),
+    "sdar() (R)" = with_factor(time_sdarr, factor_sdarr)
+  ) |>
+  show_table(align = c("r", "r", "r", "r"),
+             caption = "Table 1: Processing time in ms for finding the optimum fit, speed-up compared to the single loop method in Python in brackets")
+```
+
+The speed-up is highest for the largest number of points: the number of windows with an estimate close to the minimum increases with the number of points, and each of them has to be evaluated by eq. (2). For eq. (3) in Python, the speed-up increases steadily, while it hardly changes up to 3,200 points for `sdar()`. It also depends on the data, e.g. on noise. The time for all other steps of `sdar()` is not included here.
+
+# Subsampling Modification
+
+For very large test records, the number of windows can be reduced: `sdar_downsample()` evaluates windows with limits on an equidistant grid only and refines the best of them to single data points. It is deterministic and uses all points for each of the regressions. The method of a constant number of increments by Kozar [[2](#references)] uses a grid as well, but without the refinement.
+
+# Benchmark
+
+Synthetic test records resembling tensile testing of aluminium (EN AW-6060-T66) with a toe region and some minor noise in the stress data are created in different resolutions. The median processing time of 11 runs on one core of the following machine is given in the plot and in Table 2: `r benchmark.machine`.
+
+```{r benchmark, eval = nzchar(Sys.getenv("SDARR_BENCHMARK")), message=FALSE, warning=FALSE, echo=FALSE}
+# set SDARR_BENCHMARK to run the benchmark again
+run <- function(name, data) {
+  algorithm <- get(name, envir = asNamespace("sdarr"))
+  evaluate <- function() algorithm(data, strain, stress, verbose = FALSE, plot = FALSE)$sdar
+  # first run is not included in the time (loading of packages)
+  result <- evaluate()
+  time <- median(replicate(11, system.time(evaluate())[["elapsed"]]))
+  data.frame("algorithm" = paste0(name, "()"), "time" = time,
+             "points" = as.numeric(result$Num.Obs.normalized),
+             "slope" = as.numeric(result$finalSlope))
+}
+
+benchmark <- purrr::list_rbind(lapply(seq(12, 18, 0.5), function(enob) {
+  data <- synthesize_test_data(
+    slope = 69000, yield.y = 160, ultimate.y = 215, ultimate.x = 0.08,
+    offset = 10, enob.x = enob, enob.y = 16, enob.y_noise = 0.5,
+    toe.start.y = 3, toe.end.y = 10, toe.start.slope = 13600
+  )
+  purrr::list_rbind(lapply(c("sdar", "sdar_downsample"), run, data))
+}))
+benchmark$machine <- paste0(processor(), ", ", R.version$language, " ", getRversion())
+write.csv(benchmark, "benchmark_results.csv", row.names = FALSE)
+```
+
+```{r benchmark_plot, message=FALSE, warning=FALSE, echo=FALSE, fig.height=4, fig.width=6}
+benchmark <- read.csv("benchmark_results.csv")
+
+benchmark.plot <- ggplot(benchmark, aes(x = points, y = time, color = algorithm)) +
+  geom_line() +
+  geom_point() +
+  scale_x_log10() +
+  scale_y_log10() +
+  theme_bw() +
+  labs(title = "Processing Time over Number of Points in Search Range",
+       x = "Points in search range", y = "Time (in seconds)")
+show_plot(benchmark.plot, dynamicTicks = FALSE)
+```
+
+```{r benchmark_table, message=FALSE, warning=FALSE, echo=FALSE}
+benchmark |>
+  dplyr::mutate("deviation" = (slope / slope[algorithm == "sdar()"] - 1) * 100,
+                .by = "points") |>
+  dplyr::filter(points %in% unique(points)[c(1, 5, 9, 13)]) |>
+  dplyr::transmute(
+    "Points in search range" = points,
+    "Nmin" = ceiling(0.2 * points - 1e-9), # rounded up as in sdar()
+    "Number of windows" = format(
+      0.5 * ((points - Nmin + 1)^2 + points - Nmin + 1),
+      big.mark = ",", scientific = FALSE),
+    "Function" = algorithm,
+    "Time (in s)" = sprintf("%.3f", time),
+    "Slope (in GPa)" = sprintf("%.3f", slope / 1000),
+    "Deviation from sdar() (in %)" = sprintf("%.4f", deviation)
+  ) |>
+  dplyr::select(-"Nmin") |>
+  show_table(align = c("c", "r", "l", "c", "c", "c"),
+                  caption = "Table 2: Processing time and resulting slope")
+```
+
+The time of `sdar_downsample()` is not constant, but increases much less than the one of `sdar()`: the number of evaluated windows hardly depends on the number of points, while preparing and normalizing the complete test record takes longer for larger files.
+
+# Conclusion
+
+* Use `sdar()` by default. It evaluates all windows as required in ASTM E3076.
+* Use `sdar_downsample()` for test records with several thousand points in the search range.
+* To reproduce evaluations made with previous versions, install the respective version, e.g. `remotes::install_github("soylentOrange/sdarr@v0.7.0")`.
+
+# References
+
+1. Standard Practice for Determination of the Slope in the Linear Region of a Test Record (ASTM E3076-25). (2025). [doi: 10.1520/E3076-25](https://doi.org/10.1520/E3076-25)
+2. Kozar, R. W. (2025). Efficient Implementation of ASTM E3076-18 Section 6.6. In: Application of Automation Technology and Advanced Analysis Techniques in Fatigue and Fracture Testing: 7th Volume (ASTM STP 1654), 85–102. [doi: 10.1520/STP165420240028](https://doi.org/10.1520/STP165420240028)

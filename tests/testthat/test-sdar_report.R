@@ -30,14 +30,15 @@ test_that("modifications of the standard procedure are reported", {
   expect_match(format(sdar_report(previous))[1], "ASTM E3076-18")
   expect_no_match(standard, "not according to")
   modified <- quiet(sdar_downsample(data, strain, stress,
-    plot = FALSE, smooth = 5, Nmin_factor = 0.3, definition.data = "true"))
+    plot = FALSE, smooth = 5, Nmin_factor = 0.3, definition.data = "true"
+  ))
   modified <- remarks(modified)
-  for (entry in c("not according to", "grid of 200", "average of 5", "30 %", "true stress")) {
+  for (entry in c("not according to", "grid of 200", "average of 5", "30%", "true stress")) {
     expect_match(modified, entry)
   }
   # results of sdar_lazy() of previous versions
   previous$settings$lazy <- TRUE
-  expect_match(remarks(previous), "random sub-sampling")
+  expect_match(remarks(previous), "random subsampling")
 })
 
 test_that("an accepted relative resolution above 1 is explained", {
@@ -107,7 +108,7 @@ test_that("report can be rendered", {
       path <- tempfile(fileext = extension)
       on.exit(unlink(path))
       sdar_report(result, file = path, plots = plots)
-      # there are no plots within a md-file
+      # there are no plots within a md file
       if (extension == ".md") expect_false(any(grepl("![", readLines(path), fixed = TRUE)))
       file.size(path)
     }, 0)

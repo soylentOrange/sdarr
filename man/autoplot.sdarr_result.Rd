@@ -27,24 +27,24 @@ resolution,
 \item{...}{Not used.}
 }
 \value{
-A ggplot2-graphic.
+A ggplot2 graphic.
 }
 \description{
-Create the plots provided with the results as ggplot2-graphics,
+Create the plots provided with the results as ggplot2 graphics,
 e.g. to change their appearance or to convert them into interactive plots
 with \code{plotly::ggplotly()}. The package ggplot2 needs to be installed.
 }
 \details{
-The plots are the same as given by the plot-functions in \code{plots} of the
-results. For \code{fit_ramberg_osgood()}, the plots of the SDAR-algorithm are
+The plots are the same as given by the plot functions in \code{plots} of the
+results. For \code{fit_ramberg_osgood()}, the plots of the SDAR algorithm are
 available as well. Its \code{final.fit} is the Ramberg-Osgood fit, use
 \code{autoplot(result$sdar)} for the final fit of the linear region.
 
-There is no \code{"regression"}, when the yield point is only available by the offset
+There is no \code{"regression"} when the yield point is only available by the offset
 method.
 }
 \examples{
-\dontshow{if (requireNamespace("ggplot2", quietly = TRUE)) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
+\dontshow{if (requireNamespace("ggplot2", quietly = TRUE)) withAutoprint(\{ # examplesIf}
 library(ggplot2)
 
 # Synthesize a test record resembling EN AW-6060-T66
