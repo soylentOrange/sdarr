@@ -259,6 +259,8 @@ The plot shows the deviation from the center of the agreed range, which
 is marked by the gray bars. The agreed ranges of the real tensile tests
 are narrow, and the differences between the methods are small as well.
 
+![](tenstand_validation_files/figure-html/yield-plot-1.png)
+
 ### Influence of Noise on the Yield Point
 
 Files 57, 61, and 63 are based on the same synthetic curve, so the yield
@@ -270,6 +272,8 @@ with the shifted elastic line and gives similar values, as a single data
 point is sufficient for an intersection. Ramberg-Osgood fitting uses all
 points within a range and is less affected. The plot shows the deviation
 from the value without noise.
+
+![](tenstand_validation_files/figure-html/noise-plot-1.png)
 
 Table 3 gives the results for 100 repetitions with artificial noise of
 the same level as in files 61 and 63. An even wider range of 0.25 to 4

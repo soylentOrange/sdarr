@@ -83,6 +83,8 @@ The following plot shows the error of the slope which is not exceeded by
 the mean hides that large errors are possible. Each point summarizes 200
 test records. Table 2 gives the number of errors above 1%.
 
+![](smoothing_files/figure-html/widths-1.png)
+
 The dashed line shows the 2.5% used for `smooth = "auto"`:
 
 - **Without smoothing**, more points in the search range hardly reduce
@@ -191,39 +193,82 @@ frequent.
 
 ## Fit Range beyond the Yield Point
 
-The offset is raised as long as the best fit range reaches the last
-point of the search range. This might continue until the search range
-extends beyond the yield point, so that the fit range is found in the
-plastic region. There are two reasons:
+The search range is found by a tangent from an offset point. This offset
+depends on the maximum of the test record, and it is raised as long as
+the best fit range reaches the last point of the search range. Thus, the
+search range might extend beyond the yield point, so that the fit range
+is found in the plastic region. There are three reasons:
 
 - The linear region has **too few points**. Repeat the test with a
   higher sampling rate, as smoothing does not help in this case.
 - The linear region **ends abruptly**, e.g. at an upper yield point.
   Smoothing might help: it rounds off the end of the linear region, so
   the best fit range does not reach the last point.
+- The linear region is followed by **strong hardening**, i.e. the
+  maximum is several times higher than the yield point. This was also
+  described by Kozar \[[4](#references)\]. The offset is too high in
+  this case. Smoothing does not help, but limiting the search with
+  `y.max` does.
 
 These results fail the quality checks. In addition,
 [`sdar()`](https://soylentorange.github.io/sdarr/reference/sdar.md)
-gives a warning if the slope is less than half of the slope of the first
-tangent. The following example is a synthetic test record with an upper
-yield point and a slope of 200 GPa:
+gives a warning if the fitted line is far above the first point of the
+test record. The limit is 25% of the upper bound of the fit range (both
+measured from the first point). The slope is at least 25% lower than the
+mean slope up to the end of the fit range then. The following example is
+a synthetic test record with an upper yield point and a slope of 200
+GPa:
 
-    #> Warning in .local(x, ...): No method asJSON S3 class: formula
-    #> Warning in .local(x, ...): No method asJSON S3 class: formula
-    #> Warning in .local(x, ...): No method asJSON S3 class: formula
-    #> Warning in .local(x, ...): No method asJSON S3 class: formula
-    #> Warning in .local(x, ...): No method asJSON S3 class: formula
+![](smoothing_files/figure-html/sudden-1.png)
 
 Without smoothing, the fit range is found beyond the yield point. The
 slope is 1.7 GPa and
 [`sdar()`](https://soylentorange.github.io/sdarr/reference/sdar.md)
 gives this warning:
 
-    #> The fit range is beyond the yield point: the linear region has too few points or ends
-    #> abruptly. If the linear region ends abruptly, smooth = "auto" might help (not part of
-    #> ASTM E3076).
+    #> The fit range is probably beyond the yield point: the fitted line is far above the start
+    #> of the test record. Repeat the analysis with y.max = 322, i.e. below this fit range. If
+    #> the linear region ends abruptly, smooth = "auto" might help (not part of ASTM E3076).
 
-Using `smooth = "auto"`, the slope is 200.0 GPa.
+When the analysis is repeated with a `y.max` of 322, the slope is 200.0
+GPa. Using `smooth = "auto"` for the complete test record, the slope is
+200.0 GPa.
+
+## Fit Range within the Toe Region
+
+The slope is often lower at the start of the test record, e.g. due to
+slack in the load train or seating of the specimen. The SDAR algorithm
+usually finds a fit range above a small toe region. This might fail for
+a large toe region, as also described by Kozar \[[4](#references)\]. The
+following example is a synthetic test record with a slope of 69 GPa,
+which is only 40 GPa up to a stress of 50 MPa:
+
+![](smoothing_files/figure-html/toe-1.png)
+
+The fit range (solid) is found within the toe region. The extended line
+(dashed) shows that this fit does not describe the test record above:
+the slope increases.
+[`sdar()`](https://soylentorange.github.io/sdarr/reference/sdar.md)
+gives a warning in this case:
+
+    #> The fit range is probably affected by a toe region: the slope of the test record
+    #> increases above the start of the fit range. Examine the plot of the final fit. y.min can
+    #> be used to ignore the toe region when searching the fit range (not part of ASTM E3076).
+
+Using `y.min = 55`, the fit range is only searched above 55 MPa. The
+slope is 68.5 GPa.
+
+Do not remove the first part of the test record instead. The slope is
+the same, but the quality metrics are not: ASTM E3076 requires that the
+fit range covers at least 40% of the range from the first point to the
+tangency point. This share is 35% for `y.min = 55`, but 62% when the
+data below 55 MPa are removed. Thus, a fit range might pass the check
+only because a part of the test record is missing.
+
+The warning is given if the slope increases by more than 1% above the
+start of the fit range. It might be missing if the linear region has
+only few points or if the sampling rate changes within the linear
+region. Therefore, always examine the plot of the final fit.
 
 ## Conclusion
 
@@ -231,11 +276,13 @@ Using `smooth = "auto"`, the slope is 200.0 GPa.
   [`sdar()`](https://soylentorange.github.io/sdarr/reference/sdar.md)
   without smoothing by default, as only this is the procedure of ASTM
   E3076.
+- Use `y.max` if the fit range is probably beyond the yield point, and
+  `y.min` if it is probably affected by a toe region. Both cases give a
+  warning. State the limits, as given in the remarks of
+  [`sdar_report()`](https://soylentorange.github.io/sdarr/reference/sdar_report.md).
 - Use `smooth = "auto"` for noisy data, i.e. a relative y-noise above
-  approx. 0.3, or if the linear region ends abruptly and
-  [`sdar()`](https://soylentorange.github.io/sdarr/reference/sdar.md)
-  gives a warning. State that smoothing was used, as given in the
-  remarks of
+  approx. 0.3. It might also help if the linear region ends abruptly.
+  State that smoothing was used, as given in the remarks of
   [`sdar_report()`](https://soylentorange.github.io/sdarr/reference/sdar_report.md).
 - Use a high sampling rate in the linear region. A large number of
   points in the complete test is not sufficient.
@@ -263,3 +310,8 @@ script
     Automation Technology and Advanced Analysis Techniques in Fatigue
     and Fracture Testing: 7th Volume (ASTM STP 1654), 22–51. [doi:
     10.1520/STP165420240006](https://doi.org/10.1520/STP165420240006)
+4.  Kozar, R. W. (2025). Experiences Using ASTM E3076-18 to Analyze
+    Uniaxial Tensile Data. In: Application of Automation Technology and
+    Advanced Analysis Techniques in Fatigue and Fracture Testing: 7th
+    Volume (ASTM STP 1654), 52–69. [doi:
+    10.1520/STP165420240022](https://doi.org/10.1520/STP165420240022)

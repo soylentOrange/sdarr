@@ -140,6 +140,8 @@ The following plot compares the table to a deliberately incorrect input
 (purple line), where the plastic deformation starts at the yield point.
 The smooth transition is lost in this case:
 
+![](material_parameters_files/figure-html/onset-plot-1.png)
+
 The table (dots) agrees with the tensile test, while the incorrect input
 overestimates the stress by up to 16%.
 
@@ -416,8 +418,12 @@ The parameters are those of the fit in engineering values: Young’s
 modulus \\E\\ = 68916 MPa, yield point \\\sigma_y\\ = 160.01 MPa, and
 exponent \\n\\ = 12.29.
 
+![](material_parameters_files/figure-html/verification-plot-1.png)
+
 The second plot shows the deviation from the reference for all of the
 steps of the simulation within the range of Table 1:
+
+![](material_parameters_files/figure-html/deviation-plot-1.png)
 
 The deviation is below 0.5% for the whole range of the table. It is
 mainly caused by the table itself, as the stress is interpolated
@@ -511,6 +517,8 @@ steel.table <- create_table(stress / steel.fit$slope + plastic, stress, steel.E.
 The plot on the right shows the transition from the fit to the test
 record at the yield point (blue dot). It is marked by a frame in the
 plot on the left:
+
+![](material_parameters_files/figure-html/combine-plot-1.png)
 
 For noisy test records, smooth the stress above the yield point first,
 e.g. with

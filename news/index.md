@@ -21,11 +21,18 @@
   results only need the package graphics, so they also work without
   sdarr and dplyr.
 - Added a citation for `citation("sdarr")`.
-- Added a warning when the fit range is found beyond the yield point, as
-  the linear region has too few points or ends abruptly, e.g. at an
-  upper yield point. These results already failed the quality checks.
-  Searching the fit range on smoothed data might help in the latter
-  case.
+- Added a warning when the fit range is probably beyond the yield point,
+  as the linear region has too few points, ends abruptly (e.g. at an
+  upper yield point), or is followed by strong hardening. These results
+  already failed the quality checks.
+- Added a warning when the fit range is probably affected by a toe
+  region, i.e. when the slope of the test record increases above the
+  start of the fit range.
+- Added the parameters `y.min` and `y.max` to limit the search for the
+  fit range, e.g. to ignore a toe region. The quality metrics still
+  refer to the complete test record, which is not the case when removing
+  the data beforehand. The limits are not part of ASTM E3076 and are
+  given in the report.
 - Added an article on the influence of smoothing and subsampling on the
   slope.
 - Fixed

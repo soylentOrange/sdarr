@@ -18,6 +18,8 @@ sdar(
   definition.data = "unspecified",
   definition.fit = definition.data,
   smooth = 0,
+  y.min = NULL,
+  y.max = NULL,
   edition = "2025"
 )
 ```
@@ -70,6 +72,15 @@ sdar(
   Number of points (odd) for smoothing the data when searching for the
   fit range or `"auto"`. Defaults to 0, i.e. no smoothing as given in
   ASTM E3076.
+
+- y.min, y.max:
+
+  Limits of y for searching the fit range (in units of y). Points before
+  `y.min` is reached and after `y.max` is exceeded are ignored. Defaults
+  to `NULL`, i.e. no limits as given in ASTM E3076. The quality metrics
+  are always calculated for the complete test record. The limits refer
+  to the converted values if `definition.fit` differs from
+  `definition.data`.
 
 - edition:
 
@@ -137,10 +148,39 @@ points increases the error of the slope.
 
 Smoothing is worthwhile for a relative y-noise above approx. 0.3, see
 the data quality metrics. The error of the slope is small anyway with
-less noise. It might also help if the fit range is found beyond the
-yield point, which gives a warning. This might happen if the linear
-region ends abruptly, e.g. at an upper yield point. If the linear region
-has too few points, repeat the test with a higher sampling rate instead.
+less noise. It might also help if the linear region ends abruptly, see
+below.
+
+## Limiting the fit range
+
+There are two reasons for an incorrect fit range, which give a warning
+(both were also described by Kozar, 2025):
+
+- **Toe region:** the slope is lower at the start of the test record,
+  e.g. due to slack or seating of the specimen. The warning is given if
+  the slope increases by more than 1% above the start of the fit range
+  (considering its standard error). It might be missing if there are
+  only few points in the linear region.
+
+- **Fit range beyond the yield point:** the search range depends on the
+  maximum of y. The linear region might be missed if it has too few
+  points, ends abruptly (e.g. at an upper yield point), or is followed
+  by strong hardening. The warning is given if the fitted line is far
+  above the first point of the test record, i.e. by more than 25% of the
+  upper bound of the fit range.
+
+Use `y.min` to ignore the toe region and `y.max` to ignore the data
+beyond the yield point when searching the fit range. This is not part of
+ASTM E3076, so it is given in the remarks of
+[`sdar_report()`](https://soylentorange.github.io/sdarr/reference/sdar_report.md).
+Examine the plot of the final fit to select the limits, and use the same
+limits for all specimens of a test series.
+
+Do not remove the toe region from the data instead: the quality metrics
+refer to the range from the first point to the tangency point. A small
+fit range might pass the check only because a part of the test record is
+missing. With `y.min` and `y.max`, the complete test record is used for
+the quality metrics.
 
 ## References
 
@@ -161,6 +201,12 @@ Graham, S., & Adler, M. (2011). Determining the Slope and Quality of Fit
 for the Linear Part of a Test Record. Journal of Testing and Evaluation,
 39(2), 260-268.
 [doi:10.1520/JTE103038](https://doi.org/10.1520/JTE103038)
+
+Kozar, R. W. (2025). Experiences Using ASTM E3076-18 to Analyze Uniaxial
+Tensile Data. In: Application of Automation Technology and Advanced
+Analysis Techniques in Fatigue and Fracture Testing: 7th Volume (ASTM
+STP 1654), 52-69.
+[doi:10.1520/STP165420240022](https://doi.org/10.1520/STP165420240022)
 
 ## See also
 
@@ -208,7 +254,7 @@ result <- sdar(Al_6060_T66, strain, stress)
 #>       --> pass
 #>   Fit Quality Metric: Curvature
 #>     1st Quartile
-#>       Relative Residual Slope: -0.000897641788074078
+#>       Relative Residual Slope: -0.000897641788074076
 #>       Number of Points:        12
 #>       --> pass
 #>     4th Quartile
@@ -223,6 +269,15 @@ result <- sdar(Al_6060_T66, strain, stress)
 #>       True Intercept:          0.000159438904557607 MPa
 #>       y-Range:                 9.43569553805774 MPa - 70.0918635170604 MPa
 
+
+# ignore the toe region when searching the fit range
+sdar(Al_6060_T66, strain, stress, y.min = 15, verbose = FALSE, plot = FALSE)$sdar
+#>   finalSlope trueIntercept y.lowerBound y.upperBound x.lowerBound x.upperBound
+#> 1   68998.06  0.0005670023      16.1811     70.09186 0.0002344322  0.001015873
+#>   Num.Obs.fit Num.Obs.normalized passed.check passed.check.data
+#> 1          41                 96         TRUE              TRUE
+#>   passed.check.fit  definition smooth
+#> 1             TRUE unspecified      0
 
 # convert the engineering values and analyze true stress and strain
 result_true <- sdar(Al_6060_T66, strain, stress,

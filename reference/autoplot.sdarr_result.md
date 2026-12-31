@@ -86,7 +86,4 @@ autoplot(result, "residuals")
 
 # change the appearance
 autoplot(result) + labs(title = "EN AW-6060-T66") + theme_classic()
-
-
-# use plotly::ggplotly(autoplot(result)) for an interactive plot
 ```

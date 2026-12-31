@@ -192,12 +192,16 @@ ggplot(plot.data, aes(x = x.log, y = y.log, color = "test record")) +
   labs(x = "ln(plastic strain / 0.002)", y = "ln(stress)")
 ```
 
+![](ramberg_osgood_files/figure-html/tensile-regression-1.png)
+
 The curve with the best fit is compared to the test record below. The
 plot on the right is a detail up to a strain of 1.4%, which is marked by
 a frame in the plot on the left. The fit is drawn as a thick line for
 the range of data used (0.8 to 1.25 times the offset strain) and as a
 dashed line outside of this range. The green band is the fit range of
 the slope found by the SDAR algorithm.
+
+![](ramberg_osgood_files/figure-html/tensile-curve-1.png)
 
 ## Four-Point Bending Test
 
@@ -327,6 +331,8 @@ The plastic displacement at the yield point is only 0.068 mm, so the
 shifted elastic line is close to the test record. The detail on the
 right shows the range around the yield point, which is marked by a frame
 in the plot on the left:
+
+![](ramberg_osgood_files/figure-html/bending-curve-1.png)
 
 ## Practical Hints
 

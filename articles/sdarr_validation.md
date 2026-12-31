@@ -18,6 +18,8 @@ A plot of the Reference Data Set (after downloading, unpacking and
 labeling) for validation of the Slope Determination by Analysis of
 Residuals (SDAR) algorithm is given below.
 
+![](sdarr_validation_files/figure-html/plot-Reference_Data_Set-1.png)
+
 ## Validation of the Standard SDAR Algorithm (sdar)
 
 ``` r
@@ -48,11 +50,11 @@ sdar_result <- E3076_DS1_2018 |>
 #>       --> pass
 #>   Fit Quality Metric: Curvature
 #>     1st Quartile
-#>       Relative Residual Slope: 0.366359693308656
+#>       Relative Residual Slope: 0.366359693308662
 #>       Number of Points:        25
 #>       --> pass
 #>     4th Quartile
-#>       Relative Residual Slope: 0.205348930211828
+#>       Relative Residual Slope: 0.205348930211829
 #>       Number of Points:        25
 #>       --> pass
 #>   Fit Quality Metric: Fit Range
@@ -60,9 +62,11 @@ sdar_result <- E3076_DS1_2018 |>
 #>       --> pass
 #>   Un-normalized fit
 #>       Final Slope:             328.108508087124 kN/mm
-#>       True Intercept:          -0.0376051859940912 kN
+#>       True Intercept:          -0.0376051859940873 kN
 #>       y-Range:                 5.456632 kN - 14.35957 kN
 ```
+
+![](sdarr_validation_files/figure-html/sdar_check_plot-1.png)
 
 Result of the SDAR algorithm: The final slope is 328.11 kN/mm with a
 true intercept of -0.03761 kN. The fit range is 5.457 kN to 14.36 kN.
@@ -241,11 +245,11 @@ downsample_result <- E3076_DS1_2018 |>
 #>       --> pass
 #>   Fit Quality Metric: Curvature
 #>     1st Quartile
-#>       Relative Residual Slope: 0.366359693308656
+#>       Relative Residual Slope: 0.366359693308662
 #>       Number of Points:        25
 #>       --> pass
 #>     4th Quartile
-#>       Relative Residual Slope: 0.205348930211828
+#>       Relative Residual Slope: 0.205348930211829
 #>       Number of Points:        25
 #>       --> pass
 #>   Fit Quality Metric: Fit Range
@@ -253,7 +257,7 @@ downsample_result <- E3076_DS1_2018 |>
 #>       --> pass
 #>   Un-normalized fit
 #>       Final Slope:             328.108508087124 kN/mm
-#>       True Intercept:          -0.0376051859940912 kN
+#>       True Intercept:          -0.0376051859940873 kN
 #>       y-Range:                 5.456632 kN - 14.35957 kN
 ```
 
@@ -300,14 +304,14 @@ records.
 
 | Resolution (multiple) | Function | Points in search range | Time (in s) | Slope (in kN/mm) | Max. deviation from sdar() (in %) | Identical to sdar() |
 |:--:|:---|:--:|:--:|:--:|:--:|:--:|
-| 2 | sdar | 443 | 0.022 | 331.41 | 0.000 | 10 of 10 |
-| 2 | sdar_downsample | 443 | 0.027 | 331.41 | 0.000 | 10 of 10 |
-| 5 | sdar | 1101 | 0.034 | 331.51 | 0.000 | 10 of 10 |
-| 5 | sdar_downsample | 1101 | 0.028 | 331.51 | 0.000 | 10 of 10 |
+| 2 | sdar | 443 | 0.019 | 331.41 | 0.000 | 10 of 10 |
+| 2 | sdar_downsample | 443 | 0.023 | 331.41 | 0.000 | 10 of 10 |
+| 5 | sdar | 1101 | 0.031 | 331.51 | 0.000 | 10 of 10 |
+| 5 | sdar_downsample | 1101 | 0.024 | 331.51 | 0.000 | 10 of 10 |
 | 10 | sdar | 2214 | 0.077 | 331.55 | 0.000 | 10 of 10 |
-| 10 | sdar_downsample | 2214 | 0.030 | 331.55 | 0.000 | 10 of 10 |
-| 20 | sdar | 4372 | 0.261 | 331.62 | 0.000 | 10 of 10 |
-| 20 | sdar_downsample | 4372 | 0.034 | 331.62 | 0.000 | 10 of 10 |
+| 10 | sdar_downsample | 2214 | 0.026 | 331.55 | 0.000 | 10 of 10 |
+| 20 | sdar | 4372 | 0.251 | 331.62 | 0.000 | 10 of 10 |
+| 20 | sdar_downsample | 4372 | 0.032 | 331.62 | 0.000 | 10 of 10 |
 
 Table 3: Speed and accuracy for the upsampled Reference Data Set (mean
 of 10 realizations) {.table .table .table-striped

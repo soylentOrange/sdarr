@@ -108,6 +108,8 @@ are created in different resolutions. The median processing time of 11
 runs on one core of the following machine is given in the plot and in
 Table 2: AMD Ryzen 7 5800X 8-Core Processor, R 4.6.2.
 
+![](speed_improvement_files/figure-html/benchmark_plot-1.png)
+
 | Points in search range | Number of windows | Function | Time (in s) | Slope (in GPa) | Deviation from sdar() (in %) |
 |:--:|---:|:---|:--:|:--:|:--:|
 | 95 | 3,003 | sdar() | 0.012 | 68.998 | 0.0000 |
