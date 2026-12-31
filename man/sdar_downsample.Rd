@@ -55,7 +55,8 @@ E3076.}
 \item{y.min, y.max}{Limits of y for searching the fit range (in units of y). Points
 before \code{y.min} is reached and after \code{y.max} is exceeded are ignored. Defaults to
 \code{NULL}, i.e. no limits as given in ASTM E3076. The quality metrics are always
-calculated for the complete test record.}
+calculated for the complete test record. The limits refer to the converted values
+if \code{definition.fit} differs from \code{definition.data}.}
 
 \item{edition}{Edition of the standard, either \code{"2025"} (ASTM E3076-25, default)
 or \code{"2018"} (ASTM E3076-18).}
@@ -145,7 +146,8 @@ might also help if the linear region ends abruptly, see below.
 
 \section{Limiting the fit range}{
 
-There are two reasons for an incorrect fit range, which give a warning:
+There are two reasons for an incorrect fit range, which give a warning (both were
+also described by Kozar, 2025):
 \itemize{
 \item \strong{Toe region:} the slope is lower at the start of the test record, e.g. due to
 slack or seating of the specimen. The warning is given if the slope increases
@@ -199,6 +201,11 @@ Region of a Test Record (ASTM E3076-18). (2018). \doi{10.1520/E3076-18}
 Graham, S., & Adler, M. (2011). Determining the Slope and Quality
 of Fit for the Linear Part of a Test Record. Journal of Testing and
 Evaluation, 39(2), 260-268. \doi{10.1520/JTE103038}
+
+Kozar, R. W. (2025). Experiences Using ASTM E3076-18 to Analyze
+Uniaxial Tensile Data. In: Application of Automation Technology and Advanced
+Analysis Techniques in Fatigue and Fracture Testing: 7th Volume (ASTM STP
+1654), 52-69. \doi{10.1520/STP165420240022}
 }
 \seealso{
 \code{\link[=sdar]{sdar()}} for the standard SDAR algorithm.

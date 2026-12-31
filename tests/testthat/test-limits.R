@@ -85,6 +85,17 @@ test_that("limits are reported and used by fit_ramberg_osgood()", {
   expect_s3_class(ggplot2::autoplot(result$sdar), "ggplot")
 })
 
+test_that("limits refer to the converted values", {
+  data <- seating()
+  converted <- engineering_to_true(data$strain, data$stress)
+  expected <- quiet(sdar(converted, strain, stress, plot = FALSE, y.min = 55))
+  result <- quiet(sdar(data, strain, stress,
+    plot = FALSE, y.min = 55, definition.data = "engineering", definition.fit = "true"
+  ))
+  columns <- c("finalSlope", "y.lowerBound", "y.upperBound")
+  expect_equal(unlabel(result$sdar)[columns], unlabel(expected$sdar)[columns])
+})
+
 test_that("limits are checked", {
   data <- aluminium()
   run <- function(...) quiet(sdar(data, strain, stress, plot = FALSE, ...))

@@ -351,7 +351,8 @@ sdar_execute <- function(prepared_data,
 #'   might also help if the linear region ends abruptly, see below.
 #'
 #' @section Limiting the fit range:
-#'   There are two reasons for an incorrect fit range, which give a warning:
+#'   There are two reasons for an incorrect fit range, which give a warning (both were
+#'   also described by Kozar, 2025):
 #'   * **Toe region:** the slope is lower at the start of the test record, e.g. due to
 #'     slack or seating of the specimen. The warning is given if the slope increases
 #'     by more than 1% above the start of the fit range (considering its standard
@@ -387,6 +388,11 @@ sdar_execute <- function(prepared_data,
 #'   of Fit for the Linear Part of a Test Record. Journal of Testing and
 #'   Evaluation, 39(2), 260-268. \doi{10.1520/JTE103038}
 #'
+#' @references Kozar, R. W. (2025). Experiences Using ASTM E3076-18 to Analyze
+#'   Uniaxial Tensile Data. In: Application of Automation Technology and Advanced
+#'   Analysis Techniques in Fatigue and Fracture Testing: 7th Volume (ASTM STP
+#'   1654), 52-69. \doi{10.1520/STP165420240022}
+#'
 #' @param data Data record to analyze. Labels of the data columns will be used
 #'   as units.
 #'
@@ -417,7 +423,8 @@ sdar_execute <- function(prepared_data,
 #' @param y.min,y.max Limits of y for searching the fit range (in units of y). Points
 #'   before `y.min` is reached and after `y.max` is exceeded are ignored. Defaults to
 #'   `NULL`, i.e. no limits as given in ASTM E3076. The quality metrics are always
-#'   calculated for the complete test record.
+#'   calculated for the complete test record. The limits refer to the converted values
+#'   if `definition.fit` differs from `definition.data`.
 #'
 #' @param edition Edition of the standard, either `"2025"` (ASTM E3076-25, default)
 #'   or `"2018"` (ASTM E3076-18).
