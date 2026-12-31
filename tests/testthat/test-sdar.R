@@ -120,11 +120,18 @@ test_that("a fit range beyond a sudden yield point gives a warning", {
   messages <- testthat::capture_warnings(
     result <- sdar(data, strain, stress, verbose = FALSE, plot = FALSE)
   )
-  expect_match(messages, "beyond the yield point.*smooth = \"auto\" might help \\(not part of", all = FALSE)
+  expect_match(messages, "probably beyond the yield point.*smooth = \"auto\" might help \\(not part of", all = FALSE)
   expect_lt(as.numeric(result$sdar$finalSlope), 10000)
   expect_false(as.logical(result$sdar$passed.check))
   expect_true(result$settings$beyond_yield)
-  expect_match(format(sdar_report(result)), "is beyond the yield", all = FALSE)
+  expect_match(format(sdar_report(result)), "is probably beyond the yield", all = FALSE)
+
+  # repeating the analysis with the limit given in the message solves the problem
+  limit <- as.numeric(sub(".*y.max = ([0-9.e-]+),.*", "\\1", grep("beyond", messages, value = TRUE)))
+  expect_equal(limit, signif(as.numeric(result$sdar$y.lowerBound), 3))
+  limited <- quiet(sdar(data, strain, stress, plot = FALSE, y.max = limit))
+  expect_equal(as.numeric(limited$sdar$finalSlope), 200000, tolerance = 0.002)
+  expect_false(limited$settings$beyond_yield)
 
   # smoothing solves the problem as given in the message
   messages <- testthat::capture_warnings(
@@ -133,7 +140,34 @@ test_that("a fit range beyond a sudden yield point gives a warning", {
   expect_false(any(grepl("beyond the yield point", messages)))
   expect_equal(as.numeric(result$sdar$finalSlope), 200000, tolerance = 0.002)
   expect_false(result$settings$beyond_yield)
-  expect_no_match(format(sdar_report(result)), "is beyond the yield")
+  expect_no_match(format(sdar_report(result)), "is probably beyond the yield")
+})
+
+test_that("strong hardening far beyond the yield point gives a warning", {
+  set.seed(1)
+  stress <- seq(0, 934, length.out = 1e5)
+  strain <- stress / 69000 + (pmax(stress - 145, 0) / 1496)^(1 / 0.54)
+  data <- data.frame(strain = seq(0, max(strain), length.out = 6000))
+  data$stress <- approx(strain, stress, data$strain)$y + rnorm(6000, 0, 0.1)
+
+  for (algorithm in list(sdar, sdar_downsample)) {
+    result <- quiet(algorithm(data, strain, stress, plot = FALSE))
+    expect_true(result$settings$beyond_yield)
+    expect_lt(as.numeric(result$sdar$finalSlope), 0.2 * 69000)
+
+    limit <- as.numeric(result$sdar$y.lowerBound)
+    result <- quiet(algorithm(data, strain, stress, plot = FALSE, y.max = limit))
+    expect_false(result$settings$beyond_yield)
+    expect_equal(as.numeric(result$sdar$finalSlope), 69000, tolerance = 0.005)
+  }
+})
+
+test_that("a toe region or a preload does not give a warning on the yield point", {
+  toe <- aluminium(toe.start.y = 5, toe.end.y = 40, toe.start.slope = 10000)
+  expect_false(quiet(sdar(toe, strain, stress, plot = FALSE))$settings$beyond_yield)
+  preload <- aluminium()
+  preload <- data.frame(strain = as.numeric(preload$strain), stress = as.numeric(preload$stress) + 50)
+  expect_false(quiet(sdar(preload, strain, stress, plot = FALSE))$settings$beyond_yield)
 })
 
 test_that("too few points in the linear region give a warning", {
@@ -143,7 +177,7 @@ test_that("too few points in the linear region give a warning", {
   messages <- testthat::capture_warnings(
     result <- sdar(data, strain, stress, verbose = FALSE, plot = FALSE, smooth = "auto")
   )
-  expect_match(messages, "the linear region has too few points or ends abruptly", all = FALSE)
+  expect_match(messages, "probably beyond the yield point", all = FALSE)
   expect_true(result$settings$beyond_yield)
   # no warning for a sufficient number of points
   result <- quiet(sdar_downsample(

@@ -15,7 +15,7 @@ knitr::opts_chunk$set(
 library(sdarr)
 library(ggplot2)
 
-# common appearance of plots and tables
+# common appearance of tables
 source("style.R")
 
 # set a random seed
@@ -183,7 +183,7 @@ benchmark.plot <- ggplot(benchmark, aes(x = points, y = time, color = algorithm)
   theme_bw() +
   labs(title = "Processing Time over Number of Points in Search Range",
        x = "Points in search range", y = "Time (in seconds)")
-show_plot(benchmark.plot, dynamicTicks = FALSE)
+benchmark.plot
 ```
 
 ```{r benchmark_table, message=FALSE, warning=FALSE, echo=FALSE}

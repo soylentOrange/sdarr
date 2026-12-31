@@ -5,8 +5,8 @@
 #'   The report follows the edition of the standard used for the analysis. The report can be printed, converted to a data.frame, or
 #'   written to a file.
 #'
-#' @details Modifications of the standard procedure (subsampling, smoothing, or a
-#'   different minimum size of the fit range) are listed as remarks. When a quality
+#' @details Modifications of the standard procedure (subsampling, smoothing, limits of
+#'   y, or a different minimum size of the fit range) are listed as remarks. When a quality
 #'   metric does not pass, the analyst should examine the plots of the final fit and
 #'   the residuals to determine how to proceed (6.9 in ASTM E3076). Both plots
 #'   are included in the report when writing to an html, pdf, or docx file.
@@ -250,6 +250,13 @@ report_remarks <- function(result) {
         settings$smooth, " points)"
       )
     },
+    if (!is.null(settings$y.min) || !is.null(settings$y.max)) {
+      paste0(
+        "fit range was searched ",
+        describe_limits(settings, get_unit(result$sdar$y.lowerBound)),
+        " only, while the quality metrics refer to the complete test record"
+      )
+    },
     if (settings$Nmin_factor != 0.2) {
       paste0(
         "minimum size of the fit range was ", settings$Nmin_factor * 100,
@@ -289,15 +296,25 @@ report_remarks <- function(result) {
       )
     },
     if (isTRUE(settings$ends_at_maximum)) {
-      paste(
-        "The fit range extends to the maximum y-value, i.e. there is no",
-        "deviation from the linear region."
-      )
+      if (is.null(settings$y.max)) {
+        paste(
+          "The fit range extends to the maximum y-value, i.e. there is no",
+          "deviation from the linear region."
+        )
+      } else {
+        "The fit range extends to the upper limit or to the maximum y-value."
+      }
     },
     if (isTRUE(settings$beyond_yield)) {
       paste(
-        "The fit range is beyond the yield point, so the slope does not describe the",
-        "linear region. The linear region has too few points or ends abruptly."
+        "The fit range is probably beyond the yield point, as the fitted line is far",
+        "above the start of the test record. The slope does not describe the linear region."
+      )
+    },
+    if (isTRUE(settings$toe)) {
+      paste(
+        "The fit range is probably affected by a toe region, as the slope of the test",
+        "record increases above the start of the fit range."
       )
     },
     if (length(modifications) > 0) {
@@ -307,7 +324,8 @@ report_remarks <- function(result) {
     },
     paste0(
       "The offset point is ", 15 + 5 * settings$raise_offset_times,
-      "% of the maximum y-value above the first point exceeding 5%."
+      "% of the maximum y-value above the first point exceeding 5%",
+      if (!is.null(settings$y.min) || !is.null(settings$y.max)) " (within the limits)", "."
     ),
     if (settings$definition != "unspecified") {
       paste0("Results refer to ", settings$definition, " stress and strain.")

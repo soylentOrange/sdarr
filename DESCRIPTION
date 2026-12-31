@@ -42,8 +42,7 @@ Suggests:
     spelling,
     testthat (>= 3.0.0)
 Config/testthat/edition: 3
-Config/Needs/website: kableExtra, plotly, purrr, readr, stringr, tibble,
-    tidyr
+Config/Needs/website: kableExtra, purrr, readr, stringr, tibble, tidyr
 VignetteBuilder: knitr
 Encoding: UTF-8
 Language: en-US

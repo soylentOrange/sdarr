@@ -25,6 +25,7 @@
 #' @inheritSection sdar Editions of the standard
 #' @inheritSection sdar Engineering vs. true stress and strain
 #' @inheritSection sdar Smoothing
+#' @inheritSection sdar Limiting the fit range
 #' @inheritParams sdar
 #'
 #' @param n.grid Number of grid points for the limits of the windows.
@@ -58,6 +59,8 @@ sdar_downsample <- function(data, x, y,
                             definition.data = "unspecified",
                             definition.fit = definition.data,
                             smooth = 0,
+                            y.min = NULL,
+                            y.max = NULL,
                             edition = "2025") {
   edition <- check_edition(edition)
   if (!is.numeric(n.grid) || length(n.grid) != 1 || is.na(n.grid) || n.grid < 20) {
@@ -68,6 +71,9 @@ sdar_downsample <- function(data, x, y,
     data, rlang::enquo(x), rlang::enquo(y), rlang::list2(...),
     definition.data, definition.fit, verbose, plot
   )
+
+  limits <- check_limits(y.min, y.max, input$prepared_data)
+  search_data <- input$prepared_data[limited_rows(input$prepared_data$y.data, limits), ]
 
   result <- sdar_execute(
     prepared_data = input$prepared_data,
@@ -81,7 +87,8 @@ sdar_downsample <- function(data, x, y,
     Nmin_factor = input$parameters$Nmin_factor,
     n.grid = n.grid,
     definition = input$definition,
-    smooth = check_smooth(smooth, input$prepared_data, edition),
+    smooth = check_smooth(smooth, search_data, edition),
+    limits = limits,
     edition = edition
   )
   result$sdar$method <- "SDAR with deterministic subsampling"

@@ -110,7 +110,8 @@
 #'   for the same data. [sdar()] will be run when not given.
 #'
 #' @param ... <[`dynamic-dots`][rlang::dyn-dots]> Pass additional parameters to
-#'   [sdar()], e.g. `nu`, `strain.scale`, `smooth`, or `edition`.
+#'   [sdar()], e.g. `nu`, `strain.scale`, `smooth`, `edition`, or `y.min` and `y.max`
+#'   (limits for finding the linear region only).
 #'
 #' @seealso [synthesize_ramberg_osgood()] for creating synthetic data from the
 #'   parameters of the Ramberg-Osgood equation.
@@ -180,14 +181,16 @@ fit_ramberg_osgood <- function(data, x, y,
   smooth <- if (is.null(dots$smooth)) 0 else dots$smooth
   dots$smooth <- NULL
   edition <- if (is.null(dots$edition)) "2025" else dots$edition
-  dots$edition <- NULL
+  y.min <- dots$y.min
+  y.max <- dots$y.max
+  dots[c("edition", "y.min", "y.max")] <- NULL
 
   # find slope and intercept of the linear region
   if (is.null(sdar.result)) {
     sdar.result <- sdar(data, !!x, !!y,
       verbose = verbose, plot = FALSE, !!!dots,
       definition.data = definition.data, definition.fit = definition.fit,
-      smooth = smooth, edition = edition
+      smooth = smooth, y.min = y.min, y.max = y.max, edition = edition
     )
   } else if (is.null(sdar.result$sdar$definition)) {
     stop("sdar.result must be a result of sdar() or sdar_downsample().",

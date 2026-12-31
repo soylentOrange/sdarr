@@ -21,7 +21,7 @@ noise.file <- "tenstand_noise.csv"
 library(sdarr)
 library(ggplot2)
 
-# common appearance of plots and tables
+# common appearance of tables
 source("style.R")
 ```
 
@@ -306,8 +306,7 @@ deviation_plot <- function(rows, reference) {
     theme(panel.grid.minor = element_blank(), panel.grid.major.x = element_blank()) +
     labs(x = "file", y = "deviation (in %)")
 }
-deviation_plot(which(real), (results$yield.low + results$yield.high) / 2) |>
-  show_plot(dynamicTicks = FALSE)
+deviation_plot(which(real), (results$yield.low + results$yield.high) / 2)
 ```
 
 ## Influence of Noise on the Yield Point
@@ -315,8 +314,7 @@ deviation_plot(which(real), (results$yield.low + results$yield.high) / 2) |>
 Files 57, 61, and 63 are based on the same synthetic curve, so the yield point should be the same: `r true.yield` MPa as given by file 57 without noise. The agreed values for the files with noise are higher, i.e. they describe the influence of the noise on the usual evaluation and not the curve. The offset method uses the first intersection of the test record with the shifted elastic line and gives similar values, as a single data point is sufficient for an intersection. Ramberg-Osgood fitting uses all points within a range and is less affected. The plot shows the deviation from the value without noise.
 
 ```{r noise-plot, echo = FALSE, message = FALSE, warning = FALSE, fig.height = 4, fig.width = 6}
-deviation_plot(which(synthetic), rep(true.yield, nrow(results))) |>
-  show_plot(dynamicTicks = FALSE)
+deviation_plot(which(synthetic), rep(true.yield, nrow(results)))
 ```
 
 ```{r noise-values, include = FALSE}

@@ -49,8 +49,6 @@
 #' # change the appearance
 #' autoplot(result) + labs(title = "EN AW-6060-T66") + theme_classic()
 #'
-#' # use plotly::ggplotly(autoplot(result)) for an interactive plot
-#'
 #' @exportS3Method ggplot2::autoplot
 autoplot.sdarr_result <- function(object, type = "final.fit", ...) {
   rlang::check_installed("ggplot2", reason = "to use `autoplot()`")
@@ -118,8 +116,26 @@ autoplot_final_fit <- function(env) {
       x = min(env$plot.data$x.data), y = (env$y.lowerBound + env$y.upperBound) / 2,
       label = "fit range", angle = 90
     ) +
+    autoplot_limits(env, y.range) +
     autoplot_colors(c("test record" = "red", "fit" = "darkgrey")) +
     autoplot_labels(env)
+}
+
+#' Limits given by y.min and y.max, if within the plot
+#' @noRd
+autoplot_limits <- function(env, y.range) {
+  limits <- env$y.limits
+  limits <- limits[limits >= y.range[1] & limits <= y.range[2]]
+  if (length(limits) == 0) {
+    return(NULL)
+  }
+  list(
+    ggplot2::geom_hline(yintercept = unname(limits), linetype = "dotted"),
+    ggplot2::annotate("text",
+      x = max(env$plot.data$x.data), y = unname(limits), label = names(limits),
+      hjust = 1, vjust = -0.4
+    )
+  )
 }
 
 #' @noRd

@@ -25,6 +25,7 @@ utils::globalVariables(c(
   "plot.xlim",
   "plot.ylim",
   "slope",
+  "y.limits",
   "yield.x",
   "yield.y"
 ))

@@ -66,6 +66,29 @@ window_residuals <- function(sums, start, end) {
   pmax(residual, 0)
 }
 
+#' Slopes and their standard errors for windows
+#'
+#' @inheritParams window_residuals
+#'
+#' @returns a list with slopes and standard errors, NA for windows without any
+#'   variation in x
+#' @noRd
+window_slopes <- function(sums, start, end) {
+  n <- end - start + 1
+  upper <- end + 1
+  s.x <- sums$x[upper] - sums$x[start]
+  s.y <- sums$y[upper] - sums$y[start]
+  s.xx <- sums$xx[upper] - sums$xx[start] - s.x^2 / n
+  s.yy <- sums$yy[upper] - sums$yy[start] - s.y^2 / n
+  s.xy <- sums$xy[upper] - sums$xy[start] - s.x * s.y / n
+  s.xx[s.xx <= 1e-12 * sums$xx[length(sums$xx)]] <- NA
+
+  list(
+    "slope" = s.xy / s.xx,
+    "error" = sqrt(pmax(s.yy - s.xy^2 / s.xx, 0) / (n - 2) / s.xx)
+  )
+}
+
 #' Minimum number of points for a linear fit (chapter 6.6 in ASTM E3076)
 #'
 #' @note rounded up as clarified in the edition of 2025. A tolerance is used
