@@ -272,11 +272,11 @@ result <- sdar_downsample(Al_6060_T66, strain, stress)
 #>       --> pass
 #>   Fit Quality Metric: Curvature
 #>     1st Quartile
-#>       Relative Residual Slope: 0.000420814683549126
+#>       Relative Residual Slope: 0.000420814683548946
 #>       Number of Points:        189
 #>       --> pass
 #>     4th Quartile
-#>       Relative Residual Slope: -0.00757213063423092
+#>       Relative Residual Slope: -0.00757213063421966
 #>       Number of Points:        189
 #>       --> pass
 #>   Fit Quality Metric: Fit Range
@@ -284,7 +284,7 @@ result <- sdar_downsample(Al_6060_T66, strain, stress)
 #>       --> pass
 #>   Un-normalized fit
 #>       Final Slope:             68996.3032020136 MPa
-#>       True Intercept:          0.00156803454287013 MPa
+#>       True Intercept:          0.00156803454286214 MPa
 #>       y-Range:                 9.18635170603675 MPa - 72.5984251968504 MPa
 
 ```

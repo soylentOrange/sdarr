@@ -265,11 +265,11 @@ result <- fit_ramberg_osgood(Al_6060_T66, strain, stress)
 #>       --> pass
 #>   Fit Quality Metric: Curvature
 #>     1st Quartile
-#>       Relative Residual Slope: 0.00128227329645432
+#>       Relative Residual Slope: 0.00128227329645019
 #>       Number of Points:        53
 #>       --> pass
 #>     4th Quartile
-#>       Relative Residual Slope: -0.00380557714332621
+#>       Relative Residual Slope: -0.00380557714333753
 #>       Number of Points:        53
 #>       --> pass
 #>   Fit Quality Metric: Fit Range
@@ -277,11 +277,11 @@ result <- fit_ramberg_osgood(Al_6060_T66, strain, stress)
 #>       --> pass
 #>   Un-normalized fit
 #>       Final Slope:             68999.0838352101 MPa
-#>       True Intercept:          0.000240403838029829 MPa
+#>       True Intercept:          0.000240403838022336 MPa
 #>       y-Range:                 0 MPa - 70.0796922477015 MPa
 #> Ramberg-Osgood fitting:
 #>       Yield Point:             159.999704104355 MPa
-#>       Exponent n:              12.3484487913002
+#>       Exponent n:              12.3484487913005
 #>       Points used for fitting: 201
 #>       Yield Point (offset):    160.000938649112 MPa
 
@@ -326,11 +326,11 @@ fit_ramberg_osgood(Al_6060_T66, strain, stress,
 #>       --> pass
 #>   Fit Quality Metric: Curvature
 #>     1st Quartile
-#>       Relative Residual Slope: 0.00128227329645432
+#>       Relative Residual Slope: 0.00128227329645019
 #>       Number of Points:        53
 #>       --> pass
 #>     4th Quartile
-#>       Relative Residual Slope: -0.00380557714332621
+#>       Relative Residual Slope: -0.00380557714333753
 #>       Number of Points:        53
 #>       --> pass
 #>   Fit Quality Metric: Fit Range
@@ -338,11 +338,11 @@ fit_ramberg_osgood(Al_6060_T66, strain, stress,
 #>       --> pass
 #>   Un-normalized fit
 #>       Final Slope:             68999.0838352101 MPa
-#>       True Intercept:          0.000240403838029829 MPa
+#>       True Intercept:          0.000240403838022336 MPa
 #>       y-Range:                 0 MPa - 70.0796922477015 MPa
 #> Ramberg-Osgood fitting:
 #>       Yield Point:             159.999704104355 MPa
-#>       Exponent n:              12.3498323555434
+#>       Exponent n:              12.3498323555437
 #>       Points used for fitting: 201
 #>       Points used for n:       4014
 #>       Yield Point (offset):    160.000938649112 MPa
@@ -378,11 +378,11 @@ fit_ramberg_osgood(plate, displacement, force, offset = 0.002 * 34)$ramberg_osgo
 #>       --> pass
 #>   Fit Quality Metric: Curvature
 #>     1st Quartile
-#>       Relative Residual Slope: 0.00107860381368307
+#>       Relative Residual Slope: 0.00107860381368779
 #>       Number of Points:        799
 #>       --> pass
 #>     4th Quartile
-#>       Relative Residual Slope: -0.00674809237350285
+#>       Relative Residual Slope: -0.00674809237348895
 #>       Number of Points:        799
 #>       --> pass
 #>   Fit Quality Metric: Fit Range
@@ -390,11 +390,11 @@ fit_ramberg_osgood(plate, displacement, force, offset = 0.002 * 34)$ramberg_osgo
 #>       --> pass
 #>   Un-normalized fit
 #>       Final Slope:             48.9973777347548 N/mm
-#>       True Intercept:          5.00110723678464 N
+#>       True Intercept:          5.00110723678465 N
 #>       y-Range:                 4.99847402795581 N - 74.490020142831 N
 #> Ramberg-Osgood fitting:
 #>       Yield Point:             131.02122444832 N
-#>       Exponent n:              10.6207594349888
+#>       Exponent n:              10.620759434989
 #>       Points used for fitting: 322
 #>       Yield Point (offset):    131.00173241603 N
 
