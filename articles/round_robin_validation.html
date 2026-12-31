@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">sdarr</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.10.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -38,11 +38,13 @@
 <li class="active nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="../articles/ramberg_osgood.html">Yield Point and Ramberg-Osgood Fitting</a></li>
+<li><a class="dropdown-item" href="../articles/ramberg_osgood.html">Estimation of the Yield Point</a></li>
+    <li><a class="dropdown-item" href="../articles/material_parameters.html">Material Parameters for Finite Element Analysis</a></li>
     <li><a class="dropdown-item" href="../articles/sdarr_validation.html">Validation against Reference Data Set</a></li>
     <li><a class="dropdown-item" href="../articles/round_robin_validation.html">Validation with the ASTM Round Robin Data Sets</a></li>
-    <li><a class="dropdown-item" href="../articles/tenstand_validation.html">Validation with the TENSTAND Datafiles</a></li>
-    <li><a class="dropdown-item" href="../articles/speed_improvment.html">Speed Benchmarking the SDAR-algorithm</a></li>
+    <li><a class="dropdown-item" href="../articles/tenstand_validation.html">Validation with the TENSTAND Data Files</a></li>
+    <li><a class="dropdown-item" href="../articles/speed_improvement.html">Speed Benchmarking the SDAR Algorithm</a></li>
+    <li><a class="dropdown-item" href="../articles/smoothing.html">Smoothing and Subsampling</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -142,7 +144,7 @@ pySDAR (version 2.0.2) uses the edition of 2018 [<a href="#references">5</a>]. T
 <div class="section level3">
 <h3 id="slope">Slope<a class="anchor" aria-label="anchor" href="#slope"></a>
 </h3>
-<p>The slopes are given in table 1. The slopes of <code><a href="../reference/sdar.html">sdar()</a></code>
+<p>The slopes are given in Table 1. The slopes of <code><a href="../reference/sdar.html">sdar()</a></code>
 and pySDAR are identical for all of the data sets. The slope does not
 depend on the edition of the standard.</p>
 <table class="table table table-striped" style="margin-left: auto; margin-right: auto;">
@@ -408,7 +410,7 @@ the round robin.</li>
 <h3 id="quality-metrics">Quality Metrics<a class="anchor" aria-label="anchor" href="#quality-metrics"></a>
 </h3>
 <p>The quality metrics according to the edition of 2018 are given in
-table 2. The values of <code><a href="../reference/sdar.html">sdar()</a></code> and pySDAR are identical.</p>
+Table 2. The values of <code><a href="../reference/sdar.html">sdar()</a></code> and pySDAR are identical.</p>
 <table class="table table table-striped" style="margin-left: auto; margin-right: auto;">
 <caption>
 Table 2: Quality metrics (ASTM E3076-18) for the data sets of the ASTM
@@ -690,7 +692,7 @@ these data sets, as the relative resolution is greater than 1.
 <code><a href="../reference/sdar.html">sdar()</a></code> also takes the additional condition into account,
 i.e. more than 25% of the values in the most frequent bin or in the
 zeroth bin, which is not met by these data sets. They are rated as
-acceptable in table 3 of NIST Technical Note 2050 as well, and also pass
+acceptable in Table 3 of NIST Technical Note 2050 as well, and also pass
 the check of ASTM E3076-25.</p>
 </div>
 </div>
@@ -752,7 +754,7 @@ Region of a Test Record (ASTM E3076-18). (2018). <a href="https://doi.org/10.152
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Developed by Robert Wendlandt, UKSH.</p>
+  <p>Developed by Robert Wendlandt, University Hospital Schleswig-Holstein (UKSH).</p>
 </div>
 
 <div class="pkgdown-footer-right">

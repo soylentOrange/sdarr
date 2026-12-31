@@ -43,7 +43,7 @@ fit_ramberg_osgood(
 
 - offset:
 
-  Plastic deformation at the yield point. Defaults to 0.002, i.e. 0.2 %
+  Plastic deformation at the yield point. Defaults to 0.002, i.e. 0.2%
   strain. Give in units of x.
 
 - interval:
@@ -64,7 +64,7 @@ fit_ramberg_osgood(
   [`sdar_downsample()`](https://soylentorange.github.io/sdarr/reference/sdar_downsample.md)
   for the same data.
   [`sdar()`](https://soylentorange.github.io/sdarr/reference/sdar.md)
-  will be run, when not given.
+  will be run when not given.
 
 - ...:
 
@@ -99,9 +99,9 @@ A list containing
 
 - `fun`: the fitted equation as function of y, returning x,
 
-- `plots`: a list containing the crated plot-functions,
+- `plots`: a list containing the crated plot functions,
 
-- `sdar`: the result of the SDAR-algorithm.
+- `sdar`: the result of the SDAR algorithm.
 
 ## Details
 
@@ -128,7 +128,7 @@ already suggested by Ramberg and Osgood, see also Gabauer (2000).
 
 The exponent describes the hardening in the vicinity of the yield point
 and depends on the range used for fitting, as the Ramberg-Osgood
-equation is an approximation. It is also sensitive to noise, when the
+equation is an approximation. It is also sensitive to noise when the
 range is narrow. Use a wider `interval`, e.g. `c(0.5, 2)`, for noisy
 data. When the behavior at larger strains is of interest, set
 `interval.exponent` only: The yield point is found within `interval` as
@@ -136,8 +136,8 @@ before. The exponent is then found by a robust linear regression through
 this yield point for all points with a plastic deformation within
 `interval.exponent * offset`.
 
-A warning is given, when the exponent can not be determined, i.e. when
-no hardening is found or when there are less than five points within the
+A warning is given when the exponent cannot be determined, i.e. when no
+hardening is found or when there are less than five points within the
 range. The exponent is `NA` in this case. With less than five points
 within `interval`, only the yield point by the conventional offset
 method is available.
@@ -159,19 +159,57 @@ then describe the structure and are not parameters of the material:
 stress is not distributed homogeneously and the linear relation of force
 and stress does not hold after the onset of yielding.
 
+## Material model for finite element analysis
+
+Finite element software typically requires a material model in true
+stress and strain. Fit engineering values and convert the fitted curve
+afterwards:
+
+1.  Fit the Ramberg-Osgood equation to engineering values. Data is
+    fitted as is by default. If the data is given in true values, set
+    `definition.data = "true"` and `definition.fit = "engineering"` to
+    have it converted before the fit.
+
+2.  Calculate points of the fitted curve and convert them by
+    [`engineering_to_true()`](https://soylentorange.github.io/sdarr/reference/engineering_to_true.md),
+    see the examples.
+
+Do not use yield point and exponent from engineering values as
+parameters of the curve in true values. A curve with a constant exponent
+\\n\\ in engineering values does not have a constant exponent in true
+values: its reciprocal is approx. \\1/n\\ plus the plastic strain.
+
+True values can be fitted directly as well (`definition.fit = "true"`).
+The resulting curve is nearly the same in the vicinity of the yield
+point, but differs at larger strains. The linear region of very soft
+metals might not be found in true values.
+
+See
+[`vignette("material_parameters", package = "sdarr")`](https://soylentorange.github.io/sdarr/articles/material_parameters.md)
+for creating the input for finite element software.
+
 ## Engineering vs. true stress and strain
 
 The algorithm itself does not depend on the definition of the data, but
 the resulting slope does (see
 [`engineering_to_true()`](https://soylentorange.github.io/sdarr/reference/engineering_to_true.md)).
-By default, data is used as is. Set `definition.data` to the definition
-of your data to have it reported in the results. Set `definition.fit` to
-have the data converted before the analysis, e.g. use
-`definition.data = "engineering"` and `definition.fit = "true"` to get a
-Young's modulus for finite element analysis from a tensile test. Data
-beyond the maximum engineering stress is removed before a conversion.
+By default, data is used as is, i.e. engineering values are analyzed as
+engineering values and true values as true values. Set `definition.data`
+to the definition of your data to have it reported in the results. Set
+`definition.fit` as well to have the data converted before the analysis.
+Data beyond the maximum engineering stress is removed before a
+conversion.
 
-Do not use the conversion for force-displacement data and bending tests.
+Use engineering values to report the results of a tensile test. For
+metals, Young's modulus in true values typically differs by less than
+0.5%. The linear region of very soft metals might not be found in true
+values, as the curve can be nearly straight for a long range after
+yielding. The quality checks do not pass in this case.
+
+Force-displacement data and bending tests can be analyzed as well, but
+only as is: the conversion between engineering and true values requires
+a homogeneous, uniaxial stress, i.e. stress and strain from a tensile
+test. Do not set `definition.data` and `definition.fit` in this case.
 
 ## References
 
@@ -207,7 +245,7 @@ Al_6060_T66 <- synthesize_ramberg_osgood(
 
 result <- fit_ramberg_osgood(Al_6060_T66, strain, stress)
 #> Determination of Slope in the Linear Region of a Test Record:
-#> SDAR-algorithm
+#> SDAR algorithm
 #>   Data Quality Metric: Digital Resolution
 #>     x
 #>       Relative x-Resolution:   0.916666666666667
@@ -226,11 +264,11 @@ result <- fit_ramberg_osgood(Al_6060_T66, strain, stress)
 #>       --> pass
 #>   Fit Quality Metric: Curvature
 #>     1st Quartile
-#>       Relative Residual Slope: 0.00128227329645432
+#>       Relative Residual Slope: 0.00128227329645019
 #>       Number of Points:        53
 #>       --> pass
 #>     4th Quartile
-#>       Relative Residual Slope: -0.00380557714332621
+#>       Relative Residual Slope: -0.00380557714333753
 #>       Number of Points:        53
 #>       --> pass
 #>   Fit Quality Metric: Fit Range
@@ -238,11 +276,11 @@ result <- fit_ramberg_osgood(Al_6060_T66, strain, stress)
 #>       --> pass
 #>   Un-normalized fit
 #>       Final Slope:             68999.0838352101 MPa
-#>       True Intercept:          0.000240403838029829 MPa
+#>       True Intercept:          0.000240403838022336 MPa
 #>       y-Range:                 0 MPa - 70.0796922477015 MPa
 #> Ramberg-Osgood fitting:
 #>       Yield Point:             159.999704104355 MPa
-#>       Exponent n:              12.3484487913002
+#>       Exponent n:              12.3484487913005
 #>       Points used for fitting: 201
 #>       Yield Point (offset):    160.000938649112 MPa
 
@@ -251,12 +289,24 @@ result <- fit_ramberg_osgood(Al_6060_T66, strain, stress)
 result$fun(c(50, 160, 200))
 #> [1] 0.000724645 0.004318914 0.034356378
 
+# points of the curve in true stress and strain for finite element analysis,
+# fun(0) is the strain at zero stress, e.g. caused by a preload
+stress <- c(50, 100, 150, 160, 180, 200)
+engineering_to_true(result$fun(stress) - result$fun(0), stress)
+#>        strain    stress
+#> 1 0.000724386  50.03623
+#> 2 0.001454269 100.14553
+#> 3 0.003070646 150.46130
+#> 4 0.004309617 160.69103
+#> 5 0.011111119 182.01115
+#> 6 0.033779380 206.87128
+
 # use a wider range for the exponent only
 fit_ramberg_osgood(Al_6060_T66, strain, stress,
   interval.exponent = c(0.5, 10), plot = FALSE
 )$ramberg_osgood
 #> Determination of Slope in the Linear Region of a Test Record:
-#> SDAR-algorithm
+#> SDAR algorithm
 #>   Data Quality Metric: Digital Resolution
 #>     x
 #>       Relative x-Resolution:   0.916666666666667
@@ -275,11 +325,11 @@ fit_ramberg_osgood(Al_6060_T66, strain, stress,
 #>       --> pass
 #>   Fit Quality Metric: Curvature
 #>     1st Quartile
-#>       Relative Residual Slope: 0.00128227329645432
+#>       Relative Residual Slope: 0.00128227329645019
 #>       Number of Points:        53
 #>       --> pass
 #>     4th Quartile
-#>       Relative Residual Slope: -0.00380557714332621
+#>       Relative Residual Slope: -0.00380557714333753
 #>       Number of Points:        53
 #>       --> pass
 #>   Fit Quality Metric: Fit Range
@@ -287,11 +337,11 @@ fit_ramberg_osgood(Al_6060_T66, strain, stress,
 #>       --> pass
 #>   Un-normalized fit
 #>       Final Slope:             68999.0838352101 MPa
-#>       True Intercept:          0.000240403838029829 MPa
+#>       True Intercept:          0.000240403838022336 MPa
 #>       y-Range:                 0 MPa - 70.0796922477015 MPa
 #> Ramberg-Osgood fitting:
 #>       Yield Point:             159.999704104355 MPa
-#>       Exponent n:              12.3498323555434
+#>       Exponent n:              12.3498323555437
 #>       Points used for fitting: 201
 #>       Points used for n:       4014
 #>       Yield Point (offset):    160.000938649112 MPa
@@ -308,7 +358,7 @@ plate <- synthesize_ramberg_osgood(
 )
 fit_ramberg_osgood(plate, displacement, force, offset = 0.002 * 34)$ramberg_osgood
 #> Determination of Slope in the Linear Region of a Test Record:
-#> SDAR-algorithm
+#> SDAR algorithm
 #>   Data Quality Metric: Digital Resolution
 #>     x
 #>       Relative x-Resolution:   0.916666666666667
@@ -327,11 +377,11 @@ fit_ramberg_osgood(plate, displacement, force, offset = 0.002 * 34)$ramberg_osgo
 #>       --> pass
 #>   Fit Quality Metric: Curvature
 #>     1st Quartile
-#>       Relative Residual Slope: 0.00107860381368307
+#>       Relative Residual Slope: 0.00107860381368779
 #>       Number of Points:        799
 #>       --> pass
 #>     4th Quartile
-#>       Relative Residual Slope: -0.00674809237350285
+#>       Relative Residual Slope: -0.00674809237348895
 #>       Number of Points:        799
 #>       --> pass
 #>   Fit Quality Metric: Fit Range
@@ -339,11 +389,11 @@ fit_ramberg_osgood(plate, displacement, force, offset = 0.002 * 34)$ramberg_osgo
 #>       --> pass
 #>   Un-normalized fit
 #>       Final Slope:             48.9973777347548 N/mm
-#>       True Intercept:          5.00110723678464 N
+#>       True Intercept:          5.00110723678465 N
 #>       y-Range:                 4.99847402795581 N - 74.490020142831 N
 #> Ramberg-Osgood fitting:
 #>       Yield Point:             131.02122444832 N
-#>       Exponent n:              10.6207594349888
+#>       Exponent n:              10.620759434989
 #>       Points used for fitting: 322
 #>       Yield Point (offset):    131.00173241603 N
 

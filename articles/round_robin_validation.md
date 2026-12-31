@@ -73,7 +73,7 @@ results <- do.call(rbind, lapply(files, evaluate))
 
 ### Slope
 
-The slopes are given in table 1. The slopes of
+The slopes are given in Table 1. The slopes of
 [`sdar()`](https://soylentorange.github.io/sdarr/reference/sdar.md) and
 pySDAR are identical for all of the data sets. The slope does not depend
 on the edition of the standard.
@@ -108,7 +108,7 @@ Table 1: Slope for the data sets of the ASTM round robin {.table .table
 
 ### Quality Metrics
 
-The quality metrics according to the edition of 2018 are given in table
+The quality metrics according to the edition of 2018 are given in Table
 2. The values of
 [`sdar()`](https://soylentorange.github.io/sdarr/reference/sdar.md) and
 pySDAR are identical.
@@ -143,7 +143,7 @@ resolution is greater than 1.
 [`sdar()`](https://soylentorange.github.io/sdarr/reference/sdar.md) also
 takes the additional condition into account, i.e. more than 25% of the
 values in the most frequent bin or in the zeroth bin, which is not met
-by these data sets. They are rated as acceptable in table 3 of NIST
+by these data sets. They are rated as acceptable in Table 3 of NIST
 Technical Note 2050 as well, and also pass the check of ASTM E3076-25.
 
 ## Conclusion

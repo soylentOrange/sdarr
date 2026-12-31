@@ -17,8 +17,6 @@ synthesize_test_data(
   toe.end.y = 0,
   enob.x = 14,
   enob.y = 14,
-  enob.x_FS = NULL,
-  enob.y_FS = NULL,
   enob.x_noise = 0,
   enob.y_noise = 0,
   x.name = "strain",
@@ -41,11 +39,12 @@ synthesize_test_data(
 
 - yield.y:
 
-  y-value at yield point, i.e. at a plastic deformation of `yield.xp`.
+  y-value at the yield point, i.e. at a plastic deformation of
+  `yield.xp`.
 
 - yield.xp:
 
-  Plastic deformation at yield point. Defaults to 0.002.
+  Plastic deformation at the yield point. Defaults to 0.002.
 
 - ultimate.y:
 
@@ -54,7 +53,7 @@ synthesize_test_data(
 - ultimate.x:
 
   Maximum x-value in the post-linear region (dimensionless, i.e. not in
-  percent, when data is to be converted).
+  percent when data is to be converted).
 
 - offset:
 
@@ -62,7 +61,7 @@ synthesize_test_data(
 
 - toe.start.y:
 
-  Intersection of toe-region with y-axis (before adding an offset).
+  Intersection of toe region with y-axis (before adding an offset).
 
 - toe.start.slope:
 
@@ -70,24 +69,19 @@ synthesize_test_data(
 
 - toe.end.y:
 
-  End of toe region. Without a toe region, when set to 0.
+  End of toe region. Without a toe region when set to 0.
 
 - enob.x:
 
   Effective number of bits for the synthetic data x-range. Used for
   quantization, i.e. x-values will have `2^enob.x` levels. Will also
-  determine the number of points in the returned data, when `n.points`
-  is not given.
+  determine the number of points in the returned data when `n.points` is
+  not given.
 
 - enob.y:
 
   Effective number of bits for the synthetic data y-range. Used for
   quantization, i.e. y-values will have `2^enob.y` levels.
-
-- enob.x_FS, enob.y_FS:
-
-  Deprecated, without any effect. The resolution is solely determined by
-  `enob.x` and `enob.y`.
 
 - enob.x_noise, enob.y_noise:
 
@@ -146,10 +140,9 @@ variable labels.
 
 Use the Ramberg-Osgood equation in the formulation of Hill to create
 synthetic data similar to quasi-static mechanical testing. Parameters K
-and n of the Ramberg-Osgood equation are calculated from the
-yield-strength (typically at 0.2% offset) and a second point in the
-post-yield region (e.g. the point of ultimate stress) as proposed by
-Hill.
+and n of the Ramberg-Osgood equation are calculated from the yield
+strength (typically at 0.2% offset) and a second point in the post-yield
+region (e.g. the point of ultimate stress) as proposed by Hill.
 
 ## Note
 
@@ -164,7 +157,7 @@ quantization are applied to engineering values, regardless of the
 definitions chosen for parameters and output. Points are equidistant in
 (error-free) engineering strain. Noise in x- and y-values is independent
 and values are given in the order of recording. Thus, x-values may
-decrease between points, when noise is added.
+decrease between points when noise is added.
 
 No necking is modeled: `ultimate.x` is the strain at ultimate stress.
 

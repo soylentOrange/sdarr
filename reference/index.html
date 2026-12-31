@@ -13,7 +13,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">sdarr</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.10.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -24,11 +24,13 @@
       <ul class="navbar-nav me-auto"><li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/ramberg_osgood.html">Yield Point and Ramberg-Osgood Fitting</a></li>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/ramberg_osgood.html">Estimation of the Yield Point</a></li>
+    <li><a class="dropdown-item" href="../articles/material_parameters.html">Material Parameters for Finite Element Analysis</a></li>
     <li><a class="dropdown-item" href="../articles/sdarr_validation.html">Validation against Reference Data Set</a></li>
     <li><a class="dropdown-item" href="../articles/round_robin_validation.html">Validation with the ASTM Round Robin Data Sets</a></li>
-    <li><a class="dropdown-item" href="../articles/tenstand_validation.html">Validation with the TENSTAND Datafiles</a></li>
-    <li><a class="dropdown-item" href="../articles/speed_improvment.html">Speed Benchmarking the SDAR-algorithm</a></li>
+    <li><a class="dropdown-item" href="../articles/tenstand_validation.html">Validation with the TENSTAND Data Files</a></li>
+    <li><a class="dropdown-item" href="../articles/speed_improvement.html">Speed Benchmarking the SDAR Algorithm</a></li>
+    <li><a class="dropdown-item" href="../articles/smoothing.html">Smoothing and Subsampling</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -46,7 +48,7 @@
     </div>
 
     <div class="section level2">
-      <h2 id="sdar-algorithm">SDAR-algorithm<a class="anchor" aria-label="anchor" href="#sdar-algorithm"></a></h2>
+      <h2 id="sdar-algorithm">SDAR algorithm<a class="anchor" aria-label="anchor" href="#sdar-algorithm"></a></h2>
 
       <div class="section-desc"><p>Determine the slope in the linear region of a test record.</p></div>
 
@@ -60,14 +62,14 @@
           <code><a href="sdar.html">sdar()</a></code>
 
         </dt>
-        <dd>SDAR-Algorithm</dd>
+        <dd>SDAR Algorithm</dd>
 
         <dt>
 
           <code><a href="sdar_downsample.html">sdar_downsample()</a></code>
 
         </dt>
-        <dd>Deterministic Sub-Sampling Variant of the SDAR-Algorithm</dd>
+        <dd>Deterministic Subsampling Variant of the SDAR Algorithm</dd>
       </dl></div><div class="section level2">
       <h2 id="report-and-plots">Report and plots<a class="anchor" aria-label="anchor" href="#report-and-plots"></a></h2>
 
@@ -83,7 +85,7 @@
           <code><a href="sdar_report.html">sdar_report()</a></code> <code><a href="sdar_report.html">print(<i>&lt;sdar_report&gt;</i>)</a></code> <code><a href="sdar_report.html">as.data.frame(<i>&lt;sdar_report&gt;</i>)</a></code>
 
         </dt>
-        <dd>Report the Results of the SDAR-Algorithm</dd>
+        <dd>Report the Results of the SDAR Algorithm</dd>
 
         <dt>
 
@@ -152,7 +154,7 @@
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Developed by Robert Wendlandt, UKSH.</p>
+  <p>Developed by Robert Wendlandt, University Hospital Schleswig-Holstein (UKSH).</p>
 </div>
 
 <div class="pkgdown-footer-right">

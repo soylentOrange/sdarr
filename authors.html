@@ -13,7 +13,7 @@
 
     <a class="navbar-brand me-2" href="index.html">sdarr</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.10.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -24,11 +24,13 @@
       <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="reference/index.html">Reference</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="articles/ramberg_osgood.html">Yield Point and Ramberg-Osgood Fitting</a></li>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="articles/ramberg_osgood.html">Estimation of the Yield Point</a></li>
+    <li><a class="dropdown-item" href="articles/material_parameters.html">Material Parameters for Finite Element Analysis</a></li>
     <li><a class="dropdown-item" href="articles/sdarr_validation.html">Validation against Reference Data Set</a></li>
     <li><a class="dropdown-item" href="articles/round_robin_validation.html">Validation with the ASTM Round Robin Data Sets</a></li>
-    <li><a class="dropdown-item" href="articles/tenstand_validation.html">Validation with the TENSTAND Datafiles</a></li>
-    <li><a class="dropdown-item" href="articles/speed_improvment.html">Speed Benchmarking the SDAR-algorithm</a></li>
+    <li><a class="dropdown-item" href="articles/tenstand_validation.html">Validation with the TENSTAND Data Files</a></li>
+    <li><a class="dropdown-item" href="articles/speed_improvement.html">Speed Benchmarking the SDAR Algorithm</a></li>
+    <li><a class="dropdown-item" href="articles/smoothing.html">Smoothing and Subsampling</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -53,25 +55,28 @@
           </p>
         </li>
         <li>
-          <p><strong>UKSH</strong>. Copyright holder, funder.
+          <p><strong>University Hospital Schleswig-Holstein (UKSH)</strong>. Copyright holder, funder.
           </p>
         </li>
       </ul></div>
 
     <div class="section level2">
       <h2 id="citation">Citation</h2>
-      <p><small class="dont-index">Source: <a href="https://github.com/soylentOrange/sdarr/blob/main/DESCRIPTION" class="external-link"><code>DESCRIPTION</code></a></small></p>
+      <p><small class="dont-index">Source: <a href="https://github.com/soylentOrange/sdarr/blob/main/inst/CITATION" class="external-link"><code>inst/CITATION</code></a></small></p>
 
       <p>Wendlandt R (2026).
 <em>sdarr: Slope Determination by Analysis of Residuals</em>.
-R package version 0.10.2, <a href="https://soylentorange.github.io/sdarr/">https://soylentorange.github.io/sdarr/</a>.
+Zenodo.
+<a href="https://doi.org/10.5281/zenodo.25650815" class="external-link">doi:10.5281/zenodo.25650815</a>.
+R package version 0.11.0.
 </p>
-      <pre>@Manual{,
+      <pre>@Manual{sdarr,
   title = {sdarr: Slope Determination by Analysis of Residuals},
   author = {Robert Wendlandt},
   year = {2026},
-  note = {R package version 0.10.2},
-  url = {https://soylentorange.github.io/sdarr/},
+  organization = {Zenodo},
+  note = {R package version 0.11.0},
+  doi = {10.5281/zenodo.25650815},
 }</pre>
     </div>
 
@@ -80,7 +85,7 @@ R package version 0.10.2, <a href="https://soylentorange.github.io/sdarr/">https
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Developed by Robert Wendlandt, UKSH.</p>
+  <p>Developed by Robert Wendlandt, University Hospital Schleswig-Holstein (UKSH).</p>
 </div>
 
 <div class="pkgdown-footer-right">

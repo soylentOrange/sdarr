@@ -1,6 +1,6 @@
 # Plot Results Using ggplot2
 
-Create the plots provided with the results as ggplot2-graphics, e.g. to
+Create the plots provided with the results as ggplot2 graphics, e.g. to
 change their appearance or to convert them into interactive plots with
 [`plotly::ggplotly()`](https://rdrr.io/pkg/plotly/man/ggplotly.html).
 The package ggplot2 needs to be installed.
@@ -51,19 +51,19 @@ autoplot(object, type = "final.fit", ...)
 
 ## Value
 
-A ggplot2-graphic.
+A ggplot2 graphic.
 
 ## Details
 
-The plots are the same as given by the plot-functions in `plots` of the
+The plots are the same as given by the plot functions in `plots` of the
 results. For
 [`fit_ramberg_osgood()`](https://soylentorange.github.io/sdarr/reference/fit_ramberg_osgood.md),
-the plots of the SDAR-algorithm are available as well. Its `final.fit`
+the plots of the SDAR algorithm are available as well. Its `final.fit`
 is the Ramberg-Osgood fit, use `autoplot(result$sdar)` for the final fit
 of the linear region.
 
-There is no `"regression"`, when the yield point is only available by
-the offset method.
+There is no `"regression"` when the yield point is only available by the
+offset method.
 
 ## Examples
 

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>Validation with the TENSTAND Datafiles • sdarr</title>
+<title>Validation with the TENSTAND Data Files • sdarr</title>
 <!-- mathjax math --><script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js" integrity="sha256-MASABpB4tYktI2Oitl4t+78w/lyA+D7b/s9GEP0JOGI=" crossorigin="anonymous"></script><script>
   window.MathJax = {
     chtml: {
@@ -15,7 +15,7 @@
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Validation with the TENSTAND Datafiles">
+<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Validation with the TENSTAND Data Files">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">sdarr</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.10.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -38,11 +38,13 @@
 <li class="active nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="../articles/ramberg_osgood.html">Yield Point and Ramberg-Osgood Fitting</a></li>
+<li><a class="dropdown-item" href="../articles/ramberg_osgood.html">Estimation of the Yield Point</a></li>
+    <li><a class="dropdown-item" href="../articles/material_parameters.html">Material Parameters for Finite Element Analysis</a></li>
     <li><a class="dropdown-item" href="../articles/sdarr_validation.html">Validation against Reference Data Set</a></li>
     <li><a class="dropdown-item" href="../articles/round_robin_validation.html">Validation with the ASTM Round Robin Data Sets</a></li>
-    <li><a class="dropdown-item" href="../articles/tenstand_validation.html">Validation with the TENSTAND Datafiles</a></li>
-    <li><a class="dropdown-item" href="../articles/speed_improvment.html">Speed Benchmarking the SDAR-algorithm</a></li>
+    <li><a class="dropdown-item" href="../articles/tenstand_validation.html">Validation with the TENSTAND Data Files</a></li>
+    <li><a class="dropdown-item" href="../articles/speed_improvement.html">Speed Benchmarking the SDAR Algorithm</a></li>
+    <li><a class="dropdown-item" href="../articles/smoothing.html">Smoothing and Subsampling</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -68,7 +70,7 @@
 <script src="tenstand_validation_files/plotly-main-2.25.2/plotly-latest.min.js"></script><div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
 
-      <h1>Validation with the TENSTAND Datafiles</h1>
+      <h1>Validation with the TENSTAND Data Files</h1>
             
       
       <small class="dont-index">Source: <a href="https://github.com/soylentOrange/sdarr/blob/main/vignettes/articles/tenstand_validation.Rmd" class="external-link"><code>vignettes/articles/tenstand_validation.Rmd</code></a></small>
@@ -80,17 +82,17 @@
 <p>The EU-funded project TENSTAND provides test records of tensile tests
 for the validation of software [<a href="#references">1</a>]. The
 <em>Premium Quality ASCII Datafiles</em> cover steels, a nickel alloy,
-aluminum alloys, and a synthetic curve with different levels of noise.
+aluminium alloys, and a synthetic curve with different levels of noise.
 Several laboratories agreed on the values of Young’s modulus and proof
 strength for these files. The values were determined without smoothing
 and are mostly given as a range.</p>
-<p>The datafiles are available for download from the <a href="https://www.npl.co.uk/products-services/advanced-materials/tensile-testing" class="external-link">National
+<p>The data files are available for download from the <a href="https://www.npl.co.uk/products-services/advanced-materials/tensile-testing" class="external-link">National
 Physical Laboratory (NPL)</a>. As no license is stated, they are not
 part of this package and this article shows the results only.</p>
 <div class="section level2">
-<h2 id="reading-the-datafiles">Reading the Datafiles<a class="anchor" aria-label="anchor" href="#reading-the-datafiles"></a>
+<h2 id="reading-the-data-files">Reading the Data Files<a class="anchor" aria-label="anchor" href="#reading-the-data-files"></a>
 </h2>
-<p>A datafile consists of a header with name, value, and unit, followed
+<p>A data file consists of a header with name, value, and unit, followed
 by time, crosshead displacement, extension, and force. Stress and strain
 are calculated from the original cross-sectional area (<code>So</code>)
 and the gauge length of the extensometer (<code>Le</code>) and are thus
@@ -114,59 +116,138 @@ engineering values.</p>
 <span>  <span class="va">data</span><span class="op">$</span><span class="va">stress</span> <span class="op">&lt;-</span> <span class="va">data</span><span class="op">$</span><span class="va">force</span> <span class="op">*</span> <span class="fl">1000</span> <span class="op">/</span> <span class="fu">value</span><span class="op">(</span><span class="st">"So"</span><span class="op">)</span> <span class="co"># kN -&gt; MPa</span></span>
 <span>  <span class="va">data</span></span>
 <span><span class="op">}</span></span></code></pre></div>
+<p>The files give the extension in mm and the force in kN. They can be
+evaluated without calculating stress and strain as well, but the units
+have to be considered for the yield point: the <code>offset</code> is
+0.002 times the gauge length then, e.g. 0.1 mm for the gauge length of
+50 mm in file 01. The result is the force at the yield point, which has
+to be divided by the original cross-sectional area. The default offset
+of 0.002 gives a wrong yield point for an extension. There is no warning
+on this and the quality metrics are not affected.</p>
 </div>
 <div class="section level2">
 <h2 id="evaluation">Evaluation<a class="anchor" aria-label="anchor" href="#evaluation"></a>
 </h2>
-<p>The slope is determined by <code><a href="../reference/sdar.html">sdar()</a></code>. The yield point (0.2%
-proof strength) is determined by <code><a href="../reference/fit_ramberg_osgood.html">fit_ramberg_osgood()</a></code>
-using</p>
+<p>The slope is determined by <code><a href="../reference/sdar.html">sdar()</a></code> according to ASTM
+E3076-25 [<a href="#references">2</a>], the yield point (0.2% proof
+strength) by <code><a href="../reference/fit_ramberg_osgood.html">fit_ramberg_osgood()</a></code>. Only the data next to
+the yield point is used for the Ramberg-Osgood fit. The parameter
+<code>interval</code> gives this range as multiples of the offset strain
+of 0.2%. For example, the default <code>c(0.8, 1.25)</code> selects all
+points with a plastic strain between 0.8 · 0.2% = 0.16% and 1.25 · 0.2%
+= 0.25%. The following settings are compared:</p>
 <ul>
-<li>the default range of plastic strain
-(<code>interval = c(0.8, 1.25)</code>, i.e. 0.16% to 0.25%),</li>
-<li>a wider range (<code>interval = c(0.5, 2)</code>, i.e. 0.1% to
-0.4%), and</li>
-<li>the default range for the yield point and a wide range for the
-exponent only (<code>interval.exponent = c(0.25, 4)</code>, i.e. 0.05%
-to 0.8%).</li>
+<li>
+<strong>Default range:</strong> <code>interval = c(0.8, 1.25)</code>
+for yield point and exponent.</li>
+<li>
+<strong>Wider range:</strong> <code>interval = c(0.5, 2)</code> for
+yield point and exponent.</li>
+<li>
+<strong>Exponent only:</strong> the default range for the yield
+point and <code>interval.exponent = c(0.25, 4)</code> for the
+exponent.</li>
 </ul>
+<p>The fitted curve is compared to the test record from the yield point
+up to the maximum stress. This is done for the default range and for an
+exponent from the whole curve, i.e. from 0.8 times the offset strain up
+to the maximum stress.</p>
 <p>The yield point by the conventional offset method is given for
 comparison. The slopes are also compared to <a href="https://sourceforge.net/projects/pysdar/" class="external-link">pySDAR</a> (version
 2.0.2), an implementation by the Naval Nuclear Laboratory according to
 ASTM E3076-18 [<a href="#references">3</a>]. Files 13 and 53 show an
-upper and lower yield point. As there is no agreed proof strength, only
-the slope is compared.</p>
+upper and lower yield point, so there is no agreed proof strength for
+these two files. Only their slope is compared.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">evaluate</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">file</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">data</span> <span class="op">&lt;-</span> <span class="fu">read_tenstand</span><span class="op">(</span><span class="va">file</span><span class="op">)</span></span>
 <span>  <span class="va">linear</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sdar.html">sdar</a></span><span class="op">(</span><span class="va">data</span>, <span class="va">strain</span>, <span class="va">stress</span>,</span>
 <span>    verbose <span class="op">=</span> <span class="cn">FALSE</span>, plot <span class="op">=</span> <span class="cn">FALSE</span>, definition.data <span class="op">=</span> <span class="st">"engineering"</span></span>
 <span>  <span class="op">)</span></span>
-<span>  <span class="va">fit</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">...</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">fit_record</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">...</span><span class="op">)</span> <span class="op">{</span></span>
 <span>    <span class="fu"><a href="../reference/fit_ramberg_osgood.html">fit_ramberg_osgood</a></span><span class="op">(</span><span class="va">data</span>, <span class="va">strain</span>, <span class="va">stress</span>, <span class="va">...</span>,</span>
 <span>      sdar.result <span class="op">=</span> <span class="va">linear</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span>, plot <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>      definition.data <span class="op">=</span> <span class="st">"engineering"</span></span>
-<span>    <span class="op">)</span><span class="op">$</span><span class="va">ramberg_osgood</span></span>
+<span>    <span class="op">)</span></span>
+<span>  <span class="op">}</span></span>
+<span>  <span class="va">fit</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">...</span><span class="op">)</span> <span class="fu">fit_record</span><span class="op">(</span><span class="va">...</span><span class="op">)</span><span class="op">$</span><span class="va">ramberg_osgood</span></span>
+<span>  <span class="co"># largest deviation of the stress above the yield point (in percent)</span></span>
+<span>  <span class="va">deviation</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">result</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="va">parameter</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">result</span><span class="op">$</span><span class="va">ramberg_osgood</span>, <span class="va">as.vector</span><span class="op">)</span></span>
+<span>    <span class="va">record</span> <span class="op">&lt;-</span> <span class="va">data</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/which.min.html" class="external-link">which.max</a></span><span class="op">(</span><span class="va">data</span><span class="op">$</span><span class="va">stress</span><span class="op">)</span><span class="op">)</span>, <span class="op">]</span></span>
+<span>    <span class="va">record</span> <span class="op">&lt;-</span> <span class="va">record</span><span class="op">[</span><span class="va">record</span><span class="op">$</span><span class="va">stress</span> <span class="op">&gt;</span> <span class="va">parameter</span><span class="op">$</span><span class="va">yield.y</span>, <span class="op">]</span></span>
+<span>    <span class="va">stress</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">2</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">record</span><span class="op">$</span><span class="va">stress</span><span class="op">)</span>, length.out <span class="op">=</span> <span class="fl">5000</span><span class="op">)</span></span>
+<span>    <span class="va">fitted</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/approxfun.html" class="external-link">approx</a></span><span class="op">(</span><span class="va">result</span><span class="op">$</span><span class="fu">fun</span><span class="op">(</span><span class="va">stress</span><span class="op">)</span>, <span class="va">stress</span>, <span class="va">record</span><span class="op">$</span><span class="va">strain</span>, ties <span class="op">=</span> <span class="st">"ordered"</span><span class="op">)</span><span class="op">$</span><span class="va">y</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">fitted</span> <span class="op">/</span> <span class="va">record</span><span class="op">$</span><span class="va">stress</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="op">*</span> <span class="fl">100</span></span>
 <span>  <span class="op">}</span></span>
 <span>  <span class="va">default</span> <span class="op">&lt;-</span> <span class="fu">fit</span><span class="op">(</span><span class="op">)</span></span>
 <span>  <span class="va">wide</span> <span class="op">&lt;-</span> <span class="fu">fit</span><span class="op">(</span>interval <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.5</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="va">exponent</span> <span class="op">&lt;-</span> <span class="fu">fit</span><span class="op">(</span>interval.exponent <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.25</span>, <span class="fl">4</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
+<span>  <span class="co"># exponent from the whole curve</span></span>
+<span>  <span class="va">end</span> <span class="op">&lt;-</span> <span class="va">data</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/which.min.html" class="external-link">which.max</a></span><span class="op">(</span><span class="va">data</span><span class="op">$</span><span class="va">stress</span><span class="op">)</span>, <span class="op">]</span></span>
+<span>  <span class="va">plastic</span> <span class="op">&lt;-</span> <span class="va">end</span><span class="op">$</span><span class="va">strain</span> <span class="op">-</span> <span class="op">(</span><span class="va">end</span><span class="op">$</span><span class="va">stress</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="va">linear</span><span class="op">$</span><span class="va">sdar</span><span class="op">$</span><span class="va">trueIntercept</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="va">linear</span><span class="op">$</span><span class="va">sdar</span><span class="op">$</span><span class="va">finalSlope</span><span class="op">)</span></span>
+<span>  <span class="va">whole</span> <span class="op">&lt;-</span> <span class="fu">fit_record</span><span class="op">(</span>interval.exponent <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.8</span>, <span class="va">plastic</span> <span class="op">/</span> <span class="fl">0.002</span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>    <span class="st">"file"</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">sub</a></span><span class="op">(</span><span class="st">".txt"</span>, <span class="st">""</span>, <span class="fu"><a href="https://rdrr.io/r/base/basename.html" class="external-link">basename</a></span><span class="op">(</span><span class="va">file</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>    <span class="st">"passed"</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/logical.html" class="external-link">as.logical</a></span><span class="op">(</span><span class="va">linear</span><span class="op">$</span><span class="va">sdar</span><span class="op">$</span><span class="va">passed.check</span><span class="op">)</span>,</span>
+<span>    <span class="st">"not.met"</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/with.html" class="external-link">with</a></span><span class="op">(</span><span class="fu"><a href="../reference/sdar_report.html">sdar_report</a></span><span class="op">(</span><span class="va">linear</span><span class="op">)</span><span class="op">$</span><span class="va">table</span>,</span>
+<span>                     <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">section</span><span class="op">[</span><span class="va">check</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="cn">FALSE</span><span class="op">]</span><span class="op">)</span>, collapse <span class="op">=</span> <span class="st">", "</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>    <span class="st">"slope"</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="va">linear</span><span class="op">$</span><span class="va">sdar</span><span class="op">$</span><span class="va">finalSlope</span><span class="op">)</span> <span class="op">/</span> <span class="fl">1000</span>,</span>
 <span>    <span class="st">"offset.method"</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="va">default</span><span class="op">$</span><span class="va">yield.y.offset</span><span class="op">)</span>,</span>
 <span>    <span class="st">"yield"</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="va">default</span><span class="op">$</span><span class="va">yield.y</span><span class="op">)</span>,</span>
 <span>    <span class="st">"yield.wide"</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="va">wide</span><span class="op">$</span><span class="va">yield.y</span><span class="op">)</span>,</span>
 <span>    <span class="st">"n"</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="va">default</span><span class="op">$</span><span class="va">exponent</span><span class="op">)</span>,</span>
 <span>    <span class="st">"n.wide"</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="va">wide</span><span class="op">$</span><span class="va">exponent</span><span class="op">)</span>,</span>
-<span>    <span class="st">"n.separate"</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="va">exponent</span><span class="op">$</span><span class="va">exponent</span><span class="op">)</span></span>
+<span>    <span class="st">"n.separate"</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="va">exponent</span><span class="op">$</span><span class="va">exponent</span><span class="op">)</span>,</span>
+<span>    <span class="st">"n.whole"</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="va">whole</span><span class="op">$</span><span class="va">ramberg_osgood</span><span class="op">$</span><span class="va">exponent</span><span class="op">)</span>,</span>
+<span>    <span class="st">"plastic"</span> <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="va">plastic</span>,</span>
+<span>    <span class="st">"deviation"</span> <span class="op">=</span> <span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">default</span><span class="op">$</span><span class="va">exponent</span><span class="op">)</span><span class="op">)</span> <span class="cn">NA</span> <span class="kw">else</span> <span class="fu">deviation</span><span class="op">(</span><span class="fu">fit_record</span><span class="op">(</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>    <span class="st">"deviation.whole"</span> <span class="op">=</span> <span class="fu">deviation</span><span class="op">(</span><span class="va">whole</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span></span>
 <span><span class="va">files</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.files.html" class="external-link">list.files</a></span><span class="op">(</span><span class="va">datafiles</span>, pattern <span class="op">=</span> <span class="st">"^[0-9]+\\.txt$"</span>, full.names <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="va">results</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">files</span>, <span class="va">evaluate</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p>Files 57, 61, and 63 contain the same synthetic curve without noise
+and with two levels of noise. A single file is not sufficient to assess
+the influence of noise. Hence, normally distributed noise of the same
+level is added to file 57, with 100 repetitions each. This is also used
+to test the smoothing provided by <code><a href="../reference/sdar.html">sdar()</a></code>, which is not part
+of ASTM E3076.</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">curve</span> <span class="op">&lt;-</span> <span class="fu">read_tenstand</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">datafiles</span>, <span class="st">"57.txt"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">yield_points</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">data</span>, <span class="va">smooth</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">linear</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sdar.html">sdar</a></span><span class="op">(</span><span class="va">data</span>, <span class="va">strain</span>, <span class="va">stress</span>,</span>
+<span>    verbose <span class="op">=</span> <span class="cn">FALSE</span>, plot <span class="op">=</span> <span class="cn">FALSE</span>, definition.data <span class="op">=</span> <span class="st">"engineering"</span>, smooth <span class="op">=</span> <span class="va">smooth</span></span>
+<span>  <span class="op">)</span></span>
+<span>  <span class="va">fit</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">interval</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="fu"><a href="../reference/fit_ramberg_osgood.html">fit_ramberg_osgood</a></span><span class="op">(</span><span class="va">data</span>, <span class="va">strain</span>, <span class="va">stress</span>,</span>
+<span>      interval <span class="op">=</span> <span class="va">interval</span>, sdar.result <span class="op">=</span> <span class="va">linear</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span>, plot <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>      definition.data <span class="op">=</span> <span class="st">"engineering"</span></span>
+<span>    <span class="op">)</span><span class="op">$</span><span class="va">ramberg_osgood</span></span>
+<span>  <span class="op">}</span></span>
+<span>  <span class="va">default</span> <span class="op">&lt;-</span> <span class="fu">fit</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.8</span>, <span class="fl">1.25</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>    <span class="st">"smooth"</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character</a></span><span class="op">(</span><span class="va">smooth</span><span class="op">)</span>, <span class="st">"slope"</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="va">linear</span><span class="op">$</span><span class="va">sdar</span><span class="op">$</span><span class="va">finalSlope</span><span class="op">)</span> <span class="op">/</span> <span class="fl">1000</span>,</span>
+<span>    <span class="st">"offset.method"</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="va">default</span><span class="op">$</span><span class="va">yield.y.offset</span><span class="op">)</span>,</span>
+<span>    <span class="st">"yield"</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="va">default</span><span class="op">$</span><span class="va">yield.y</span><span class="op">)</span>,</span>
+<span>    <span class="st">"yield.wide"</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="fu">fit</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.5</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span><span class="op">$</span><span class="va">yield.y</span><span class="op">)</span>,</span>
+<span>    <span class="st">"yield.widest"</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="fu">fit</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.25</span>, <span class="fl">4</span><span class="op">)</span><span class="op">)</span><span class="op">$</span><span class="va">yield.y</span><span class="op">)</span></span>
+<span>  <span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">noise</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"61"</span>, <span class="st">"63"</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">file</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">level</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/sd.html" class="external-link">sd</a></span><span class="op">(</span><span class="fu">read_tenstand</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">datafiles</span>, <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="va">file</span>, <span class="st">".txt"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">$</span><span class="va">stress</span> <span class="op">-</span> <span class="va">curve</span><span class="op">$</span><span class="va">stress</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">100</span>, <span class="kw">function</span><span class="op">(</span><span class="va">repetition</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="va">data</span> <span class="op">&lt;-</span> <span class="va">curve</span></span>
+<span>    <span class="va">data</span><span class="op">$</span><span class="va">stress</span> <span class="op">&lt;-</span> <span class="va">data</span><span class="op">$</span><span class="va">stress</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">data</span><span class="op">)</span>, sd <span class="op">=</span> <span class="va">level</span><span class="op">)</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span><span class="st">"file"</span> <span class="op">=</span> <span class="va">file</span>, <span class="st">"level"</span> <span class="op">=</span> <span class="va">level</span>, <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="fu">yield_points</span><span class="op">(</span><span class="va">data</span>, <span class="fl">0</span><span class="op">)</span>, <span class="fu">yield_points</span><span class="op">(</span><span class="va">data</span>, <span class="st">"auto"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="results">Results<a class="anchor" aria-label="anchor" href="#results"></a>
@@ -174,11 +255,11 @@ the slope is compared.</p>
 <div class="section level3">
 <h3 id="slope">Slope<a class="anchor" aria-label="anchor" href="#slope"></a>
 </h3>
-<p>The slope is within the agreed range for 14 of 15 files, see table 1.
+<p>The slope is within the agreed range for 14 of 15 files, see Table 1.
 The largest deviation from the agreed range is 0.08%.</p>
-<table class="table table table-striped" style="margin-left: auto; margin-right: auto;">
+<table class="table table table-striped" style="margin-left: auto; margin-right: auto;border-bottom: 0;">
 <caption>
-Table 1: Slope of the linear region
+Table 1: Slope of the linear region (in GPa)
 </caption>
 <thead><tr>
 <th scope="col" style="text-align:left;vertical-align:top;">
@@ -188,16 +269,13 @@ File
 Material
 </th>
 <th scope="col" style="text-align:right;vertical-align:top;">
-Agreed (in GPa)
+Agreed
 </th>
 <th scope="col" style="text-align:right;vertical-align:top;">
-pySDAR (in GPa)
-</th>
-<th scope="col" style="text-align:right;vertical-align:top;">
-sdarr (in GPa)
+sdarr
 </th>
 <th scope="col" style="text-align:left;vertical-align:top;">
-Quality checks
+Issues of test data*
 </th>
 </tr></thead>
 <tbody>
@@ -214,11 +292,8 @@ Nimonic 75, CRM 661
 <td style="text-align:right;">
 209.1
 </td>
-<td style="text-align:right;">
-209.1
-</td>
 <td style="text-align:left;">
-passed
+none
 </td>
 </tr>
 <tr>
@@ -234,11 +309,8 @@ Nimonic 75, CRM 661
 <td style="text-align:right;">
 186.9
 </td>
-<td style="text-align:right;">
-186.9
-</td>
 <td style="text-align:left;">
-failed
+resolution
 </td>
 </tr>
 <tr>
@@ -254,11 +326,8 @@ failed
 <td style="text-align:right;">
 182.1
 </td>
-<td style="text-align:right;">
-182.1
-</td>
 <td style="text-align:left;">
-passed
+none
 </td>
 </tr>
 <tr>
@@ -274,11 +343,8 @@ S355 structural steel
 <td style="text-align:right;">
 227.2
 </td>
-<td style="text-align:right;">
-227.2
-</td>
 <td style="text-align:left;">
-passed
+none
 </td>
 </tr>
 <tr>
@@ -294,11 +360,8 @@ passed
 <td style="text-align:right;">
 191.0
 </td>
-<td style="text-align:right;">
-191.0
-</td>
 <td style="text-align:left;">
-passed
+none
 </td>
 </tr>
 <tr>
@@ -314,11 +377,8 @@ Tin coated packaging steel
 <td style="text-align:right;">
 200.5
 </td>
-<td style="text-align:right;">
-200.5
-</td>
 <td style="text-align:left;">
-failed
+resolution, fit range
 </td>
 </tr>
 <tr>
@@ -334,11 +394,8 @@ Sheet steel DX56
 <td style="text-align:right;">
 195.2
 </td>
-<td style="text-align:right;">
-195.2
-</td>
 <td style="text-align:left;">
-failed
+resolution, fit range
 </td>
 </tr>
 <tr>
@@ -346,7 +403,7 @@ failed
 38
 </td>
 <td style="text-align:left;">
-Aluminum sheet AA5182, hard
+Aluminium sheet AA5182, hard
 </td>
 <td style="text-align:right;">
 68.1 - 69.3
@@ -354,11 +411,8 @@ Aluminum sheet AA5182, hard
 <td style="text-align:right;">
 69.2
 </td>
-<td style="text-align:right;">
-69.2
-</td>
 <td style="text-align:left;">
-failed
+fit range
 </td>
 </tr>
 <tr>
@@ -366,7 +420,7 @@ failed
 42
 </td>
 <td style="text-align:left;">
-Aluminum sheet AA1050, soft
+Aluminium sheet AA1050, soft
 </td>
 <td style="text-align:right;">
 68.7 - 72.0
@@ -374,11 +428,8 @@ Aluminum sheet AA1050, soft
 <td style="text-align:right;">
 71.6
 </td>
-<td style="text-align:right;">
-71.6
-</td>
 <td style="text-align:left;">
-failed
+curvature, fit range
 </td>
 </tr>
 <tr>
@@ -386,7 +437,7 @@ failed
 46
 </td>
 <td style="text-align:left;">
-Aluminum sheet AA5182, soft
+Aluminium sheet AA5182, soft
 </td>
 <td style="text-align:right;">
 68.7 - 70.0
@@ -394,11 +445,8 @@ Aluminum sheet AA5182, soft
 <td style="text-align:right;">
 70.1
 </td>
-<td style="text-align:right;">
-70.1
-</td>
 <td style="text-align:left;">
-failed
+fit range
 </td>
 </tr>
 <tr>
@@ -414,11 +462,8 @@ Sheet steel DX56
 <td style="text-align:right;">
 163.6
 </td>
-<td style="text-align:right;">
-163.6
-</td>
 <td style="text-align:left;">
-failed
+resolution
 </td>
 </tr>
 <tr>
@@ -434,11 +479,8 @@ Sheet steel ZStE
 <td style="text-align:right;">
 204.1
 </td>
-<td style="text-align:right;">
-204.1
-</td>
 <td style="text-align:left;">
-failed
+resolution
 </td>
 </tr>
 <tr>
@@ -454,11 +496,8 @@ Synthetic, no noise
 <td style="text-align:right;">
 207.5
 </td>
-<td style="text-align:right;">
-207.5
-</td>
 <td style="text-align:left;">
-failed
+resolution
 </td>
 </tr>
 <tr>
@@ -474,11 +513,8 @@ Synthetic, 0.5% noise
 <td style="text-align:right;">
 206.4
 </td>
-<td style="text-align:right;">
-206.4
-</td>
 <td style="text-align:left;">
-failed
+resolution, noise
 </td>
 </tr>
 <tr>
@@ -494,30 +530,37 @@ Synthetic, 1% noise
 <td style="text-align:right;">
 204.9
 </td>
-<td style="text-align:right;">
-204.9
-</td>
 <td style="text-align:left;">
-failed
+resolution, noise, curvature
 </td>
 </tr>
 </tbody>
+<tfoot><tr>
+<td style="padding: 0; " colspan="100%">
+<sup></sup> * Data quality metrics (resolution, noise) and fit quality
+metrics (curvature, fit range) of ASTM E3076-25 that are not fulfilled
+</td>
+</tr></tfoot>
 </table>
-<p>The quality checks of ASTM E3076-25 fail for 11 of 15 files, i.e. the
-test records do not fulfill the requirements of this standard for the
-determination of the slope. The agreed ranges are wide, as the results
-of the laboratories differed as well.</p>
-<p>The slopes of <code><a href="../reference/sdar.html">sdar()</a></code> and pySDAR are identical for all of
-the files, and the same files pass all of the quality checks. For files
-61 and 63, pySDAR also rejects the digital resolution of the stress,
-while <code><a href="../reference/sdar.html">sdar()</a></code> with <code>edition = "2018"</code> accepts it.
-The edition of 2018 allows two interpretations, see the <a href="round_robin_validation.html">validation with the round robin data
+<p>The last column does not rate the result of the algorithm. It lists
+the quality metrics of ASTM E3076 which are not fulfilled: the (digital)
+resolution, the noise, the curvature, and the fit range, i.e. the length
+of the linear region. They show whether a test record is suitable to
+determine the slope according to this standard. 11 of 15 files do not
+fulfill all of them, but the slope is within the agreed range for 10 of
+these files nevertheless. Please note that the agreed ranges are wide,
+as the results of the laboratories differed as well.</p>
+<p>pySDAR gives the same slopes for all of the files, and the same files
+fulfill all of the requirements. For files 61 and 63, pySDAR also
+rejects the digital resolution of the stress, while <code><a href="../reference/sdar.html">sdar()</a></code>
+with <code>edition = "2018"</code> accepts it. The edition of 2018
+allows two interpretations, see the <a href="round_robin_validation.html">validation with the round robin data
 sets</a>.</p>
 </div>
 <div class="section level3">
 <h3 id="yield-point">Yield Point<a class="anchor" aria-label="anchor" href="#yield-point"></a>
 </h3>
-<p>The results are given in table 2. For the 10 files of real tensile
+<p>The results are given in Table 2. For the 10 files of real tensile
 tests, the yield point deviates from the agreed range by up to 0.02%
 using the offset method, 0.06% using Ramberg-Osgood fitting with the
 default range, and 0.40% with the wider range.</p>
@@ -671,7 +714,7 @@ Sheet steel DX56
 38
 </td>
 <td style="text-align:left;">
-Aluminum sheet AA5182, hard
+Aluminium sheet AA5182, hard
 </td>
 <td style="text-align:right;">
 396.4 - 397.1
@@ -691,7 +734,7 @@ Aluminum sheet AA5182, hard
 42
 </td>
 <td style="text-align:left;">
-Aluminum sheet AA1050, soft
+Aluminium sheet AA1050, soft
 </td>
 <td style="text-align:right;">
 30.01 - 30.05
@@ -711,7 +754,7 @@ Aluminum sheet AA1050, soft
 46
 </td>
 <td style="text-align:left;">
-Aluminum sheet AA5182, soft
+Aluminium sheet AA5182, soft
 </td>
 <td style="text-align:right;">
 134.5 - 134.8
@@ -808,32 +851,123 @@ Synthetic, 1% noise
 </tr>
 </tbody>
 </table>
-<p>Files 57, 61, and 63 are based on the same synthetic curve with an
-agreed value of 434.3 MPa. The agreed values for the files with noise
-are higher. The offset method, i.e. the first intersection of the test
-record with the shifted elastic line, gives similar values: a single
-data point above the curve is sufficient for an intersection. Hence, the
-value of the curve without noise is used for comparison in the plot
-below. Ramberg-Osgood fitting uses all points within a range and is less
-affected by noise.</p>
+<p>The plot shows the deviation from the center of the agreed range,
+which is marked by the gray bars. The agreed ranges of the real tensile
+tests are narrow, and the differences between the methods are small as
+well.</p>
 <div class="plotly html-widget html-fill-item" id="htmlwidget-ac96cb3ee4656e2e9ec3" style="width:100%;height:384px;"></div>
-<script type="application/json" data-for="htmlwidget-ac96cb3ee4656e2e9ec3">{"x":{"data":[{"x":[0.40000000000000002,13.6],"y":[0,0],"text":"yintercept: 0","type":"scatter","mode":"lines","line":{"width":1.8897637795275593,"color":"rgba(0,0,0,1)","dash":"solid"},"hoveron":"points","showlegend":false,"xaxis":"x","yaxis":"y","hoverinfo":"text","frame":null},{"x":[0.80000000000000004,1.8,2.7999999999999998,3.7999999999999998,4.7999999999999998,5.7999999999999998,6.7999999999999998,7.7999999999999998,8.8000000000000007,9.8000000000000007,10.800000000000001,11.800000000000001,12.800000000000001],"y":[0,0,0,-0.018000765990051883,-0.017389761334390269,0,0,0,0,0,-0.0062169007598367187,2.0842735436334303,3.0550310845038009],"text":["file: 01<br />deviation:  0.0000000000<br />method: offset method","file: 06<br />deviation:  0.0000000000<br />method: offset method","file: 10<br />deviation:  0.0000000000<br />method: offset method","file: 17<br />deviation: -0.0180007660<br />method: offset method","file: 22<br />deviation: -0.0173897613<br />method: offset method","file: 30<br />deviation:  0.0000000000<br />method: offset method","file: 38<br />deviation:  0.0000000000<br />method: offset method","file: 42<br />deviation:  0.0000000000<br />method: offset method","file: 46<br />deviation:  0.0000000000<br />method: offset method","file: 50<br />deviation:  0.0000000000<br />method: offset method","file: 57<br />deviation: -0.0062169008<br />method: offset method","file: 61<br />deviation:  2.0842735436<br />method: offset method","file: 63<br />deviation:  3.0550310845<br />method: offset method"],"type":"scatter","mode":"markers","marker":{"autocolorscale":false,"color":"rgba(248,118,109,1)","opacity":1,"size":5.6692913385826778,"symbol":"circle","line":{"width":1.8897637795275593,"color":"rgba(248,118,109,1)"}},"hoveron":"points","name":"offset method","legendgroup":"offset method","showlegend":true,"xaxis":"x","yaxis":"y","hoverinfo":"text","frame":null},{"x":[1,2,3,4,5,6,7,8,9,10,11,12,13],"y":[0,0,0.020169064214736358,-0.060896208349288321,-0.056250554520452009,0,0,0,-0.0081693278871115323,-0.0042695943885361406,0.00069076675108803443,0.082431498963853045,0.84826157034307847],"text":["file: 01<br />deviation:  0.0000000000<br />method: Ramberg-Osgood","file: 06<br />deviation:  0.0000000000<br />method: Ramberg-Osgood","file: 10<br />deviation:  0.0201690642<br />method: Ramberg-Osgood","file: 17<br />deviation: -0.0608962083<br />method: Ramberg-Osgood","file: 22<br />deviation: -0.0562505545<br />method: Ramberg-Osgood","file: 30<br />deviation:  0.0000000000<br />method: Ramberg-Osgood","file: 38<br />deviation:  0.0000000000<br />method: Ramberg-Osgood","file: 42<br />deviation:  0.0000000000<br />method: Ramberg-Osgood","file: 46<br />deviation: -0.0081693279<br />method: Ramberg-Osgood","file: 50<br />deviation: -0.0042695944<br />method: Ramberg-Osgood","file: 57<br />deviation:  0.0006907668<br />method: Ramberg-Osgood","file: 61<br />deviation:  0.0824314990<br />method: Ramberg-Osgood","file: 63<br />deviation:  0.8482615703<br />method: Ramberg-Osgood"],"type":"scatter","mode":"markers","marker":{"autocolorscale":false,"color":"rgba(0,186,56,1)","opacity":1,"size":5.6692913385826778,"symbol":"circle","line":{"width":1.8897637795275593,"color":"rgba(0,186,56,1)"}},"hoveron":"points","name":"Ramberg-Osgood","legendgroup":"Ramberg-Osgood","showlegend":true,"xaxis":"x","yaxis":"y","hoverinfo":"text","frame":null},{"x":[1.2,2.2000000000000002,3.2000000000000002,4.2000000000000002,5.2000000000000002,6.2000000000000002,7.2000000000000002,8.1999999999999993,9.1999999999999993,10.199999999999999,11.199999999999999,12.199999999999999,13.199999999999999],"y":[0.15233177343875423,0.12650016217969068,0.14592911167136843,-0.076216009191885203,-0.15420104693461598,0.39680589680588851,-0.022936357907990257,0.058941058941051706,-0.025993316004453464,0.1201585849344329,0.060096707345147493,0.13354823854478948,-0.037301404559064721],"text":["file: 01<br />deviation:  0.1523317734<br />method: Ramberg-Osgood, wider range","file: 06<br />deviation:  0.1265001622<br />method: Ramberg-Osgood, wider range","file: 10<br />deviation:  0.1459291117<br />method: Ramberg-Osgood, wider range","file: 17<br />deviation: -0.0762160092<br />method: Ramberg-Osgood, wider range","file: 22<br />deviation: -0.1542010469<br />method: Ramberg-Osgood, wider range","file: 30<br />deviation:  0.3968058968<br />method: Ramberg-Osgood, wider range","file: 38<br />deviation: -0.0229363579<br />method: Ramberg-Osgood, wider range","file: 42<br />deviation:  0.0589410589<br />method: Ramberg-Osgood, wider range","file: 46<br />deviation: -0.0259933160<br />method: Ramberg-Osgood, wider range","file: 50<br />deviation:  0.1201585849<br />method: Ramberg-Osgood, wider range","file: 57<br />deviation:  0.0600967073<br />method: Ramberg-Osgood, wider range","file: 61<br />deviation:  0.1335482385<br />method: Ramberg-Osgood, wider range","file: 63<br />deviation: -0.0373014046<br />method: Ramberg-Osgood, wider range"],"type":"scatter","mode":"markers","marker":{"autocolorscale":false,"color":"rgba(97,156,255,1)","opacity":1,"size":5.6692913385826778,"symbol":"circle","line":{"width":1.8897637795275593,"color":"rgba(97,156,255,1)"}},"hoveron":"points","name":"Ramberg-Osgood, wider range","legendgroup":"Ramberg-Osgood, wider range","showlegend":true,"xaxis":"x","yaxis":"y","hoverinfo":"text","frame":null}],"layout":{"margin":{"t":40.840182648401829,"r":7.3059360730593621,"b":37.260273972602747,"l":31.415525114155255},"plot_bgcolor":"rgba(255,255,255,1)","paper_bgcolor":"rgba(255,255,255,1)","font":{"color":"rgba(0,0,0,1)","family":"var(--bs-body-font-family)","size":14.611872146118724},"title":{"text":"Deviation of the Yield Point","font":{"color":"rgba(0,0,0,1)","family":"var(--bs-body-font-family)","size":17.534246575342465},"x":0,"xref":"paper"},"xaxis":{"domain":[0,1],"automargin":true,"type":"linear","autorange":false,"range":[0.40000000000000002,13.6],"tickmode":"array","ticktext":["01","06","10","17","22","30","38","42","46","50","57","61","63"],"tickvals":[1,2,3,4,5,6,7,8,9,10,11,12,13],"categoryorder":"array","categoryarray":["01","06","10","17","22","30","38","42","46","50","57","61","63"],"nticks":null,"ticks":"outside","tickcolor":"rgba(51,51,51,1)","ticklen":3.6529680365296811,"tickwidth":0.66417600664176002,"showticklabels":true,"tickfont":{"color":"rgba(77,77,77,1)","family":"var(--bs-body-font-family)","size":11.689497716894984},"tickangle":-0,"showline":false,"linecolor":null,"linewidth":0,"showgrid":true,"gridcolor":"rgba(235,235,235,1)","gridwidth":0.66417600664176002,"zeroline":false,"anchor":"y","title":{"text":"file","font":{"color":"rgba(0,0,0,1)","family":"var(--bs-body-font-family)","size":14.611872146118724}},"hoverformat":".2f"},"yaxis":{"domain":[0,1],"automargin":true,"type":"linear","autorange":false,"range":[-0.31466265350653683,3.2154926910757218],"tickmode":"array","ticktext":["0","1","2","3"],"tickvals":[0,1,1.9999999999999998,3],"categoryorder":"array","categoryarray":["0","1","2","3"],"nticks":null,"ticks":"outside","tickcolor":"rgba(51,51,51,1)","ticklen":3.6529680365296811,"tickwidth":0.66417600664176002,"showticklabels":true,"tickfont":{"color":"rgba(77,77,77,1)","family":"var(--bs-body-font-family)","size":11.68949771689498},"tickangle":-0,"showline":false,"linecolor":null,"linewidth":0,"showgrid":true,"gridcolor":"rgba(235,235,235,1)","gridwidth":0.66417600664176002,"zeroline":false,"anchor":"x","title":{"text":"deviation (in %)","font":{"color":"rgba(0,0,0,1)","family":"var(--bs-body-font-family)","size":14.611872146118724}},"hoverformat":".2f"},"shapes":[{"type":"rect","fillcolor":"rgba(255,255,255,1)","line":{"color":"rgba(51,51,51,1)","width":0.66417600664176002,"linetype":"solid"},"yref":"paper","xref":"paper","layer":"below","x0":0,"x1":1,"y0":0,"y1":1}],"showlegend":true,"legend":{"bgcolor":"rgba(255,255,255,1)","bordercolor":"transparent","borderwidth":1.8897637795275593,"font":{"color":"rgba(0,0,0,1)","family":"var(--bs-body-font-family)","size":11.689497716894984},"title":{"text":"method","font":{"color":"rgba(0,0,0,1)","family":"var(--bs-body-font-family)","size":14.611872146118724}}},"hovermode":"closest","barmode":"relative"},"config":{"doubleClick":"reset","modeBarButtonsToAdd":["hoverclosest","hovercompare"],"showSendToCloud":false,"displaylogo":false},"source":"A","attrs":{"1aed3f8df65d":{"yintercept":{},"type":"scatter"},"1aed2b09d13c":{"x":{},"y":{},"colour":{}}},"cur_data":"1aed3f8df65d","visdat":{"1aed3f8df65d":["function (y) ","x"],"1aed2b09d13c":["function (y) ","x"]},"highlight":{"on":"plotly_click","persistent":false,"dynamic":false,"selectize":false,"opacityDim":0.20000000000000001,"selected":{"opacity":1},"debounce":0},"shinyEvents":["plotly_hover","plotly_click","plotly_selected","plotly_relayout","plotly_brushed","plotly_brushing","plotly_clickannotation","plotly_doubleclick","plotly_deselect","plotly_afterplot","plotly_sunburstclick"],"base_url":"https://plot.ly"},"evals":[],"jsHooks":[]}</script><blockquote>
-<p><strong>Sidenote:</strong> There is only one datafile for each level
-of noise, so the deviations for files 61 and 63 are examples and not an
-estimate of the accuracy to be expected.</p>
-</blockquote>
+<script type="application/json" data-for="htmlwidget-ac96cb3ee4656e2e9ec3">{"x":{"data":[{"x":[0.59999999999999998,0.59999999999999998,1.3999999999999999,1.3999999999999999,0.59999999999999998,null,1.6000000000000001,1.6000000000000001,2.3999999999999999,2.3999999999999999,1.6000000000000001,null,2.6000000000000001,2.6000000000000001,3.3999999999999999,3.3999999999999999,2.6000000000000001,null,3.6000000000000001,3.6000000000000001,4.4000000000000004,4.4000000000000004,3.6000000000000001,null,4.5999999999999996,4.5999999999999996,5.4000000000000004,5.4000000000000004,4.5999999999999996,null,5.5999999999999996,5.5999999999999996,6.4000000000000004,6.4000000000000004,5.5999999999999996,null,6.5999999999999996,6.5999999999999996,7.4000000000000004,7.4000000000000004,6.5999999999999996,null,7.5999999999999996,7.5999999999999996,8.4000000000000004,8.4000000000000004,7.5999999999999996,null,8.5999999999999996,8.5999999999999996,9.4000000000000004,9.4000000000000004,8.5999999999999996,null,9.5999999999999996,9.5999999999999996,10.4,10.4,9.5999999999999996],"y":[-0.083879205539665325,0.083879205539665325,0.083879205539665325,-0.083879205539665325,-0.083879205539665325,null,-0.10050282056773163,0.10050282056772053,0.10050282056772053,-0.10050282056773163,-0.10050282056773163,null,-0.018025197781950109,0.018025197781972313,0.018025197781972313,-0.018025197781950109,-0.018025197781950109,null,-0.041494505612897914,0.041494505612875709,0.041494505612875709,-0.041494505612897914,-0.041494505612897914,null,-0.18951387494639427,0.18951387494640537,0.18951387494640537,-0.18951387494639427,-0.18951387494639427,null,-0.064620064931502075,0.06462006493147987,0.06462006493147987,-0.064620064931502075,-0.064620064931502075,null,-0.091411764691056163,0.091411764691045061,0.091411764691045061,-0.091411764691056163,-0.091411764691056163,null,-0.069795070106486445,0.069795070106486445,0.069795070106486445,-0.069795070106486445,-0.069795070106486445,null,-0.11459492923981296,0.11459492923981296,0.11459492923981296,-0.11459492923981296,-0.11459492923981296,null,-0.033692106281650869,0.033692106281673073,0.033692106281673073,-0.033692106281650869,-0.033692106281650869],"text":"fill: agreed range","type":"scatter","mode":"lines","line":{"width":1.8897637795275593,"color":"transparent","dash":"solid"},"fill":"toself","fillcolor":"rgba(204,204,204,1)","hoveron":"fills","name":"agreed range","legendgroup":"agreed range","showlegend":true,"xaxis":"x","yaxis":"y","hoverinfo":"text","frame":null},{"x":[0.80000000000000004,1.8,2.7999999999999998,3.7999999999999998,4.7999999999999998,5.7999999999999998,6.7999999999999998,7.7999999999999998,8.8000000000000007,9.8000000000000007],"y":[-0.0083911570114558742,0.052221861822898674,0.010974343763914263,-0.05630026809653188,-0.20370863277435758,0.046683046683049234,-0.071077504725891583,-0.053280053280058137,0.069067953954693451,-0.018908203720635619],"text":["x:  0.8<br />deviation: -0.008391157<br />method: offset method","x:  1.8<br />deviation:  0.052221862<br />method: offset method","x:  2.8<br />deviation:  0.010974344<br />method: offset method","x:  3.8<br />deviation: -0.056300268<br />method: offset method","x:  4.8<br />deviation: -0.203708633<br />method: offset method","x:  5.8<br />deviation:  0.046683047<br />method: offset method","x:  6.8<br />deviation: -0.071077505<br />method: offset method","x:  7.8<br />deviation: -0.053280053<br />method: offset method","x:  8.8<br />deviation:  0.069067954<br />method: offset method","x:  9.8<br />deviation: -0.018908204<br />method: offset method"],"type":"scatter","mode":"markers","marker":{"autocolorscale":false,"color":"rgba(11,83,148,1)","opacity":1,"size":5.6692913385826778,"symbol":"circle","line":{"width":1.8897637795275593,"color":"rgba(11,83,148,1)"}},"hoveron":"points","name":"offset method","legendgroup":"offset method","showlegend":true,"xaxis":"x","yaxis":"y","hoverinfo":"text","frame":null},{"x":[1,2,3,4,5,6,7,8,9,10],"y":[0.021300629336762356,0.087252675964966109,0.034999258490286955,-0.09919571045576836,-0.24256942596042608,0.03808353808352205,-0.084436042848134996,0.011988011988006697,-0.11956925362049953,-0.034766697163757243],"text":["x:  1.0<br />deviation:  0.021300629<br />method: Ramberg-Osgood","x:  2.0<br />deviation:  0.087252676<br />method: Ramberg-Osgood","x:  3.0<br />deviation:  0.034999258<br />method: Ramberg-Osgood","x:  4.0<br />deviation: -0.099195710<br />method: Ramberg-Osgood","x:  5.0<br />deviation: -0.242569426<br />method: Ramberg-Osgood","x:  6.0<br />deviation:  0.038083538<br />method: Ramberg-Osgood","x:  7.0<br />deviation: -0.084436043<br />method: Ramberg-Osgood","x:  8.0<br />deviation:  0.011988012<br />method: Ramberg-Osgood","x:  9.0<br />deviation: -0.119569254<br />method: Ramberg-Osgood","x: 10.0<br />deviation: -0.034766697<br />method: Ramberg-Osgood"],"type":"scatter","mode":"markers","marker":{"autocolorscale":false,"color":"rgba(0,0,0,1)","opacity":1,"size":5.6692913385826778,"symbol":"circle","line":{"width":1.8897637795275593,"color":"rgba(0,0,0,1)"}},"hoveron":"points","name":"Ramberg-Osgood","legendgroup":"Ramberg-Osgood","showlegend":true,"xaxis":"x","yaxis":"y","hoverinfo":"text","frame":null},{"x":[1.2,2.2000000000000002,3.2000000000000002,4.2000000000000002,5.2000000000000002,6.2000000000000002,7.2000000000000002,8.1999999999999993,9.1999999999999993,10.199999999999999],"y":[0.23301597547200625,0.22380797924099749,0.16075930594692256,-0.11451551129836313,-0.34051991837458218,0.45823095823094295,-0.11115311909262182,0.12554112554110652,-0.13739324173783762,0.15065568770966653],"text":["x:  1.2<br />deviation:  0.233015975<br />method: Ramberg-Osgood, wider range","x:  2.2<br />deviation:  0.223807979<br />method: Ramberg-Osgood, wider range","x:  3.2<br />deviation:  0.160759306<br />method: Ramberg-Osgood, wider range","x:  4.2<br />deviation: -0.114515511<br />method: Ramberg-Osgood, wider range","x:  5.2<br />deviation: -0.340519918<br />method: Ramberg-Osgood, wider range","x:  6.2<br />deviation:  0.458230958<br />method: Ramberg-Osgood, wider range","x:  7.2<br />deviation: -0.111153119<br />method: Ramberg-Osgood, wider range","x:  8.2<br />deviation:  0.125541126<br />method: Ramberg-Osgood, wider range","x:  9.2<br />deviation: -0.137393242<br />method: Ramberg-Osgood, wider range","x: 10.2<br />deviation:  0.150655688<br />method: Ramberg-Osgood, wider range"],"type":"scatter","mode":"markers","marker":{"autocolorscale":false,"color":"rgba(224,138,30,1)","opacity":1,"size":5.6692913385826778,"symbol":"circle","line":{"width":1.8897637795275593,"color":"rgba(224,138,30,1)"}},"hoveron":"points","name":"Ramberg-Osgood, wider range","legendgroup":"Ramberg-Osgood, wider range","showlegend":true,"xaxis":"x","yaxis":"y","hoverinfo":"text","frame":null}],"layout":{"margin":{"t":23.305936073059364,"r":7.3059360730593621,"b":37.260273972602747,"l":48.949771689497723},"plot_bgcolor":"rgba(255,255,255,1)","paper_bgcolor":"rgba(255,255,255,1)","font":{"color":"rgba(0,0,0,1)","family":"var(--bs-body-font-family)","size":14.611872146118724},"xaxis":{"domain":[0,1],"automargin":true,"type":"linear","autorange":false,"range":[0.10999999999999993,10.890000000000001],"tickmode":"array","ticktext":["01","06","10","17","22","30","38","42","46","50"],"tickvals":[1.0000000000000002,2,3.0000000000000004,4,5,6,7,8,9,10],"categoryorder":"array","categoryarray":["01","06","10","17","22","30","38","42","46","50"],"nticks":null,"ticks":"outside","tickcolor":"rgba(51,51,51,1)","ticklen":3.6529680365296811,"tickwidth":0.66417600664176002,"showticklabels":true,"tickfont":{"color":"rgba(77,77,77,1)","family":"var(--bs-body-font-family)","size":11.689497716894984},"tickangle":-0,"showline":false,"linecolor":null,"linewidth":0,"showgrid":false,"gridcolor":null,"gridwidth":0,"zeroline":false,"anchor":"y","title":{"text":"file","font":{"color":"rgba(0,0,0,1)","family":"var(--bs-body-font-family)","size":14.611872146118724}},"hoverformat":".2f"},"yaxis":{"domain":[0,1],"automargin":true,"type":"linear","autorange":false,"range":[-0.38045746220485843,0.49816850206121921],"tickmode":"array","ticktext":["-0.2","0.0","0.2","0.4"],"tickvals":[-0.20000000000000001,0,0.20000000000000007,0.40000000000000002],"categoryorder":"array","categoryarray":["-0.2","0.0","0.2","0.4"],"nticks":null,"ticks":"outside","tickcolor":"rgba(51,51,51,1)","ticklen":3.6529680365296811,"tickwidth":0.66417600664176002,"showticklabels":true,"tickfont":{"color":"rgba(77,77,77,1)","family":"var(--bs-body-font-family)","size":11.68949771689498},"tickangle":-0,"showline":false,"linecolor":null,"linewidth":0,"showgrid":true,"gridcolor":"rgba(235,235,235,1)","gridwidth":0.66417600664176002,"zeroline":false,"anchor":"x","title":{"text":"deviation (in %)","font":{"color":"rgba(0,0,0,1)","family":"var(--bs-body-font-family)","size":14.611872146118724}},"hoverformat":".2f"},"shapes":[{"type":"rect","fillcolor":"rgba(255,255,255,1)","line":{"color":"rgba(51,51,51,1)","width":0.66417600664176002,"linetype":"solid"},"yref":"paper","xref":"paper","layer":"below","x0":0,"x1":1,"y0":0,"y1":1}],"showlegend":true,"legend":{"bgcolor":"rgba(255,255,255,1)","bordercolor":"transparent","borderwidth":1.8897637795275593,"font":{"color":"rgba(0,0,0,1)","family":"var(--bs-body-font-family)","size":11.689497716894984},"title":{"text":"","font":{"color":"rgba(0,0,0,1)","family":"var(--bs-body-font-family)","size":14.611872146118724}}},"hovermode":"closest","barmode":"relative"},"config":{"doubleClick":"reset","modeBarButtonsToAdd":["hoverclosest","hovercompare"],"showSendToCloud":false,"displaylogo":false},"source":"A","attrs":{"1e5a36ddf84f":{"xmin":{},"xmax":{},"ymin":{},"ymax":{},"fill":{},"type":"scatter"},"1e5a6864f23c":{"x":{},"y":{},"colour":{}}},"cur_data":"1e5a36ddf84f","visdat":{"1e5a36ddf84f":["function (y) ","x"],"1e5a6864f23c":["function (y) ","x"]},"highlight":{"on":"plotly_click","persistent":false,"dynamic":false,"selectize":false,"opacityDim":0.20000000000000001,"selected":{"opacity":1},"debounce":0},"shinyEvents":["plotly_hover","plotly_click","plotly_selected","plotly_relayout","plotly_brushed","plotly_brushing","plotly_clickannotation","plotly_doubleclick","plotly_deselect","plotly_afterplot","plotly_sunburstclick"],"base_url":"https://plot.ly"},"evals":[],"jsHooks":[]}</script>
+</div>
+<div class="section level3">
+<h3 id="influence-of-noise-on-the-yield-point">Influence of Noise on the Yield Point<a class="anchor" aria-label="anchor" href="#influence-of-noise-on-the-yield-point"></a>
+</h3>
+<p>Files 57, 61, and 63 are based on the same synthetic curve, so the
+yield point should be the same: 434.3 MPa as given by file 57 without
+noise. The agreed values for the files with noise are higher, i.e. they
+describe the influence of the noise on the usual evaluation and not the
+curve. The offset method uses the first intersection of the test record
+with the shifted elastic line and gives similar values, as a single data
+point is sufficient for an intersection. Ramberg-Osgood fitting uses all
+points within a range and is less affected. The plot shows the deviation
+from the value without noise.</p>
+<div class="plotly html-widget html-fill-item" id="htmlwidget-e5c8c404fe174e4c81bd" style="width:100%;height:384px;"></div>
+<script type="application/json" data-for="htmlwidget-e5c8c404fe174e4c81bd">{"x":{"data":[{"x":[0.59999999999999998,0.59999999999999998,1.3999999999999999,1.3999999999999999,0.59999999999999998,null,1.6000000000000001,1.6000000000000001,2.3999999999999999,2.3999999999999999,1.6000000000000001,null,2.6000000000000001,2.6000000000000001,3.3999999999999999,3.3999999999999999,2.6000000000000001],"y":[-0.012951416071839717,0.012951416071839717,0.012951416071839717,-0.012951416071839717,-0.012951416071839717,null,0.86201980198020556,1.6938171770665496,1.6938171770665496,0.86201980198020556,0.86201980198020556,null,2.7961667050426002,3.2135040294727042,3.2135040294727042,2.7961667050426002,2.7961667050426002],"text":"fill: agreed range","type":"scatter","mode":"lines","line":{"width":1.8897637795275593,"color":"transparent","dash":"solid"},"fill":"toself","fillcolor":"rgba(204,204,204,1)","hoveron":"fills","name":"agreed range","legendgroup":"agreed range","showlegend":true,"xaxis":"x","yaxis":"y","hoverinfo":"text","frame":null},{"x":[0.80000000000000004,1.8,2.7999999999999998],"y":[-0.0062169007598367187,2.0842735436334303,3.0550310845038009],"text":["x: 0.8<br />deviation: -0.0062169008<br />method: offset method","x: 1.8<br />deviation:  2.0842735436<br />method: offset method","x: 2.8<br />deviation:  3.0550310845<br />method: offset method"],"type":"scatter","mode":"markers","marker":{"autocolorscale":false,"color":"rgba(11,83,148,1)","opacity":1,"size":5.6692913385826778,"symbol":"circle","line":{"width":1.8897637795275593,"color":"rgba(11,83,148,1)"}},"hoveron":"points","name":"offset method","legendgroup":"offset method","showlegend":true,"xaxis":"x","yaxis":"y","hoverinfo":"text","frame":null},{"x":[1,2,3],"y":[0.00069076675108803443,0.082431498963853045,0.84826157034307847],"text":["x: 1.0<br />deviation:  0.0006907668<br />method: Ramberg-Osgood","x: 2.0<br />deviation:  0.0824314990<br />method: Ramberg-Osgood","x: 3.0<br />deviation:  0.8482615703<br />method: Ramberg-Osgood"],"type":"scatter","mode":"markers","marker":{"autocolorscale":false,"color":"rgba(0,0,0,1)","opacity":1,"size":5.6692913385826778,"symbol":"circle","line":{"width":1.8897637795275593,"color":"rgba(0,0,0,1)"}},"hoveron":"points","name":"Ramberg-Osgood","legendgroup":"Ramberg-Osgood","showlegend":true,"xaxis":"x","yaxis":"y","hoverinfo":"text","frame":null},{"x":[1.2,2.2000000000000002,3.2000000000000002],"y":[0.060096707345147493,0.13354823854478948,-0.037301404559064721],"text":["x: 1.2<br />deviation:  0.0600967073<br />method: Ramberg-Osgood, wider range","x: 2.2<br />deviation:  0.1335482385<br />method: Ramberg-Osgood, wider range","x: 3.2<br />deviation: -0.0373014046<br />method: Ramberg-Osgood, wider range"],"type":"scatter","mode":"markers","marker":{"autocolorscale":false,"color":"rgba(224,138,30,1)","opacity":1,"size":5.6692913385826778,"symbol":"circle","line":{"width":1.8897637795275593,"color":"rgba(224,138,30,1)"}},"hoveron":"points","name":"Ramberg-Osgood, wider range","legendgroup":"Ramberg-Osgood, wider range","showlegend":true,"xaxis":"x","yaxis":"y","hoverinfo":"text","frame":null}],"layout":{"margin":{"t":23.305936073059364,"r":7.3059360730593621,"b":37.260273972602747,"l":31.415525114155255},"plot_bgcolor":"rgba(255,255,255,1)","paper_bgcolor":"rgba(255,255,255,1)","font":{"color":"rgba(0,0,0,1)","family":"var(--bs-body-font-family)","size":14.611872146118724},"xaxis":{"domain":[0,1],"automargin":true,"type":"linear","autorange":false,"range":[0.45999999999999996,3.54],"tickmode":"array","ticktext":["57","61","63"],"tickvals":[1,2,3],"categoryorder":"array","categoryarray":["57","61","63"],"nticks":null,"ticks":"outside","tickcolor":"rgba(51,51,51,1)","ticklen":3.6529680365296811,"tickwidth":0.66417600664176002,"showticklabels":true,"tickfont":{"color":"rgba(77,77,77,1)","family":"var(--bs-body-font-family)","size":11.689497716894984},"tickangle":-0,"showline":false,"linecolor":null,"linewidth":0,"showgrid":false,"gridcolor":null,"gridwidth":0,"zeroline":false,"anchor":"y","title":{"text":"file","font":{"color":"rgba(0,0,0,1)","family":"var(--bs-body-font-family)","size":14.611872146118724}},"hoverformat":".2f"},"yaxis":{"domain":[0,1],"automargin":true,"type":"linear","autorange":false,"range":[-0.19984167626065319,3.3760443011742929],"tickmode":"array","ticktext":["0","1","2","3"],"tickvals":[0,1,1.9999999999999998,3],"categoryorder":"array","categoryarray":["0","1","2","3"],"nticks":null,"ticks":"outside","tickcolor":"rgba(51,51,51,1)","ticklen":3.6529680365296811,"tickwidth":0.66417600664176002,"showticklabels":true,"tickfont":{"color":"rgba(77,77,77,1)","family":"var(--bs-body-font-family)","size":11.68949771689498},"tickangle":-0,"showline":false,"linecolor":null,"linewidth":0,"showgrid":true,"gridcolor":"rgba(235,235,235,1)","gridwidth":0.66417600664176002,"zeroline":false,"anchor":"x","title":{"text":"deviation (in %)","font":{"color":"rgba(0,0,0,1)","family":"var(--bs-body-font-family)","size":14.611872146118724}},"hoverformat":".2f"},"shapes":[{"type":"rect","fillcolor":"rgba(255,255,255,1)","line":{"color":"rgba(51,51,51,1)","width":0.66417600664176002,"linetype":"solid"},"yref":"paper","xref":"paper","layer":"below","x0":0,"x1":1,"y0":0,"y1":1}],"showlegend":true,"legend":{"bgcolor":"rgba(255,255,255,1)","bordercolor":"transparent","borderwidth":1.8897637795275593,"font":{"color":"rgba(0,0,0,1)","family":"var(--bs-body-font-family)","size":11.689497716894984},"title":{"text":"","font":{"color":"rgba(0,0,0,1)","family":"var(--bs-body-font-family)","size":14.611872146118724}}},"hovermode":"closest","barmode":"relative"},"config":{"doubleClick":"reset","modeBarButtonsToAdd":["hoverclosest","hovercompare"],"showSendToCloud":false,"displaylogo":false},"source":"A","attrs":{"1e5ae7f2850":{"xmin":{},"xmax":{},"ymin":{},"ymax":{},"fill":{},"type":"scatter"},"1e5a32e25cb0":{"x":{},"y":{},"colour":{}}},"cur_data":"1e5ae7f2850","visdat":{"1e5ae7f2850":["function (y) ","x"],"1e5a32e25cb0":["function (y) ","x"]},"highlight":{"on":"plotly_click","persistent":false,"dynamic":false,"selectize":false,"opacityDim":0.20000000000000001,"selected":{"opacity":1},"debounce":0},"shinyEvents":["plotly_hover","plotly_click","plotly_selected","plotly_relayout","plotly_brushed","plotly_brushing","plotly_clickannotation","plotly_doubleclick","plotly_deselect","plotly_afterplot","plotly_sunburstclick"],"base_url":"https://plot.ly"},"evals":[],"jsHooks":[]}</script><p>Table 3 gives the results for 100 repetitions with artificial noise
+of the same level as in files 61 and 63. An even wider range of 0.25 to
+4 times the offset strain is included here.</p>
+<table class="table table table-striped" style="margin-left: auto; margin-right: auto;">
+<caption>
+Table 3: Error of the yield point, root mean square (largest error)
+</caption>
+<thead><tr>
+<th scope="col" style="text-align:left;vertical-align:top;">
+Method and range (relative to the offset strain)
+</th>
+<th scope="col" style="text-align:right;vertical-align:top;">
+Noise as in file 61 (in %)
+</th>
+<th scope="col" style="text-align:right;vertical-align:top;">
+Noise as in file 63 (in %)
+</th>
+</tr></thead>
+<tbody>
+<tr>
+<td style="text-align:left;">
+Offset method
+</td>
+<td style="text-align:right;">
+0.63 (2.80)
+</td>
+<td style="text-align:right;">
+1.33 (4.39)
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+Ramberg-Osgood, 0.8 - 1.25 (default)
+</td>
+<td style="text-align:right;">
+0.34 (0.83)
+</td>
+<td style="text-align:right;">
+0.71 (2.57)
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+Ramberg-Osgood, 0.5 - 2
+</td>
+<td style="text-align:right;">
+0.22 (0.49)
+</td>
+<td style="text-align:right;">
+0.42 (1.29)
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+Ramberg-Osgood, 0.25 - 4
+</td>
+<td style="text-align:right;">
+0.28 (0.67)
+</td>
+<td style="text-align:right;">
+0.37 (0.97)
+</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>
+<strong>Ramberg-Osgood fitting</strong> reduces the error to about
+54% of the error of the offset method for the default range, and to
+about 31% for the wider range of 0.5 to 2 times the offset strain.</li>
+<li>
+<strong>The even wider range</strong> has little further benefit. It
+also gives larger deviations for the real tensile tests, as a single
+exponent does not describe the curve anymore. So use the default range
+for test records with little noise, and
+<code>interval = c(0.5, 2)</code> for noisy test records.</li>
+<li>
+<strong>Smoothing</strong> (<code>smooth = "auto"</code>) has nearly
+no influence on the yield point: the error for the noise of file 63 is
+0.69% instead of 0.71% for the default range. It is only used for
+finding the linear region and improves the slope: the mean deviation is
+-0.20% instead of -0.70%.</li>
+</ul>
 </div>
 <div class="section level3">
 <h3 id="exponent">Exponent<a class="anchor" aria-label="anchor" href="#exponent"></a>
 </h3>
-<p>There are no agreed values for the exponent. Table 3 shows its
-dependency on the range used for fitting. As the Ramberg-Osgood equation
-is an approximation, the exponent of real materials may change
-considerably with the range. Thus, state the range together with the
-exponent.</p>
+<p>There are no agreed values for the exponent. Table 4 shows its
+dependency on the range used for fitting, which is set by
+<code>interval</code> or by <code>interval.exponent</code> for the
+exponent only. As the Ramberg-Osgood equation is an approximation, the
+exponent of real materials may change considerably with the range. Thus,
+state the range together with the exponent.</p>
 <table class="table table table-striped" style="margin-left: auto; margin-right: auto;">
 <caption>
-Table 3: Exponent n for different ranges of plastic strain
+Table 4: Exponent n for different ranges of plastic strain (relative to
+the offset strain)
 </caption>
 <thead><tr>
 <th scope="col" style="text-align:left;vertical-align:top;">
@@ -843,13 +977,13 @@ File
 Material
 </th>
 <th scope="col" style="text-align:right;vertical-align:top;">
-interval = c(0.8, 1.25)
+Default range (0.8 - 1.25)
 </th>
 <th scope="col" style="text-align:right;vertical-align:top;">
-interval = c(0.5, 2)
+Wider range (0.5 - 2)
 </th>
 <th scope="col" style="text-align:right;vertical-align:top;">
-interval.exponent = c(0.25, 4)
+Exponent only (0.25 - 4)
 </th>
 </tr></thead>
 <tbody>
@@ -960,7 +1094,7 @@ Sheet steel DX56
 38
 </td>
 <td style="text-align:left;">
-Aluminum sheet AA5182, hard
+Aluminium sheet AA5182, hard
 </td>
 <td style="text-align:right;">
 27.5
@@ -977,7 +1111,7 @@ Aluminum sheet AA5182, hard
 42
 </td>
 <td style="text-align:left;">
-Aluminum sheet AA1050, soft
+Aluminium sheet AA1050, soft
 </td>
 <td style="text-align:right;">
 5.2
@@ -994,7 +1128,7 @@ Aluminum sheet AA1050, soft
 46
 </td>
 <td style="text-align:left;">
-Aluminum sheet AA5182, soft
+Aluminium sheet AA5182, soft
 </td>
 <td style="text-align:right;">
 78.0
@@ -1076,10 +1210,356 @@ Synthetic, 1% noise
 </tr>
 </tbody>
 </table>
-<p>The exponent can not be determined for file 61 using the default
+<p>The exponent cannot be determined for file 61 using the default
 range, as there are only a few points and the noise exceeds the
 hardening within this range. <code><a href="../reference/fit_ramberg_osgood.html">fit_ramberg_osgood()</a></code> gives a
 warning in this case.</p>
+</div>
+<div class="section level3">
+<h3 id="curve-above-the-yield-point">Curve above the Yield Point<a class="anchor" aria-label="anchor" href="#curve-above-the-yield-point"></a>
+</h3>
+<p>The Ramberg-Osgood fit is often used to extrapolate the curve,
+e.g. for finite element analysis. Table 5 gives the largest deviation of
+the stress from the test record between the yield point and the maximum.
+For the 10 files of real tensile tests, it is 2.5% to 61.4% using the
+default range and 2.1% to 27.8% using the exponent from the whole curve.
+The deviation is only small when the plastic strain at the maximum is
+small as well.</p>
+<table class="table table table-striped" style="margin-left: auto; margin-right: auto;">
+<caption>
+Table 5: Largest deviation of the fitted curve from the test record
+</caption>
+<thead><tr>
+<th scope="col" style="text-align:left;vertical-align:top;">
+File
+</th>
+<th scope="col" style="text-align:left;vertical-align:top;">
+Material
+</th>
+<th scope="col" style="text-align:right;vertical-align:top;">
+Plastic strain at maximum (in %)
+</th>
+<th scope="col" style="text-align:right;vertical-align:top;">
+n, default range
+</th>
+<th scope="col" style="text-align:right;vertical-align:top;">
+Deviation (in %)
+</th>
+<th scope="col" style="text-align:right;vertical-align:top;">
+n, whole curve
+</th>
+<th scope="col" style="text-align:right;vertical-align:top;">
+Deviation (in %)
+</th>
+</tr></thead>
+<tbody>
+<tr>
+<td style="text-align:left;">
+01
+</td>
+<td style="text-align:left;">
+Nimonic 75, CRM 661
+</td>
+<td style="text-align:right;">
+30.8
+</td>
+<td style="text-align:right;">
+31.3
+</td>
+<td style="text-align:right;">
+52.4
+</td>
+<td style="text-align:right;">
+5.6
+</td>
+<td style="text-align:right;">
+15.9
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+06
+</td>
+<td style="text-align:left;">
+Nimonic 75, CRM 661
+</td>
+<td style="text-align:right;">
+31.4
+</td>
+<td style="text-align:right;">
+29.9
+</td>
+<td style="text-align:right;">
+52.0
+</td>
+<td style="text-align:right;">
+5.6
+</td>
+<td style="text-align:right;">
+15.2
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+10
+</td>
+<td style="text-align:left;">
+13% Mn steel
+</td>
+<td style="text-align:right;">
+49.8
+</td>
+<td style="text-align:right;">
+80.3
+</td>
+<td style="text-align:right;">
+61.4
+</td>
+<td style="text-align:right;">
+6.4
+</td>
+<td style="text-align:right;">
+27.8
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+17
+</td>
+<td style="text-align:left;">
+316L stainless steel
+</td>
+<td style="text-align:right;">
+38.3
+</td>
+<td style="text-align:right;">
+9.4
+</td>
+<td style="text-align:right;">
+21.8
+</td>
+<td style="text-align:right;">
+6.6
+</td>
+<td style="text-align:right;">
+9.1
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+22
+</td>
+<td style="text-align:left;">
+Tin coated packaging steel
+</td>
+<td style="text-align:right;">
+0.6
+</td>
+<td style="text-align:right;">
+13.0
+</td>
+<td style="text-align:right;">
+2.5
+</td>
+<td style="text-align:right;">
+13.7
+</td>
+<td style="text-align:right;">
+2.1
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+30
+</td>
+<td style="text-align:left;">
+Sheet steel DX56
+</td>
+<td style="text-align:right;">
+22.4
+</td>
+<td style="text-align:right;">
+20.4
+</td>
+<td style="text-align:right;">
+32.3
+</td>
+<td style="text-align:right;">
+7.3
+</td>
+<td style="text-align:right;">
+4.8
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+38
+</td>
+<td style="text-align:left;">
+Aluminium sheet AA5182, hard
+</td>
+<td style="text-align:right;">
+4.3
+</td>
+<td style="text-align:right;">
+27.5
+</td>
+<td style="text-align:right;">
+7.3
+</td>
+<td style="text-align:right;">
+56.2
+</td>
+<td style="text-align:right;">
+3.6
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+42
+</td>
+<td style="text-align:left;">
+Aluminium sheet AA1050, soft
+</td>
+<td style="text-align:right;">
+28.6
+</td>
+<td style="text-align:right;">
+5.2
+</td>
+<td style="text-align:right;">
+20.2
+</td>
+<td style="text-align:right;">
+4.4
+</td>
+<td style="text-align:right;">
+12.2
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+46
+</td>
+<td style="text-align:left;">
+Aluminium sheet AA5182, soft
+</td>
+<td style="text-align:right;">
+20.5
+</td>
+<td style="text-align:right;">
+78.0
+</td>
+<td style="text-align:right;">
+49.8
+</td>
+<td style="text-align:right;">
+6.2
+</td>
+<td style="text-align:right;">
+18.6
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+50
+</td>
+<td style="text-align:left;">
+Sheet steel DX56
+</td>
+<td style="text-align:right;">
+23.9
+</td>
+<td style="text-align:right;">
+22.6
+</td>
+<td style="text-align:right;">
+33.7
+</td>
+<td style="text-align:right;">
+7.4
+</td>
+<td style="text-align:right;">
+5.1
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+57
+</td>
+<td style="text-align:left;">
+Synthetic, no noise
+</td>
+<td style="text-align:right;">
+39.6
+</td>
+<td style="text-align:right;">
+119.5
+</td>
+<td style="text-align:right;">
+38.5
+</td>
+<td style="text-align:right;">
+10.6
+</td>
+<td style="text-align:right;">
+15.9
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+61
+</td>
+<td style="text-align:left;">
+Synthetic, 0.5% noise
+</td>
+<td style="text-align:right;">
+39.2
+</td>
+<td style="text-align:right;">
+n/a
+</td>
+<td style="text-align:right;">
+n/a
+</td>
+<td style="text-align:right;">
+10.6
+</td>
+<td style="text-align:right;">
+18.6
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+63
+</td>
+<td style="text-align:left;">
+Synthetic, 1% noise
+</td>
+<td style="text-align:right;">
+37.3
+</td>
+<td style="text-align:right;">
+32.0
+</td>
+<td style="text-align:right;">
+32.1
+</td>
+<td style="text-align:right;">
+10.9
+</td>
+<td style="text-align:right;">
+20.7
+</td>
+</tr>
+</tbody>
+</table>
+<p>A single exponent does not describe the whole curve for most of these
+materials. Use the Ramberg-Osgood fit with the default range for the
+yield point and for small plastic strains. When larger plastic strains
+are of interest, compare the fitted curve with the test record or use
+the test record itself. The vignette on <a href="material_parameters.html">material parameters for finite element
+analysis</a> shows how to combine both.</p>
 </div>
 </div>
 <div class="section level2">
@@ -1089,21 +1569,25 @@ warning in this case.</p>
 <li>
 <strong>Slope:</strong> the slope of <code><a href="../reference/sdar.html">sdar()</a></code> is within
 the agreed range for 14 of 15 files. The largest deviation from this
-range is 0.08%. However, only 4 files pass all of the quality checks of
-ASTM E3076-25. The other test records do not fulfill the requirements of
-the standard, so always consider the quality checks. The slopes are
-identical to the slopes of pySDAR for all of the files.</li>
+range is 0.08%. Only 4 files fulfill all of the requirements of ASTM
+E3076-25 on the test data, so always consider the quality metrics. The
+slopes are identical to the slopes of pySDAR for all of the files.</li>
 <li>
 <strong>Yield point:</strong> the offset method and Ramberg-Osgood
 fitting give similar results for the real tensile tests: they deviate
 from the agreed range by up to 0.02% and 0.06%, respectively. For noisy
-data, Ramberg-Osgood fitting is more accurate: it deviates by up to
-0.85% from the value of the synthetic curve without noise, compared to
-3.06% for the offset method.</li>
+data, Ramberg-Osgood fitting is more accurate: the error is 0.4% with
+the wider range and 0.7% with the default range, compared to 1.3% for
+the offset method (root mean square for the noise of file 63).</li>
 <li>
 <strong>Exponent:</strong> the exponent depends on the range of
-plastic strain used for fitting. It is only comparable, when the same
+plastic strain used for fitting. It is only comparable when the same
 range is used.</li>
+<li>
+<strong>Curve above the yield point:</strong> a single exponent
+describes the vicinity of the yield point, but not the whole curve. The
+deviation is 61.4% in the worst case when the curve is extrapolated up
+to the maximum stress.</li>
 </ul>
 </div>
 <div class="section level2">
@@ -1129,7 +1613,7 @@ Region of a Test Record (ASTM E3076-18). (2018). <a href="https://doi.org/10.152
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Developed by Robert Wendlandt, UKSH.</p>
+  <p>Developed by Robert Wendlandt, University Hospital Schleswig-Holstein (UKSH).</p>
 </div>
 
 <div class="pkgdown-footer-right">

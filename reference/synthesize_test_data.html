@@ -13,7 +13,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">sdarr</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.10.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -24,11 +24,13 @@
       <ul class="navbar-nav me-auto"><li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/ramberg_osgood.html">Yield Point and Ramberg-Osgood Fitting</a></li>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/ramberg_osgood.html">Estimation of the Yield Point</a></li>
+    <li><a class="dropdown-item" href="../articles/material_parameters.html">Material Parameters for Finite Element Analysis</a></li>
     <li><a class="dropdown-item" href="../articles/sdarr_validation.html">Validation against Reference Data Set</a></li>
     <li><a class="dropdown-item" href="../articles/round_robin_validation.html">Validation with the ASTM Round Robin Data Sets</a></li>
-    <li><a class="dropdown-item" href="../articles/tenstand_validation.html">Validation with the TENSTAND Datafiles</a></li>
-    <li><a class="dropdown-item" href="../articles/speed_improvment.html">Speed Benchmarking the SDAR-algorithm</a></li>
+    <li><a class="dropdown-item" href="../articles/tenstand_validation.html">Validation with the TENSTAND Data Files</a></li>
+    <li><a class="dropdown-item" href="../articles/speed_improvement.html">Speed Benchmarking the SDAR Algorithm</a></li>
+    <li><a class="dropdown-item" href="../articles/smoothing.html">Smoothing and Subsampling</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -65,8 +67,6 @@
 <span>  toe.end.y <span class="op">=</span> <span class="fl">0</span>,</span>
 <span>  enob.x <span class="op">=</span> <span class="fl">14</span>,</span>
 <span>  enob.y <span class="op">=</span> <span class="fl">14</span>,</span>
-<span>  enob.x_FS <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  enob.y_FS <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  enob.x_noise <span class="op">=</span> <span class="fl">0</span>,</span>
 <span>  enob.y_noise <span class="op">=</span> <span class="fl">0</span>,</span>
 <span>  x.name <span class="op">=</span> <span class="st">"strain"</span>,</span>
@@ -90,12 +90,12 @@
 
 
 <dt id="arg-yield-y">yield.y<a class="anchor" aria-label="anchor" href="#arg-yield-y"></a></dt>
-<dd><p>y-value at yield point, i.e. at a plastic deformation of
+<dd><p>y-value at the yield point, i.e. at a plastic deformation of
 <code>yield.xp</code>.</p></dd>
 
 
 <dt id="arg-yield-xp">yield.xp<a class="anchor" aria-label="anchor" href="#arg-yield-xp"></a></dt>
-<dd><p>Plastic deformation at yield point. Defaults to 0.002.</p></dd>
+<dd><p>Plastic deformation at the yield point. Defaults to 0.002.</p></dd>
 
 
 <dt id="arg-ultimate-y">ultimate.y<a class="anchor" aria-label="anchor" href="#arg-ultimate-y"></a></dt>
@@ -104,7 +104,7 @@
 
 <dt id="arg-ultimate-x">ultimate.x<a class="anchor" aria-label="anchor" href="#arg-ultimate-x"></a></dt>
 <dd><p>Maximum x-value in the post-linear region (dimensionless,
-i.e. not in percent, when data is to be converted).</p></dd>
+i.e. not in percent when data is to be converted).</p></dd>
 
 
 <dt id="arg-offset">offset<a class="anchor" aria-label="anchor" href="#arg-offset"></a></dt>
@@ -112,7 +112,7 @@ i.e. not in percent, when data is to be converted).</p></dd>
 
 
 <dt id="arg-toe-start-y">toe.start.y<a class="anchor" aria-label="anchor" href="#arg-toe-start-y"></a></dt>
-<dd><p>Intersection of toe-region with y-axis (before adding an
+<dd><p>Intersection of toe region with y-axis (before adding an
 offset).</p></dd>
 
 
@@ -121,24 +121,19 @@ offset).</p></dd>
 
 
 <dt id="arg-toe-end-y">toe.end.y<a class="anchor" aria-label="anchor" href="#arg-toe-end-y"></a></dt>
-<dd><p>End of toe region. Without a toe region, when set to 0.</p></dd>
+<dd><p>End of toe region. Without a toe region when set to 0.</p></dd>
 
 
 <dt id="arg-enob-x">enob.x<a class="anchor" aria-label="anchor" href="#arg-enob-x"></a></dt>
 <dd><p>Effective number of bits for the synthetic data x-range. Used
 for quantization, i.e. x-values will have <code>2^enob.x</code> levels. Will also
-determine the number of points in the returned data, when <code>n.points</code> is not
+determine the number of points in the returned data when <code>n.points</code> is not
 given.</p></dd>
 
 
 <dt id="arg-enob-y">enob.y<a class="anchor" aria-label="anchor" href="#arg-enob-y"></a></dt>
 <dd><p>Effective number of bits for the synthetic data y-range. Used
 for quantization, i.e. y-values will have <code>2^enob.y</code> levels.</p></dd>
-
-
-<dt id="arg-enob-x-fs-enob-y-fs">enob.x_FS, enob.y_FS<a class="anchor" aria-label="anchor" href="#arg-enob-x-fs-enob-y-fs"></a></dt>
-<dd><p>Deprecated, without any effect. The resolution is
-solely determined by <code>enob.x</code> and <code>enob.y</code>.</p></dd>
 
 
 <dt id="arg-enob-x-noise-enob-y-noise">enob.x_noise, enob.y_noise<a class="anchor" aria-label="anchor" href="#arg-enob-x-noise-enob-y-noise"></a></dt>
@@ -200,7 +195,7 @@ given as variable labels.</p>
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>Use the Ramberg-Osgood equation in the formulation of Hill to create
 synthetic data similar to quasi-static mechanical testing. Parameters K and
-n of the Ramberg-Osgood equation are calculated from the yield-strength
+n of the Ramberg-Osgood equation are calculated from the yield strength
 (typically at 0.2% offset) and a second point in the post-yield region
 (e.g. the point of ultimate stress) as proposed by Hill.</p>
     </div>
@@ -218,7 +213,7 @@ quantization are applied to engineering values, regardless of the
 definitions chosen for parameters and output. Points are equidistant in
 (error-free) engineering strain. Noise in x- and y-values is independent and
 values are given in the order of recording. Thus, x-values may decrease
-between points, when noise is added.</p>
+between points when noise is added.</p>
 <p>No necking is modeled: <code>ultimate.x</code> is the strain at ultimate stress.</p>
     </div>
     <div class="section level2">
@@ -267,7 +262,7 @@ Technical Note. NACA-TN-902.</p>
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Developed by Robert Wendlandt, UKSH.</p>
+  <p>Developed by Robert Wendlandt, University Hospital Schleswig-Holstein (UKSH).</p>
 </div>
 
 <div class="pkgdown-footer-right">

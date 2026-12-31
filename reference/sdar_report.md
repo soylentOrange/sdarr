@@ -1,4 +1,4 @@
-# Report the Results of the SDAR-Algorithm
+# Report the Results of the SDAR Algorithm
 
 Create a report with all information required by chapter 7 of ASTM
 E3076: results of all quality metrics and results of the slope
@@ -60,10 +60,10 @@ as.data.frame(x, ...)
 
 - plots:
 
-  Plots within a html-, pdf-, or docx-file: `"fit"` for the final fit
-  and the residuals only (default), or `"extended"` to add the original
-  test record with the final fit and the tangent construction for
-  truncating the test record.
+  Plots within an html, pdf, or docx file: `"fit"` for the final fit and
+  the residuals only (default), or `"extended"` to add the original test
+  record with the final fit and the tangent construction for truncating
+  the test record.
 
 - x:
 
@@ -83,12 +83,12 @@ returned invisibly.
 
 ## Details
 
-Modifications of the standard procedure (sub-sampling, smoothing, or a
+Modifications of the standard procedure (subsampling, smoothing, or a
 different minimum size of the fit range) are listed as remarks. When a
 quality metric does not pass, the analyst should examine the plots of
 the final fit and the residuals to determine how to proceed (6.9 in ASTM
-E3076). Both plots are included in the report when writing to a html-,
-pdf-, or docx-file.
+E3076). Both plots are included in the report when writing to an html,
+pdf, or docx file.
 
 When the package [report](https://easystats.github.io/report/) is
 loaded, `report()` can be used instead of `sdar_report()`.
@@ -116,7 +116,7 @@ sdar_report(result, specimen = "EN AW-6060-T66 (synthetic)", lab = "My Lab")
 #> Slope Determination in the Linear Region of a Test Record (ASTM E3076-25)
 #> 
 #> Lab:      My Lab
-#> Date:     2026-12-28
+#> Date:     2026-12-31
 #> Specimen: EN AW-6060-T66 (synthetic)
 #> 
 #> Digital Resolution
@@ -145,15 +145,16 @@ sdar_report(result, specimen = "EN AW-6060-T66 (synthetic)", lab = "My Lab")
 #> Remarks
 #> * All quality metrics passed.
 #> * Procedure according to ASTM E3076-25.
-#> * The offset point is 15 % of the maximum y-value above the first point
-#>   exceeding 5 %.
-#> * Analyzed with R-package sdarr, version 0.10.2.
+#> * The offset point is 15% of the maximum y-value above the first point
+#>   exceeding 5%.
+#> * Analyzed with R package sdarr, version 0.11.0.
 
 # write to a file
 path <- tempfile(fileext = ".txt")
 sdar_report(result, specimen = "EN AW-6060-T66 (synthetic)", file = path)
+unlink(path)
 
-# summarize several specimen
+# summarize several specimens
 as.data.frame(sdar_report(result))[c("parameter", "value", "check")]
 #>                               parameter         value check
 #> 1                 Relative x-resolution  9.166667e-01  TRUE

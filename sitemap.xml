@@ -1,12 +1,15 @@
 <urlset xmlns = 'http://www.sitemaps.org/schemas/sitemap/0.9'>
 <url><loc>https://soylentorange.github.io/sdarr/404.html</loc></url>
+<url><loc>https://soylentorange.github.io/sdarr/CONTRIBUTING.html</loc></url>
 <url><loc>https://soylentorange.github.io/sdarr/LICENSE-text.html</loc></url>
 <url><loc>https://soylentorange.github.io/sdarr/LICENSE.html</loc></url>
 <url><loc>https://soylentorange.github.io/sdarr/articles/index.html</loc></url>
+<url><loc>https://soylentorange.github.io/sdarr/articles/material_parameters.html</loc></url>
 <url><loc>https://soylentorange.github.io/sdarr/articles/ramberg_osgood.html</loc></url>
 <url><loc>https://soylentorange.github.io/sdarr/articles/round_robin_validation.html</loc></url>
 <url><loc>https://soylentorange.github.io/sdarr/articles/sdarr_validation.html</loc></url>
-<url><loc>https://soylentorange.github.io/sdarr/articles/speed_improvment.html</loc></url>
+<url><loc>https://soylentorange.github.io/sdarr/articles/smoothing.html</loc></url>
+<url><loc>https://soylentorange.github.io/sdarr/articles/speed_improvement.html</loc></url>
 <url><loc>https://soylentorange.github.io/sdarr/articles/tenstand_validation.html</loc></url>
 <url><loc>https://soylentorange.github.io/sdarr/authors.html</loc></url>
 <url><loc>https://soylentorange.github.io/sdarr/index.html</loc></url>
@@ -15,10 +18,8 @@
 <url><loc>https://soylentorange.github.io/sdarr/reference/engineering_to_true.html</loc></url>
 <url><loc>https://soylentorange.github.io/sdarr/reference/fit_ramberg_osgood.html</loc></url>
 <url><loc>https://soylentorange.github.io/sdarr/reference/index.html</loc></url>
-<url><loc>https://soylentorange.github.io/sdarr/reference/pipe.html</loc></url>
 <url><loc>https://soylentorange.github.io/sdarr/reference/sdar.html</loc></url>
 <url><loc>https://soylentorange.github.io/sdarr/reference/sdar_downsample.html</loc></url>
-<url><loc>https://soylentorange.github.io/sdarr/reference/sdar_lazy.html</loc></url>
 <url><loc>https://soylentorange.github.io/sdarr/reference/sdar_report.html</loc></url>
 <url><loc>https://soylentorange.github.io/sdarr/reference/sdarr-package.html</loc></url>
 <url><loc>https://soylentorange.github.io/sdarr/reference/synthesize_ramberg_osgood.html</loc></url>

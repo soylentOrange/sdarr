@@ -13,7 +13,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">sdarr</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.10.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -24,11 +24,13 @@
       <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/ramberg_osgood.html">Yield Point and Ramberg-Osgood Fitting</a></li>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/ramberg_osgood.html">Estimation of the Yield Point</a></li>
+    <li><a class="dropdown-item" href="../articles/material_parameters.html">Material Parameters for Finite Element Analysis</a></li>
     <li><a class="dropdown-item" href="../articles/sdarr_validation.html">Validation against Reference Data Set</a></li>
     <li><a class="dropdown-item" href="../articles/round_robin_validation.html">Validation with the ASTM Round Robin Data Sets</a></li>
-    <li><a class="dropdown-item" href="../articles/tenstand_validation.html">Validation with the TENSTAND Datafiles</a></li>
-    <li><a class="dropdown-item" href="../articles/speed_improvment.html">Speed Benchmarking the SDAR-algorithm</a></li>
+    <li><a class="dropdown-item" href="../articles/tenstand_validation.html">Validation with the TENSTAND Data Files</a></li>
+    <li><a class="dropdown-item" href="../articles/speed_improvement.html">Speed Benchmarking the SDAR Algorithm</a></li>
+    <li><a class="dropdown-item" href="../articles/smoothing.html">Smoothing and Subsampling</a></li>
   </ul></li>
 <li class="active nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -47,6 +49,29 @@
     </div>
 
     <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.11.0" id="sdarr-0110">sdarr 0.11.0<a class="anchor" aria-label="anchor" href="#sdarr-0110"></a></h2>
+<div class="section level3">
+<h3 id="breaking-changes-0-11-0">Breaking changes<a class="anchor" aria-label="anchor" href="#breaking-changes-0-11-0"></a></h3>
+<ul><li>Removed the defunct function <code>sdar_lazy()</code>, which only gave an error since version 0.10.0. Use <code><a href="../reference/sdar_downsample.html">sdar_downsample()</a></code> instead.</li>
+<li>Removed the parameters <code>enob.x_FS</code> and <code>enob.y_FS</code> of <code><a href="../reference/synthesize_test_data.html">synthesize_test_data()</a></code>, which did not have any effect.</li>
+<li>The pipe <code>%&gt;%</code> is no longer exported, as the package uses the native pipe <code>|&gt;</code> of R now. Load magrittr or dplyr when you use <code>%&gt;%</code> in your scripts.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="other-changes-0-11-0">Other changes<a class="anchor" aria-label="anchor" href="#other-changes-0-11-0"></a></h3>
+<ul><li>The package magrittr is no longer required. The plot functions in the results only need the package graphics, so they also work without sdarr and dplyr.</li>
+<li>Added a citation for <code>citation("sdarr")</code>.</li>
+<li>Added a warning when the fit range is found beyond the yield point, as the linear region has too few points or ends abruptly, e.g. at an upper yield point. These results already failed the quality checks. Searching the fit range on smoothed data might help in the latter case.</li>
+<li>Added an article on the influence of smoothing and subsampling on the slope.</li>
+<li>Fixed <code><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot()</a></code> for test records with single points of decreasing x, e.g. at fracture: the points were connected in the order of x and not in the order of the record.</li>
+<li>Fixed the yield point by the offset method for the rare case that the first point used is not the first point beyond the shifted elastic line.</li>
+<li>Split the vignette on Ramberg-Osgood fitting: it covers the yield point of tensile and bending tests now, the material parameters for finite element analysis are given in a vignette of their own.</li>
+<li>Extended the article on the TENSTAND data files by the influence of noise on the yield point.</li>
+<li>The vignette on material parameters covers Ansys, Abaqus, CalculiX, code_aster, and Autodesk Inventor Nastran. The input was checked by simulating a tensile and a compression test (except for Abaqus).</li>
+<li>Clarified in the documentation when to use engineering and true values, and how to get a material model in true stress and strain from a Ramberg-Osgood fit.</li>
+<li>Unified the spelling in the documentation and in messages. The results are not affected.</li>
+</ul></div>
+</div>
+    <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.10.2" id="sdarr-0102">sdarr 0.10.2<a class="anchor" aria-label="anchor" href="#sdarr-0102"></a></h2>
 <ul><li>Test records with decreasing x-values, e.g. in reversed order, are refused with a clear message now. A negative slope could be returned before, which failed the quality checks.</li>
 <li>The package labelled is no longer required, which reduces the number of packages to install. Units are still read from the attribute <code>label</code> of the columns, so labels set with labelled can be used as before.</li>
@@ -55,14 +80,14 @@
 <h2 class="pkg-version" data-toc-text="0.10.1" id="sdarr-0101">sdarr 0.10.1<a class="anchor" aria-label="anchor" href="#sdarr-0101"></a></h2>
 <ul><li>Fixed the fit range for data without noise, e.g. from simulations: the residuals were smaller than the round-off of the calculation, so that a range shorter than the optimum could be found. The search is repeated with a higher accuracy in this case. The slope was not affected. Results for measured data do not change.</li>
 <li>An exact line gives no unique optimum. The longest range is used now.</li>
-<li>Added an article on the validation with the ASTM round robin data sets and a comparison with pySDAR to the article on the TENSTAND datafiles.</li>
+<li>Added an article on the validation with the ASTM round robin data sets and a comparison with pySDAR to the article on the TENSTAND data files.</li>
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.10.0" id="sdarr-0100">sdarr 0.10.0<a class="anchor" aria-label="anchor" href="#sdarr-0100"></a></h2>
 <div class="section level3">
 <h3 id="breaking-changes-0-10-0">Breaking changes<a class="anchor" aria-label="anchor" href="#breaking-changes-0-10-0"></a></h3>
 <ul><li>ASTM E3076-25 is used by default now. Set <code>edition = "2018"</code> to use ASTM E3076-18 as before. The slopes of <code><a href="../reference/sdar.html">sdar()</a></code> and <code><a href="../reference/sdar_downsample.html">sdar_downsample()</a></code> are the same for both editions. The metric for the digital resolution differs, so the quality checks may give another result: the limited resolution of noisy data is detected by the edition of 2025 now.</li>
-<li>Removed <code><a href="../reference/sdar_lazy.html">sdar_lazy()</a></code>, which only gave an estimate for the fit range from random sub-samples. Use <code><a href="../reference/sdar_downsample.html">sdar_downsample()</a></code> instead, which is faster and gives reproducible results, or <code><a href="../reference/sdar.html">sdar()</a></code>. Install version 0.9.0 to reproduce previous evaluations.</li>
+<li>Removed <code>sdar_lazy()</code>, which only gave an estimate for the fit range from random subsamples. Use <code><a href="../reference/sdar_downsample.html">sdar_downsample()</a></code> instead, which is faster and gives reproducible results, or <code><a href="../reference/sdar.html">sdar()</a></code>. Install version 0.9.0 to reproduce previous evaluations.</li>
 </ul></div>
 <div class="section level3">
 <h3 id="new-features-0-10-0">New features<a class="anchor" aria-label="anchor" href="#new-features-0-10-0"></a></h3>
@@ -79,8 +104,8 @@
 <div class="section level3">
 <h3 id="bug-fixes-0-10-0">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-0-10-0"></a></h3>
 <ul><li>
-<code><a href="../reference/sdar_report.html">sdar_report()</a></code>: a report written to a md-file does not contain links to missing plots anymore.</li>
-<li>The minimum number of points in the fit range is rounded up now, as clarified in ASTM E3076-25. It was rounded down before, e.g. to 39 of 197 points (19.8 %). This only affects results, when the optimum fit has the minimum number of points, i.e. for test records without a sufficient linear region or for ideal curves without any noise.</li>
+<code><a href="../reference/sdar_report.html">sdar_report()</a></code>: a report written to a md file does not contain links to missing plots anymore.</li>
+<li>The minimum number of points in the fit range is rounded up now, as clarified in ASTM E3076-25. It was rounded down before, e.g. to 39 of 197 points (19.8%). This only affects results when the optimum fit has the minimum number of points, i.e. for test records without a sufficient linear region or for ideal curves without any noise.</li>
 </ul></div>
 <div class="section level3">
 <h3 id="other-changes-0-10-0">Other changes<a class="anchor" aria-label="anchor" href="#other-changes-0-10-0"></a></h3>
@@ -96,13 +121,13 @@
 <h3 id="new-features-0-9-0">New features<a class="anchor" aria-label="anchor" href="#new-features-0-9-0"></a></h3>
 <ul><li>Added the parameter <code>interval.exponent</code> to <code><a href="../reference/fit_ramberg_osgood.html">fit_ramberg_osgood()</a></code> to find the exponent within another range of plastic deformation than the yield point. By default, both are found within <code>interval</code> as before.</li>
 <li>
-<code><a href="../reference/fit_ramberg_osgood.html">fit_ramberg_osgood()</a></code> gives a warning instead of an error, when the exponent can not be determined, e.g. for noisy data. The yield point is still given. An error is only given, when the yield point can not be determined by the offset method either.</li>
+<code><a href="../reference/fit_ramberg_osgood.html">fit_ramberg_osgood()</a></code> gives a warning instead of an error when the exponent cannot be determined, e.g. for noisy data. The yield point is still given. An error is only given when the yield point cannot be determined by the offset method either.</li>
 <li>The number of points used for the exponent is given in the results of <code><a href="../reference/fit_ramberg_osgood.html">fit_ramberg_osgood()</a></code> (<code>Num.Obs.exponent</code>).</li>
-<li>Added an article on the validation with the TENSTAND datafiles of the National Physical Laboratory (NPL).</li>
+<li>Added an article on the validation with the TENSTAND data files of the National Physical Laboratory (NPL).</li>
 </ul></div>
 <div class="section level3">
 <h3 id="other-changes-0-9-0">Other changes<a class="anchor" aria-label="anchor" href="#other-changes-0-9-0"></a></h3>
-<ul><li>Confidence intervals were removed from the results of <code><a href="../reference/sdar.html">sdar()</a></code>, <code><a href="../reference/sdar_downsample.html">sdar_downsample()</a></code>, and <code><a href="../reference/sdar_lazy.html">sdar_lazy()</a></code> (all columns ending with <code>.conf.low</code> and <code>.conf.high</code>). They are not required by ASTM E3076-18 and did not consider the uncertainty of the fit range, so they were far too narrow to describe the uncertainty of the slope.</li>
+<ul><li>Confidence intervals were removed from the results of <code><a href="../reference/sdar.html">sdar()</a></code>, <code><a href="../reference/sdar_downsample.html">sdar_downsample()</a></code>, and <code>sdar_lazy()</code> (all columns ending with <code>.conf.low</code> and <code>.conf.high</code>). They are not required by ASTM E3076-18 and did not consider the uncertainty of the fit range, so they were far too narrow to describe the uncertainty of the slope.</li>
 <li>The package stringr is not required anymore.</li>
 </ul></div>
 </div>
@@ -110,9 +135,9 @@
 <h2 class="pkg-version" data-toc-text="0.8.0" id="sdarr-080">sdarr 0.8.0<a class="anchor" aria-label="anchor" href="#sdarr-080"></a></h2>
 <div class="section level3">
 <h3 id="breaking-changes-0-8-0">Breaking changes<a class="anchor" aria-label="anchor" href="#breaking-changes-0-8-0"></a></h3>
-<ul><li>Results may differ from version 0.7.0 for noisy data, data with missing values, and for <code><a href="../reference/sdar_lazy.html">sdar_lazy()</a></code> in general (see bug fixes).</li>
+<ul><li>Results may differ from version 0.7.0 for noisy data, data with missing values, and for <code>sdar_lazy()</code> in general (see bug fixes).</li>
 <li>
-<code><a href="../reference/sdar_lazy.html">sdar_lazy()</a></code> reports the slope and intercept of the final linear regression on all data within the estimated fit range (as in the printed report) instead of a weighted mean of the sub-samples.</li>
+<code>sdar_lazy()</code> reports the slope and intercept of the final linear regression on all data within the estimated fit range (as in the printed report) instead of a weighted mean of the subsamples.</li>
 <li>
 <code><a href="../reference/synthesize_test_data.html">synthesize_test_data()</a></code>: noise in x-values is not compensated by y-values anymore and the order of recording is kept, so results differ for <code>enob.x_noise &gt; 0</code>. The levels of quantization were corrected.</li>
 <li>A warning is given for unknown parameters in <code>...</code>.</li>
@@ -124,7 +149,7 @@
 <h3 id="new-features-0-8-0">New features<a class="anchor" aria-label="anchor" href="#new-features-0-8-0"></a></h3>
 <ul><li>
 <code><a href="../reference/sdar.html">sdar()</a></code> uses cumulated sums instead of single linear regressions, which is faster by orders of magnitude. All possible windows are still evaluated.</li>
-<li>Added <code><a href="../reference/sdar_downsample.html">sdar_downsample()</a></code>, a deterministic sub-sampling modification for very large test records.</li>
+<li>Added <code><a href="../reference/sdar_downsample.html">sdar_downsample()</a></code>, a deterministic subsampling modification for very large test records.</li>
 <li>Added <code><a href="../reference/fit_ramberg_osgood.html">fit_ramberg_osgood()</a></code> to find yield point and exponent of the Ramberg-Osgood equation for tensile and bending tests, and <code><a href="../reference/synthesize_ramberg_osgood.html">synthesize_ramberg_osgood()</a></code> to create test data from these parameters.</li>
 <li>Added <code><a href="../reference/sdar_report.html">sdar_report()</a></code> to create a report as required by ASTM E3076-18. Also available via <code>report()</code> of the package report.</li>
 <li>Added <code><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot()</a></code> to create all plots of the results with ggplot2, e.g. for interactive plots using <code><a href="https://rdrr.io/pkg/plotly/man/ggplotly.html" class="external-link">plotly::ggplotly()</a></code>.</li>
@@ -139,14 +164,14 @@
 <div class="section level3">
 <h3 id="bug-fixes-0-8-0">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-0-8-0"></a></h3>
 <ul><li>
-<code><a href="../reference/sdar_lazy.html">sdar_lazy()</a></code>: the need for raising the offset (6.6.1 in ASTM E3076-18) was never detected. Also not detected by <code><a href="../reference/sdar.html">sdar()</a></code>, when points were removed from the search range.</li>
+<code>sdar_lazy()</code>: the need for raising the offset (6.6.1 in ASTM E3076-18) was never detected. Also not detected by <code><a href="../reference/sdar.html">sdar()</a></code> when points were removed from the search range.</li>
 <li>
-<code><a href="../reference/sdar_lazy.html">sdar_lazy()</a></code>: confidence intervals of the slope were calculated from the standard deviation of the intercept.</li>
-<li>Missing values led to wrong points being used for confidence intervals and, for <code><a href="../reference/sdar_lazy.html">sdar_lazy()</a></code>, for the final fit.</li>
+<code>sdar_lazy()</code>: confidence intervals of the slope were calculated from the standard deviation of the intercept.</li>
+<li>Missing values led to wrong points being used for confidence intervals and, for <code>sdar_lazy()</code>, for the final fit.</li>
 <li>The tangency point is the global maximum of the slope to the offset point (6.2.4) and not the highest peak with two increasing and decreasing neighbors.</li>
 <li>The test record is truncated beyond the tangency point only (6.3). Noisy points before the tangency point were removed as well.</li>
 <li>The percentage in the zeroth bin was not considered in the check of the digital resolution (6.5.6).</li>
-<li>Random sub-samples might have contained one point less than requested.</li>
+<li>Random subsamples might have contained one point less than requested.</li>
 <li>Warnings on data quality are only given for the final search range.</li>
 <li>Grouped data, data with perfectly constant increments, and columns without any variation in parts of the data are handled.</li>
 <li>
@@ -160,7 +185,7 @@
 </div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.7.0" id="sdarr-070">sdarr 0.7.0<a class="anchor" aria-label="anchor" href="#sdarr-070"></a></h2>
-<ul><li>remove de-noising features (unstable)</li>
+<ul><li>remove denoising features (unstable)</li>
 <li>update documents</li>
 <li>breaking change:
 <ul><li>renamed sdar.lazy to sdar_lazy (to be in line with usual function names)</li>
@@ -168,7 +193,7 @@
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.6.1" id="sdarr-061">sdarr 0.6.1<a class="anchor" aria-label="anchor" href="#sdarr-061"></a></h2>
-<ul><li>Added an article on speed-benchmarking.</li>
+<ul><li>Added an article on speed benchmarking.</li>
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.6.0" id="sdarr-060">sdarr 0.6.0<a class="anchor" aria-label="anchor" href="#sdarr-060"></a></h2>
@@ -176,7 +201,7 @@
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.5.0" id="sdarr-050">sdarr 0.5.0<a class="anchor" aria-label="anchor" href="#sdarr-050"></a></h2>
-<ul><li>Change of function-interfaces for simplicity.</li>
+<ul><li>Change of function interfaces for simplicity.</li>
 <li>Improvement of algorithm for synthesizing test data.</li>
 <li>Fixed typos.</li>
 <li>Use tidyverse_style</li>
@@ -200,7 +225,7 @@
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Developed by Robert Wendlandt, UKSH.</p>
+  <p>Developed by Robert Wendlandt, University Hospital Schleswig-Holstein (UKSH).</p>
 </div>
 
 <div class="pkgdown-footer-right">

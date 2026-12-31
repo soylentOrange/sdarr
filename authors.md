@@ -5,21 +5,24 @@
 - **Robert Wendlandt**. Author, maintainer.
   [](https://orcid.org/0000-0001-6368-1622)
 
-- **UKSH**. Copyright holder, funder.
+- **University Hospital Schleswig-Holstein (UKSH)**. Copyright holder,
+  funder.
 
 ## Citation
 
 Source:
-[`DESCRIPTION`](https://github.com/soylentOrange/sdarr/blob/main/DESCRIPTION)
+[`inst/CITATION`](https://github.com/soylentOrange/sdarr/blob/main/inst/CITATION)
 
 Wendlandt R (2026). *sdarr: Slope Determination by Analysis of
-Residuals*. R package version 0.10.2,
-<https://soylentorange.github.io/sdarr/>.
+Residuals*. Zenodo.
+[doi:10.5281/zenodo.25650815](https://doi.org/10.5281/zenodo.25650815).
+R package version 0.11.0.
 
-    @Manual{,
+    @Manual{sdarr,
       title = {sdarr: Slope Determination by Analysis of Residuals},
       author = {Robert Wendlandt},
       year = {2026},
-      note = {R package version 0.10.2},
-      url = {https://soylentorange.github.io/sdarr/},
+      organization = {Zenodo},
+      note = {R package version 0.11.0},
+      doi = {10.5281/zenodo.25650815},
     }

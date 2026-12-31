@@ -1,6 +1,6 @@
 # Synthesize Test Data from Ramberg-Osgood Parameters
 
-Synthesize Test Data by Ramberg-Osgood equation, when the exponent is
+Synthesize Test Data by Ramberg-Osgood equation when the exponent is
 known, e.g. from
 [`fit_ramberg_osgood()`](https://soylentorange.github.io/sdarr/reference/fit_ramberg_osgood.md).
 See
@@ -31,7 +31,8 @@ synthesize_ramberg_osgood(
 
 - yield.y:
 
-  y-value at yield point, i.e. at a plastic deformation of `yield.xp`.
+  y-value at the yield point, i.e. at a plastic deformation of
+  `yield.xp`.
 
 - exponent:
 
@@ -44,7 +45,7 @@ synthesize_ramberg_osgood(
 
 - yield.xp:
 
-  Plastic deformation at yield point. Defaults to 0.002.
+  Plastic deformation at the yield point. Defaults to 0.002.
 
 - K:
 
@@ -99,7 +100,7 @@ quantization are applied to engineering values, regardless of the
 definitions chosen for parameters and output. Points are equidistant in
 (error-free) engineering strain. Noise in x- and y-values is independent
 and values are given in the order of recording. Thus, x-values may
-decrease between points, when noise is added.
+decrease between points when noise is added.
 
 No necking is modeled: `ultimate.x` is the strain at ultimate stress.
 

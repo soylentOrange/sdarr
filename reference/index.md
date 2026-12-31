@@ -1,20 +1,20 @@
 # Package index
 
-## SDAR-algorithm
+## SDAR algorithm
 
 Determine the slope in the linear region of a test record.
 
 - [`sdar()`](https://soylentorange.github.io/sdarr/reference/sdar.md) :
-  SDAR-Algorithm
+  SDAR Algorithm
 - [`sdar_downsample()`](https://soylentorange.github.io/sdarr/reference/sdar_downsample.md)
-  : Deterministic Sub-Sampling Variant of the SDAR-Algorithm
+  : Deterministic Subsampling Variant of the SDAR Algorithm
 
 ## Report and plots
 
 - [`sdar_report()`](https://soylentorange.github.io/sdarr/reference/sdar_report.md)
   [`print(`*`<sdar_report>`*`)`](https://soylentorange.github.io/sdarr/reference/sdar_report.md)
   [`as.data.frame(`*`<sdar_report>`*`)`](https://soylentorange.github.io/sdarr/reference/sdar_report.md)
-  : Report the Results of the SDAR-Algorithm
+  : Report the Results of the SDAR Algorithm
 - [`autoplot(`*`<sdarr_result>`*`)`](https://soylentorange.github.io/sdarr/reference/autoplot.sdarr_result.md)
   : Plot Results Using ggplot2
 
