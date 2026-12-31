@@ -34,14 +34,9 @@ knitr::opts_chunk$set(
   out.width = "100%"
 )
 
-# show interactive plots and striped tables on the website as in the articles
+# show striped tables on the website as in the articles
 show_table <- knitr::kable
-if (identical(Sys.getenv("IN_PKGDOWN"), "true")) {
-  source("articles/style.R")
-  registerS3method("knit_print", "ggplot", function(x, ...) {
-    knitr::knit_print(show_plot(x), ...)
-  }, envir = asNamespace("knitr"))
-}
+if (identical(Sys.getenv("IN_PKGDOWN"), "true")) source("articles/style.R")
 ```
 
 ```{r setup, include = FALSE}

@@ -5,6 +5,7 @@ normalize_data.execute <- function(data, otr.info = NULL,
                                    raise_offset_times = 0,
                                    return_data.normalized = FALSE,
                                    otr.idx.tangent = NULL,
+                                   offset.point = NULL,
                                    edition = "2018") {
   # find shift for test data
   shift <- list("x.shift" = data$x.data[1], "y.shift" = data$y.data[1])
@@ -28,7 +29,12 @@ normalize_data.execute <- function(data, otr.info = NULL,
   otr.idx.tangency <- data.offset$otr.idx[idx.tangency]
 
   # assemble results
-  offset <- find_offset_point(data.offset$x.data, data.offset$y.data, raise_offset_times)
+  offset <- if (is.null(offset.point)) {
+    find_offset_point(data.offset$x.data, data.offset$y.data, raise_offset_times)
+  } else {
+    # found on limited data
+    list("x" = offset.point$x - shift$x.shift, "y" = offset.point$y - shift$y.shift)
+  }
   results <- list(
     "offset.point" = list("x.offset" = offset$x, "y.offset" = offset$y),
     "tangency.point" = list(
@@ -159,6 +165,7 @@ normalize_data <- function(data,
                            otr.info = NULL,
                            raise_offset_times = 0,
                            otr.idx.tangent = NULL,
+                           offset.point = NULL,
                            edition = "2018",
                            verbose = FALSE,
                            plot = FALSE,
@@ -170,6 +177,7 @@ normalize_data <- function(data,
     raise_offset_times = raise_offset_times,
     return_data.normalized = TRUE,
     otr.idx.tangent = otr.idx.tangent,
+    offset.point = offset.point,
     edition = edition
   )
 

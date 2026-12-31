@@ -10,6 +10,51 @@ hint_smoothing <- function(smooth) {
   )
 }
 
+#' Check if the fit range is probably beyond the yield point
+#'
+#' @description
+#' The first point of the test record is the origin of the normalized data. A line
+#' within the linear region is close to it, or below it in case of a toe region. The
+#' distance is given as fraction of the upper bound of the fit range: for a fraction of
+#' 0.25, the slope is 25% lower than the slope of the line from the first point to the
+#' upper end of the fit range.
+#'
+#' @noRd
+is_beyond_yield <- function(data.normalized, fit, limit = 0.25) {
+  y.upperBound <- data.normalized$y.normalized[data.normalized$otr.idx == fit$otr.idx.end]
+  fit$b > limit * y.upperBound
+}
+
+#' Check if the fit range is probably affected by a toe region
+#'
+#' @description
+#' The slope of a test record does not increase above the start of the linear region.
+#' If the fit range contains a part of the toe region, the slope at its start is lower
+#' than the slope of a part above. Each part has a third of the points of the fit
+#' range. The difference needs to exceed 1% of the final slope, in addition to three
+#' times the standard errors of both slopes.
+#'
+#' @noRd
+is_affected_by_toe <- function(data.normalized, fit, limit = 0.01) {
+  start <- which(data.normalized$otr.idx == fit$otr.idx.start)
+  end <- which(data.normalized$otr.idx == fit$otr.idx.end)
+  size <- max(5, round((end - start + 1) / 3))
+  samples <- nrow(data.normalized)
+  if (start + 2 * size - 1 > samples) {
+    return(FALSE)
+  }
+
+  first <- c(start, seq.int(start + size, samples - size + 1))
+  parts <- window_slopes(
+    window_sums(data.normalized$x.normalized, data.normalized$y.normalized),
+    first, first + size - 1
+  )
+  above <- (parts$slope - 3 * parts$error)[-1]
+  above <- above[is.finite(above)]
+  length(above) > 0 &&
+    isTRUE(max(above) - parts$slope[1] - 3 * parts$error[1] > limit * fit$m)
+}
+
 #' Run the SDAR algorithm on prepared data
 #' @noRd
 sdar_execute <- function(prepared_data,
@@ -24,6 +69,7 @@ sdar_execute <- function(prepared_data,
                          n.grid = NULL,
                          definition = "unspecified",
                          smooth = 0,
+                         limits = NULL,
                          edition = "2018") {
   # maybe the offset for step 1 needs to be raised later
   raise_offset_times <- 0
@@ -46,6 +92,18 @@ sdar_execute <- function(prepared_data,
     }
   }
 
+  # fit range might be searched within limits of y
+  limited <- !is.null(limits$y.min) || !is.null(limits$y.max)
+  if (limited) {
+    search_data <- search_data[limited_rows(prepared_data$y.data, limits), ]
+    if (verbose) {
+      message(
+        "  Fit range is searched ", describe_limits(limits, otr.info$y$unit),
+        ".\n  Note: limits of y are not part of ASTM E3076.\n"
+      )
+    }
+  }
+
   # do step 1 and get optimum fit
   # repeat until the upper index is not the last point in the optimum region
   while (!optimum_fit_is_found) {
@@ -64,7 +122,6 @@ sdar_execute <- function(prepared_data,
         stop(conditionMessage(error), hint_smoothing(smooth), call. = FALSE)
       }
     )
-    if (raise_offset_times == 0) first_tangent <- normalized_data$tangency.point
 
     # find best fit
     optimum_fit <- find_linear_regressions(
@@ -85,10 +142,10 @@ sdar_execute <- function(prepared_data,
     }
   }
 
-  # use original data for the final fit and all of the quality metrics
-  if (smooth > 0) {
+  # use the complete original data for the final fit and all of the quality metrics
+  if (smooth > 0 || limited) {
     transferred <- transfer_fit(
-      prepared_data, otr.info, normalized_data, optimum_fit, raise_offset_times,
+      prepared_data, otr.info, normalized_data, optimum_fit, raise_offset_times, limited,
       verbose = verbose.all, plot = plot.all, plotFun = plotFun.all
     )
     normalized_data <- transferred$normalized_data
@@ -121,22 +178,34 @@ sdar_execute <- function(prepared_data,
     fit = optimum_fit,
     fitQualityMetrics = fit_quality_metrics,
     edition = edition,
+    limits = limits,
     verbose = verbose,
     plot = plot,
     plotFun.all = plotFun.all,
     plotFun = plotFun
   )
 
-  # The best fit often reaches the last point, if the linear region ends abruptly
-  # (e.g. at an upper yield point) or has few points only. The offset might be raised
-  # beyond the yield point then. The slope is much lower than the one of the first
-  # tangent in this case.
-  beyond_yield <- raise_offset_times > 0 &&
-    assembled_results$Slope_Determination_Results$finalSlope <
-      0.5 * first_tangent$y.tangent / first_tangent$x.tangent
+  # The fit range might be found beyond the yield point, if the linear region has few
+  # points only, ends abruptly (e.g. at an upper yield point), or is followed by strong
+  # hardening. The fitted line is far above the first point of the record then.
+  beyond_yield <- is_beyond_yield(normalized_data$data.normalized, optimum_fit)
   if (beyond_yield) {
-    warning("The fit range is beyond the yield point: the linear region has too few ",
-      "points or ends abruptly.", hint_smoothing(smooth),
+    y.limit <- signif(assembled_results$Slope_Determination_Results$y.lowerBound, 3)
+    warning("The fit range is probably beyond the yield point: the fitted line is far ",
+      "above the start of the test record. Repeat the analysis with y.max = ",
+      format(y.limit), ", i.e. below this fit range.", hint_smoothing(smooth),
+      call. = FALSE
+    )
+  }
+
+  # The toe region at the start of the test record has a lower slope, e.g. due to
+  # seating of the specimen.
+  toe <- !beyond_yield && is_affected_by_toe(normalized_data$data.normalized, optimum_fit)
+  if (toe) {
+    warning("The fit range is probably affected by a toe region: the slope of the test ",
+      "record increases above the start of the fit range. Examine the plot of the ",
+      "final fit. y.min can be used to ignore the toe region when searching the fit ",
+      "range (not part of ASTM E3076).",
       call. = FALSE
     )
   }
@@ -216,6 +285,9 @@ sdar_execute <- function(prepared_data,
     "edition" = edition,
     "ends_at_maximum" = ends_at_maximum,
     "beyond_yield" = beyond_yield,
+    "toe" = toe,
+    "y.min" = limits$y.min,
+    "y.max" = limits$y.max,
     "version" = as.character(utils::packageVersion("sdarr"))
   )
 
@@ -276,10 +348,29 @@ sdar_execute <- function(prepared_data,
 #'
 #'   Smoothing is worthwhile for a relative y-noise above approx. 0.3, see the data
 #'   quality metrics. The error of the slope is small anyway with less noise. It
-#'   might also help if the fit range is found beyond the yield point, which gives a
-#'   warning. This might happen if the linear region ends abruptly, e.g. at an upper
-#'   yield point. If the linear region has too few points, repeat the test with a
-#'   higher sampling rate instead.
+#'   might also help if the linear region ends abruptly, see below.
+#'
+#' @section Limiting the fit range:
+#'   There are two reasons for an incorrect fit range, which give a warning:
+#'   * **Toe region:** the slope is lower at the start of the test record, e.g. due to
+#'     slack or seating of the specimen. The warning is given if the slope increases
+#'     by more than 1% above the start of the fit range (considering its standard
+#'     error). It might be missing if there are only few points in the linear region.
+#'   * **Fit range beyond the yield point:** the search range depends on the maximum of
+#'     y. The linear region might be missed if it has too few points, ends abruptly
+#'     (e.g. at an upper yield point), or is followed by strong hardening. The warning
+#'     is given if the fitted line is far above the first point of the test record,
+#'     i.e. by more than 25% of the upper bound of the fit range.
+#'
+#'   Use `y.min` to ignore the toe region and `y.max` to ignore the data beyond the
+#'   yield point when searching the fit range. This is not part of ASTM E3076, so it is
+#'   given in the remarks of [sdar_report()]. Examine the plot of the final fit to
+#'   select the limits, and use the same limits for all specimens of a test series.
+#'
+#'   Do not remove the toe region from the data instead: the quality metrics refer to
+#'   the range from the first point to the tangency point. A small fit range might pass
+#'   the check only because a part of the test record is missing. With `y.min` and
+#'   `y.max`, the complete test record is used for the quality metrics.
 #'
 #' @references Lucon, E. (2019). Use and validation of the slope determination
 #'   by the analysis of residuals (SDAR) algorithm (NIST Technical Note 2050).
@@ -323,6 +414,11 @@ sdar_execute <- function(prepared_data,
 #'   the fit range or `"auto"`. Defaults to 0, i.e. no smoothing as given in ASTM
 #'   E3076.
 #'
+#' @param y.min,y.max Limits of y for searching the fit range (in units of y). Points
+#'   before `y.min` is reached and after `y.max` is exceeded are ignored. Defaults to
+#'   `NULL`, i.e. no limits as given in ASTM E3076. The quality metrics are always
+#'   calculated for the complete test record.
+#'
 #' @param edition Edition of the standard, either `"2025"` (ASTM E3076-25, default)
 #'   or `"2018"` (ASTM E3076-18).
 #'
@@ -349,6 +445,9 @@ sdar_execute <- function(prepared_data,
 #' # will print a report and give a plot of the final fit
 #' result <- sdar(Al_6060_T66, strain, stress)
 #'
+#' # ignore the toe region when searching the fit range
+#' sdar(Al_6060_T66, strain, stress, y.min = 15, verbose = FALSE, plot = FALSE)$sdar
+#'
 #' # convert the engineering values and analyze true stress and strain
 #' result_true <- sdar(Al_6060_T66, strain, stress,
 #'   verbose = FALSE, plot = FALSE,
@@ -369,12 +468,17 @@ sdar <- function(data, x, y,
                  definition.data = "unspecified",
                  definition.fit = definition.data,
                  smooth = 0,
+                 y.min = NULL,
+                 y.max = NULL,
                  edition = "2025") {
   edition <- check_edition(edition)
   input <- prepare_input(
     data, rlang::enquo(x), rlang::enquo(y), rlang::list2(...),
     definition.data, definition.fit, verbose, plot
   )
+
+  limits <- check_limits(y.min, y.max, input$prepared_data)
+  search_data <- input$prepared_data[limited_rows(input$prepared_data$y.data, limits), ]
 
   # execute the SDAR algorithm
   sdar_execute(
@@ -388,7 +492,8 @@ sdar <- function(data, x, y,
     plotFun = TRUE,
     Nmin_factor = input$parameters$Nmin_factor,
     definition = input$definition,
-    smooth = check_smooth(smooth, input$prepared_data, edition),
+    smooth = check_smooth(smooth, search_data, edition),
+    limits = limits,
     edition = edition
   )
 }

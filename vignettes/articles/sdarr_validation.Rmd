@@ -15,7 +15,7 @@ knitr::opts_chunk$set(
 library(sdarr)
 library(ggplot2)
 
-# common appearance of plots and tables
+# common appearance of tables
 source("style.R")
 
 ```
@@ -108,7 +108,7 @@ record.plot <- ggplot(E3076_DS1_2018,
   labs(title = "Plot of the Reference Data Set", color = NULL,
        x = "extensometer (in mm)",
        y = "force (in kN)")
-show_plot(record.plot)
+record.plot
 ```
 
 # Validation of the Standard SDAR Algorithm (sdar) {#link_to_standard_sdar}
@@ -141,7 +141,7 @@ fit.plot <- ggplot(plot.data, aes(x = x.data, y = y.data,
   theme_bw() +
   labs(title = plot.env$plot.main, x = plot.env$plot.xlab, y = plot.env$plot.ylab,
        color = NULL)
-show_plot(fit.plot)
+fit.plot
 ```
 
 Result of the SDAR algorithm: The final slope is `r round(as.numeric(sdar_result$sdar$finalSlope), 2)` kN/mm with a true intercept of `r round(as.numeric(sdar_result$sdar$trueIntercept), 5)` kN. The fit range is `r round(as.numeric(sdar_result$sdar$y.lowerBound), 3)` kN to `r round(as.numeric(sdar_result$sdar$y.upperBound), 3)` kN.

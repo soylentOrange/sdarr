@@ -56,8 +56,8 @@ The report follows the edition of the standard used for the analysis. The report
 written to a file.
 }
 \details{
-Modifications of the standard procedure (subsampling, smoothing, or a
-different minimum size of the fit range) are listed as remarks. When a quality
+Modifications of the standard procedure (subsampling, smoothing, limits of
+y, or a different minimum size of the fit range) are listed as remarks. When a quality
 metric does not pass, the analyst should examine the plots of the final fit and
 the residuals to determine how to proceed (6.9 in ASTM E3076). Both plots
 are included in the report when writing to an html, pdf, or docx file.

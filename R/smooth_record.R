@@ -75,21 +75,28 @@ search_range_size <- function(prepared_data, edition = "2018") {
   )
 }
 
-#' Transfer the fit range found on smoothed data to the original data
+#' Transfer the fit range found on smoothed or limited data to the original data
 #'
 #' @description
-#' Truncates and normalizes the original data at the tangency point found on
-#' smoothed data and runs the linear regression for the given fit range.
+#' Truncates and normalizes the original data at the tangency point found on the
+#' data used for searching and runs the linear regression for the given fit range.
 #'
 #' @returns a list with normalized data and the fit
 #' @noRd
-transfer_fit <- function(prepared_data, otr.info, smoothed_normalized, fit,
-                         raise_offset_times, verbose, plot, plotFun) {
+transfer_fit <- function(prepared_data, otr.info, search_normalized, fit,
+                         raise_offset_times, limited, verbose, plot, plotFun) {
   normalized_data <- normalize_data(
     data = prepared_data,
     otr.info = otr.info,
     raise_offset_times = raise_offset_times,
-    otr.idx.tangent = smoothed_normalized$tangency.point$otr.idx.tangent,
+    otr.idx.tangent = search_normalized$tangency.point$otr.idx.tangent,
+    # the offset point depends on the limits
+    offset.point = if (limited) {
+      list(
+        "x" = search_normalized$offset.point$x.offset + search_normalized$shift$x.shift,
+        "y" = search_normalized$offset.point$y.offset + search_normalized$shift$y.shift
+      )
+    },
     verbose = verbose,
     plot = plot,
     plotFun = plotFun

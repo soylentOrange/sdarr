@@ -10,6 +10,7 @@ assemble_report <- function(normalized_data,
                             fit,
                             fitQualityMetrics,
                             edition = "2018",
+                            limits = NULL,
                             verbose = FALSE,
                             plot = FALSE,
                             plotFun.all = FALSE,
@@ -193,7 +194,16 @@ assemble_report <- function(normalized_data,
           adj = c(0.5, 1),
           "fit range"
         )
+
+        # indicate limits given by y.min and y.max
+        if (length(y.limits) > 0) {
+          graphics::abline(h = y.limits, lty = "dotted")
+          graphics::text(max(plot.data$x.data), y.limits,
+            adj = c(1, -0.3), labels = names(y.limits)
+          )
+        }
       },
+      y.limits = unlist(limits),
       plot.data = data.frame(
         "x.data" = data.normalized.unnormalized$x.data,
         "y.data" = data.normalized.unnormalized$y.data,

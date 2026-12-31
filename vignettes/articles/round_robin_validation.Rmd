@@ -19,7 +19,7 @@ results.file <- "round_robin_results.csv"
 # attach required packages
 library(sdarr)
 
-# common appearance of plots and tables
+# common appearance of tables
 source("style.R")
 ```
 

@@ -15,7 +15,7 @@ knitr::opts_chunk$set(
 library(sdarr)
 library(ggplot2)
 
-# common appearance of plots and tables
+# common appearance of tables
 source("style.R")
 
 # test records as used in smoothing_study.R
@@ -107,7 +107,7 @@ width.plot <- ggplot(data, aes(x = width, y = q95, color = points)) +
   theme_bw() +
   labs(title = "Error of the Slope (95% of the Test Records)", color = NULL,
        x = "Points used for smoothing (in % of the search range)", y = "Error (in %)")
-show_plot(width.plot, dynamicTicks = FALSE)
+width.plot
 ```
 
 The dashed line shows the 2.5% used for `smooth = "auto"`:
@@ -223,12 +223,13 @@ Smoothing removes most of the local minima, so differences are even less frequen
 
 # Fit Range beyond the Yield Point
 
-The offset is raised as long as the best fit range reaches the last point of the search range. This might continue until the search range extends beyond the yield point, so that the fit range is found in the plastic region. There are two reasons:
+The search range is found by a tangent from an offset point. This offset depends on the maximum of the test record, and it is raised as long as the best fit range reaches the last point of the search range. Thus, the search range might extend beyond the yield point, so that the fit range is found in the plastic region. There are three reasons:
 
 * The linear region has **too few points**. Repeat the test with a higher sampling rate, as smoothing does not help in this case.
 * The linear region **ends abruptly**, e.g. at an upper yield point. Smoothing might help: it rounds off the end of the linear region, so the best fit range does not reach the last point.
+* The linear region is followed by **strong hardening**, i.e. the maximum is several times higher than the yield point. This was also described by Kozar [[4](#references)]. The offset is too high in this case. Smoothing does not help, but limiting the search with `y.max` does.
 
-These results fail the quality checks. In addition, `sdar()` gives a warning if the slope is less than half of the slope of the first tangent. The following example is a synthetic test record with an upper yield point and a slope of 200 GPa:
+These results fail the quality checks. In addition, `sdar()` gives a warning if the fitted line is far above the first point of the test record. The limit is 25% of the upper bound of the fit range (both measured from the first point). The slope is at least 25% lower than the mean slope up to the end of the fit range then. The following example is a synthetic test record with an upper yield point and a slope of 200 GPa:
 
 ```{r sudden, echo=FALSE, message=FALSE, fig.height=3.5}
 set.seed(1)
@@ -248,7 +249,13 @@ message <- grep("beyond the yield point", messages, value = TRUE)
 smoothed <- suppressWarnings(
   sdar(sudden, strain, stress, verbose = FALSE, plot = FALSE, smooth = "auto")
 )
-stopifnot(length(message) == 1, abs(smoothed$sdar$finalSlope / 200000 - 1) < 0.005)
+limit <- as.numeric(signif(result$sdar$y.lowerBound, 3))
+limited <- suppressWarnings(
+  sdar(sudden, strain, stress, verbose = FALSE, plot = FALSE, y.max = limit)
+)
+stopifnot(length(message) == 1, grepl(paste("y.max =", format(limit)), message, fixed = TRUE),
+          abs(smoothed$sdar$finalSlope / 200000 - 1) < 0.005,
+          abs(limited$sdar$finalSlope / 200000 - 1) < 0.005)
 fit_line <- function(result, label) {
   x <- c(result$sdar$x.lowerBound, result$sdar$x.upperBound)
   data.frame(strain = as.numeric(x), label,
@@ -262,7 +269,7 @@ sudden.plot <- ggplot(sudden[sudden$strain < 0.05, ], aes(x = 100 * strain, y = 
   theme_bw() +
   labs(title = "Fit Ranges for a Test Record with an Upper Yield Point", color = NULL,
        x = "Strain (in %)", y = "Stress (in MPa)")
-show_plot(sudden.plot, dynamicTicks = FALSE)
+sudden.plot
 ```
 
 Without smoothing, the fit range is found beyond the yield point. The slope is `r sprintf("%.1f", result$sdar$finalSlope / 1000)` GPa and `sdar()` gives this warning:
@@ -271,12 +278,75 @@ Without smoothing, the fit range is found beyond the yield point. The slope is `
 cat(strwrap(message, 90), sep = "\n")
 ```
 
-Using `smooth = "auto"`, the slope is `r sprintf("%.1f", smoothed$sdar$finalSlope / 1000)` GPa.
+When the analysis is repeated with a `y.max` of `r format(limit)`, the slope is `r sprintf("%.1f", limited$sdar$finalSlope / 1000)` GPa. Using `smooth = "auto"` for the complete test record, the slope is `r sprintf("%.1f", smoothed$sdar$finalSlope / 1000)` GPa.
+
+# Fit Range within the Toe Region
+
+The slope is often lower at the start of the test record, e.g. due to slack in the load train or seating of the specimen. The SDAR algorithm usually finds a fit range above a small toe region. This might fail for a large toe region, as also described by Kozar [[4](#references)]. The following example is a synthetic test record with a slope of 69 GPa, which is only 40 GPa up to a stress of 50 MPa:
+
+```{r toe, echo=FALSE, message=FALSE, fig.height=3.5}
+set.seed(1)
+stress <- seq(0, 215, length.out = 1e5)
+strain <- stress / 69000 + 0.002 * (stress / 160)^12.35 + (1 / 40000 - 1 / 69000) * pmin(stress, 50)
+seating <- data.frame(strain = seq(0, 0.012, length.out = 1500))
+seating$stress <- approx(strain, stress, seating$strain)$y + rnorm(1500, 0, 0.1)
+messages <- character()
+toe <- withCallingHandlers(
+  sdar(seating, strain, stress, verbose = FALSE, plot = FALSE),
+  warning = function(w) {
+    messages <<- c(messages, conditionMessage(w))
+    invokeRestart("muffleWarning")
+  }
+)
+message <- grep("toe region", messages, value = TRUE)
+above <- suppressWarnings(
+  sdar(seating, strain, stress, verbose = FALSE, plot = FALSE, y.min = 55)
+)
+removed <- suppressWarnings(
+  sdar(seating[seating$stress >= 55, ], strain, stress, verbose = FALSE, plot = FALSE)
+)
+fit_share <- function(result) {
+  sprintf("%.0f%%", 40 / result$Fit_Quality_Metrics$Fit_range$relative_fit_range)
+}
+stopifnot(length(message) == 1, abs(toe$sdar$finalSlope / 40000 - 1) < 0.02,
+          abs(above$sdar$finalSlope / 69000 - 1) < 0.01,
+          abs(above$sdar$finalSlope - removed$sdar$finalSlope) < 1)
+line <- function(result, label) {
+  y <- c(0, 140)
+  data.frame(strain = (y - as.numeric(result$sdar$trueIntercept)) / as.numeric(result$sdar$finalSlope),
+             stress = y, label)
+}
+labels <- c("without limits", "y.min = 55")
+lines <- rbind(line(toe, labels[1]), line(above, labels[2]))
+fits <- rbind(fit_line(toe, labels[1]), fit_line(above, labels[2]))
+ggplot(seating[seating$strain < 0.0032, ], aes(x = 100 * strain, y = stress)) +
+  geom_line(color = "gray60", linewidth = 1) +
+  geom_line(data = lines, aes(color = label), linetype = "dashed") +
+  geom_line(data = fits, aes(color = label), linewidth = 1.2) +
+  geom_hline(yintercept = 55, linetype = "dotted") +
+  scale_color_manual(values = setNames(c("#d95f02", "#1764ab"), labels), breaks = labels) +
+  theme_bw() +
+  labs(title = "Fit Ranges for a Test Record with a Large Toe Region", color = NULL,
+       x = "Strain (in %)", y = "Stress (in MPa)")
+```
+
+The fit range (solid) is found within the toe region. The extended line (dashed) shows that this fit does not describe the test record above: the slope increases. `sdar()` gives a warning in this case:
+
+```{r toe-warning, echo=FALSE}
+cat(strwrap(message, 90), sep = "\n")
+```
+
+Using `y.min = 55`, the fit range is only searched above 55 MPa. The slope is `r sprintf("%.1f", above$sdar$finalSlope / 1000)` GPa.
+
+Do not remove the first part of the test record instead. The slope is the same, but the quality metrics are not: ASTM E3076 requires that the fit range covers at least 40% of the range from the first point to the tangency point. This share is `r fit_share(above)` for `y.min = 55`, but `r fit_share(removed)` when the data below 55 MPa are removed. Thus, a fit range might pass the check only because a part of the test record is missing.
+
+The warning is given if the slope increases by more than 1% above the start of the fit range. It might be missing if the linear region has only few points or if the sampling rate changes within the linear region. Therefore, always examine the plot of the final fit.
 
 # Conclusion
 
 * Use `sdar()` without smoothing by default, as only this is the procedure of ASTM E3076.
-* Use `smooth = "auto"` for noisy data, i.e. a relative y-noise above approx. 0.3, or if the linear region ends abruptly and `sdar()` gives a warning. State that smoothing was used, as given in the remarks of `sdar_report()`.
+* Use `y.max` if the fit range is probably beyond the yield point, and `y.min` if it is probably affected by a toe region. Both cases give a warning. State the limits, as given in the remarks of `sdar_report()`.
+* Use `smooth = "auto"` for noisy data, i.e. a relative y-noise above approx. 0.3. It might also help if the linear region ends abruptly. State that smoothing was used, as given in the remarks of `sdar_report()`.
 * Use a high sampling rate in the linear region. A large number of points in the complete test is not sufficient.
 * Use `sdar_downsample()` for several thousand points in the search range, see [Speed Benchmarking the SDAR Algorithm](speed_improvement.html).
 
@@ -287,3 +357,4 @@ The results were calculated with `r unique(grid$version)` using the script [smoo
 1. Standard Practice for Determination of the Slope in the Linear Region of a Test Record (ASTM E3076-25). (2025). [doi: 10.1520/E3076-25](https://doi.org/10.1520/E3076-25)
 2. Lord, J., Loveday, M., Rides, M., & McEnteggart, I. (2005). TENSTAND WP2 Final Report: Digital Tensile Software Evaluation. NPL Report DEPC MPE 015, National Physical Laboratory, Teddington. [npl.co.uk](https://www.npl.co.uk/products-services/advanced-materials/tensile-testing)
 3. Graham, S. M., & Maciejewski, K. E. (2025). Validation of the SDAR Algorithm and ASTM Standard Practice E3076. In: Application of Automation Technology and Advanced Analysis Techniques in Fatigue and Fracture Testing: 7th Volume (ASTM STP 1654), 22–51. [doi: 10.1520/STP165420240006](https://doi.org/10.1520/STP165420240006)
+4. Kozar, R. W. (2025). Experiences Using ASTM E3076-18 to Analyze Uniaxial Tensile Data. In: Application of Automation Technology and Advanced Analysis Techniques in Fatigue and Fracture Testing: 7th Volume (ASTM STP 1654), 52–69. [doi: 10.1520/STP165420240022](https://doi.org/10.1520/STP165420240022)
