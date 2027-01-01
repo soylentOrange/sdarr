@@ -1,14 +1,14 @@
 
+<!-- README.md is generated from README.Rmd. Please edit only README.Rmd -->
+
+# sdarr <a href="https://soylentorange.github.io/sdarr/"><img src="man/figures/logo.png" align="right" height="138" alt="sdarr website" /></a>
+
 <!-- badges: start -->
 
 [![R-CMD-check](https://github.com/soylentOrange/sdarr/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/soylentOrange/sdarr/actions/workflows/R-CMD-check.yaml)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25650815.svg)](https://doi.org/10.5281/zenodo.25650815)
 <!-- [![CRAN](https://www.r-pkg.org/badges/version/sdarr)](https://cran.r-project.org/package=sdarr) -->
 <!-- badges: end -->
-
-<!-- README.md is generated from README.Rmd. Please edit only README.Rmd -->
-
-# sdarr
 
 The sdarr package provides an R implementation of the algorithm for
 Slope Determination by Analysis of Residuals (SDAR) as standardized in

@@ -1,0 +1,73 @@
+/* Page header: title, source, and logo are together above the text, so that the
+   text does not flow around the logo and no line runs into it */
+.page-header {
+  display: flow-root;
+  min-height: 0;
+  margin-bottom: 2rem;
+  border-bottom: none;
+}
+
+.page-header h1 {
+  margin-top: 1.5rem;
+}
+
+/* Home page: logo and title side by side, separated from the text by a line */
+.template-home .page-header {
+  display: flex;
+  gap: 1.25rem;
+  align-items: center;
+  padding: 1rem 0 2rem;
+  border-bottom: 1px solid #e6eaec;
+}
+
+.template-home .page-header h1 {
+  margin: 0;
+}
+
+.template-home img.logo {
+  margin-left: 0;
+}
+
+/* Headings: smaller, with more space above */
+main h2 {
+  margin-top: 2.5rem;
+  margin-bottom: 1rem;
+  font-size: 1.7rem;
+}
+
+main h3 {
+  margin-top: 2rem;
+  margin-bottom: 0.75rem;
+  font-size: 1.4rem;
+}
+
+main .page-header + .section h2:first-child,
+main .page-header + .section > h2 {
+  margin-top: 1rem;
+}
+
+main li {
+  margin-bottom: 0.25rem;
+}
+
+/* Navigation bar and sidebar */
+.navbar {
+  padding-top: 0.75rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid #e6eaec;
+}
+
+aside h2 {
+  margin-bottom: 0.75rem;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.1rem;
+  text-transform: uppercase;
+}
+
+@media (min-width: 768px) {
+  .row > aside {
+    padding-left: 1.5rem;
+    border-left: 1px solid #e6eaec;
+  }
+}
