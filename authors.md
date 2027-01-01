@@ -11,7 +11,7 @@
 ## Citation
 
 Source:
-[`inst/CITATION`](https://github.com/soylentOrange/sdarr/blob/v0.11.0/inst/CITATION)
+[`inst/CITATION`](https://github.com/soylentOrange/sdarr/blob/main/inst/CITATION)
 
 Wendlandt R (2026). *sdarr: Slope Determination by Analysis of
 Residuals*. Zenodo.

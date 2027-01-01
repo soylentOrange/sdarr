@@ -5,6 +5,11 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <title>Validation against Reference Data Set • sdarr</title>
+<!-- favicons --><link rel="icon" type="image/png" sizes="96x96" href="../favicon-96x96.png">
+<link rel="icon" type="”image/svg+xml”" href="../favicon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
+<link rel="icon" sizes="any" href="../favicon.ico">
+<link rel="manifest" href="../site.webmanifest">
 <!-- mathjax math --><script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js" integrity="sha256-MASABpB4tYktI2Oitl4t+78w/lyA+D7b/s9GEP0JOGI=" crossorigin="anonymous"></script><script>
   window.MathJax = {
     chtml: {
@@ -13,9 +18,12 @@
   };
 </script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
-<script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
+<script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/Source_Sans_3-0.5.0/font.css" rel="stylesheet">
+<link href="../deps/Source_Code_Pro-0.5.0/font.css" rel="stylesheet">
+<link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Validation against Reference Data Set">
+<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet">
+<meta property="og:title" content="Validation against Reference Data Set">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -66,11 +74,10 @@
 <script src="sdarr_validation_files/kePrint-0.0.1/kePrint.js"></script><link href="sdarr_validation_files/lightable-0.0.1/lightable.css" rel="stylesheet">
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
-
-      <h1>Validation against Reference Data Set</h1>
+      <img src="../logo.png" class="logo" alt=""><h1>Validation against Reference Data Set</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/soylentOrange/sdarr/blob/v0.11.0/vignettes/articles/sdarr_validation.Rmd" class="external-link"><code>vignettes/articles/sdarr_validation.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/soylentOrange/sdarr/blob/main/vignettes/articles/sdarr_validation.Rmd" class="external-link"><code>vignettes/articles/sdarr_validation.Rmd</code></a></small>
       <div class="d-none name"><code>sdarr_validation.Rmd</code></div>
     </div>
 
@@ -124,11 +131,11 @@ Residuals (SDAR) algorithm is given below.</p>
 <span><span class="co">#&gt;       --&gt; pass</span></span>
 <span><span class="co">#&gt;   Fit Quality Metric: Curvature</span></span>
 <span><span class="co">#&gt;     1st Quartile</span></span>
-<span><span class="co">#&gt;       Relative Residual Slope: 0.366359693308656</span></span>
+<span><span class="co">#&gt;       Relative Residual Slope: 0.366359693308662</span></span>
 <span><span class="co">#&gt;       Number of Points:        25</span></span>
 <span><span class="co">#&gt;       --&gt; pass</span></span>
 <span><span class="co">#&gt;     4th Quartile</span></span>
-<span><span class="co">#&gt;       Relative Residual Slope: 0.205348930211828</span></span>
+<span><span class="co">#&gt;       Relative Residual Slope: 0.205348930211829</span></span>
 <span><span class="co">#&gt;       Number of Points:        25</span></span>
 <span><span class="co">#&gt;       --&gt; pass</span></span>
 <span><span class="co">#&gt;   Fit Quality Metric: Fit Range</span></span>
@@ -136,7 +143,7 @@ Residuals (SDAR) algorithm is given below.</p>
 <span><span class="co">#&gt;       --&gt; pass</span></span>
 <span><span class="co">#&gt;   Un-normalized fit</span></span>
 <span><span class="co">#&gt;       Final Slope:             328.108508087124 kN/mm</span></span>
-<span><span class="co">#&gt;       True Intercept:          -0.0376051859940912 kN</span></span>
+<span><span class="co">#&gt;       True Intercept:          -0.0376051859940873 kN</span></span>
 <span><span class="co">#&gt;       y-Range:                 5.456632 kN - 14.35957 kN</span></span></code></pre></div>
 <p><img src="sdarr_validation_files/figure-html/sdar_check_plot-1.png" class="r-plt" alt="" width="100%"></p>
 <p>Result of the SDAR algorithm: The final slope is 328.11 kN/mm with a
@@ -150,7 +157,7 @@ appendix X1 of ASTM E3076-18.</p>
 <span><span class="co">#&gt; Slope Determination in the Linear Region of a Test Record (ASTM E3076-18)</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Lab:      </span></span>
-<span><span class="co">#&gt; Date:     2026-12-31</span></span>
+<span><span class="co">#&gt; Date:     2027-01-01</span></span>
 <span><span class="co">#&gt; Specimen: File 01</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Digital Resolution</span></span>
@@ -390,7 +397,7 @@ value. This edition is used by default.</p>
 <span><span class="co">#&gt; Slope Determination in the Linear Region of a Test Record (ASTM E3076-25)</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Lab:      </span></span>
-<span><span class="co">#&gt; Date:     2026-12-31</span></span>
+<span><span class="co">#&gt; Date:     2027-01-01</span></span>
 <span><span class="co">#&gt; Specimen: File 01</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Digital Resolution</span></span>
@@ -466,11 +473,11 @@ nearly all of the windows would be evaluated.</p>
 <span><span class="co">#&gt;       --&gt; pass</span></span>
 <span><span class="co">#&gt;   Fit Quality Metric: Curvature</span></span>
 <span><span class="co">#&gt;     1st Quartile</span></span>
-<span><span class="co">#&gt;       Relative Residual Slope: 0.366359693308656</span></span>
+<span><span class="co">#&gt;       Relative Residual Slope: 0.366359693308662</span></span>
 <span><span class="co">#&gt;       Number of Points:        25</span></span>
 <span><span class="co">#&gt;       --&gt; pass</span></span>
 <span><span class="co">#&gt;     4th Quartile</span></span>
-<span><span class="co">#&gt;       Relative Residual Slope: 0.205348930211828</span></span>
+<span><span class="co">#&gt;       Relative Residual Slope: 0.205348930211829</span></span>
 <span><span class="co">#&gt;       Number of Points:        25</span></span>
 <span><span class="co">#&gt;       --&gt; pass</span></span>
 <span><span class="co">#&gt;   Fit Quality Metric: Fit Range</span></span>
@@ -478,7 +485,7 @@ nearly all of the windows would be evaluated.</p>
 <span><span class="co">#&gt;       --&gt; pass</span></span>
 <span><span class="co">#&gt;   Un-normalized fit</span></span>
 <span><span class="co">#&gt;       Final Slope:             328.108508087124 kN/mm</span></span>
-<span><span class="co">#&gt;       True Intercept:          -0.0376051859940912 kN</span></span>
+<span><span class="co">#&gt;       True Intercept:          -0.0376051859940873 kN</span></span>
 <span><span class="co">#&gt;       y-Range:                 5.456632 kN - 14.35957 kN</span></span></code></pre></div>
 <div class="section level3">
 <h3 id="validation-result-of-the-deterministic-subsampling-modification-of-the-sdar-algorithm-sdar_downsample">Validation Result of the Deterministic Subsampling Modification of
@@ -752,7 +759,7 @@ sdar
 443
 </td>
 <td style="text-align:center;">
-0.023
+0.015
 </td>
 <td style="text-align:center;">
 331.41
@@ -775,7 +782,7 @@ sdar_downsample
 443
 </td>
 <td style="text-align:center;">
-0.028
+0.019
 </td>
 <td style="text-align:center;">
 331.41
@@ -798,7 +805,7 @@ sdar
 1101
 </td>
 <td style="text-align:center;">
-0.036
+0.026
 </td>
 <td style="text-align:center;">
 331.51
@@ -821,7 +828,7 @@ sdar_downsample
 1101
 </td>
 <td style="text-align:center;">
-0.030
+0.020
 </td>
 <td style="text-align:center;">
 331.51
@@ -844,7 +851,7 @@ sdar
 2214
 </td>
 <td style="text-align:center;">
-0.083
+0.064
 </td>
 <td style="text-align:center;">
 331.55
@@ -867,7 +874,7 @@ sdar_downsample
 2214
 </td>
 <td style="text-align:center;">
-0.032
+0.023
 </td>
 <td style="text-align:center;">
 331.55
@@ -890,7 +897,7 @@ sdar
 4372
 </td>
 <td style="text-align:center;">
-0.258
+0.189
 </td>
 <td style="text-align:center;">
 331.62
@@ -913,7 +920,7 @@ sdar_downsample
 4372
 </td>
 <td style="text-align:center;">
-0.040
+0.029
 </td>
 <td style="text-align:center;">
 331.62

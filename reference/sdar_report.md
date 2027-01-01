@@ -116,7 +116,7 @@ sdar_report(result, specimen = "EN AW-6060-T66 (synthetic)", lab = "My Lab")
 #> Slope Determination in the Linear Region of a Test Record (ASTM E3076-25)
 #> 
 #> Lab:      My Lab
-#> Date:     2026-12-31
+#> Date:     2027-01-01
 #> Specimen: EN AW-6060-T66 (synthetic)
 #> 
 #> Digital Resolution

@@ -5,6 +5,11 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <title>Slope Determination by Analysis of Residuals • sdarr</title>
+<!-- favicons --><link rel="icon" type="image/png" sizes="96x96" href="favicon-96x96.png">
+<link rel="icon" type="”image/svg+xml”" href="favicon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="icon" sizes="any" href="favicon.ico">
+<link rel="manifest" href="site.webmanifest">
 <!-- mathjax math --><script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js" integrity="sha256-MASABpB4tYktI2Oitl4t+78w/lyA+D7b/s9GEP0JOGI=" crossorigin="anonymous"></script><script>
   window.MathJax = {
     chtml: {
@@ -13,11 +18,15 @@
   };
 </script><script src="deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
-<script src="deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
+<script src="deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="deps/Source_Sans_3-0.5.0/font.css" rel="stylesheet">
+<link href="deps/Source_Code_Pro-0.5.0/font.css" rel="stylesheet">
+<link href="deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="Slope Determination by Analysis of Residuals">
+<script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><link href="extra.css" rel="stylesheet">
+<meta property="og:title" content="Slope Determination by Analysis of Residuals">
 <meta name="description" content="Slope Determination by Analysis of Residuals (SDAR) for automated and objective linear fitting of mechanical test data as standardized in ASTM E3076, see ASTM International (2025) &lt;doi:10.1520/E3076-25&gt;, ASTM International (2018) &lt;doi:10.1520/E3076-18&gt;, and Lucon (2019) &lt;doi:10.6028/NIST.TN.2050&gt;. A deterministic subsampling modification of the SDAR algorithm is additionally implemented for large test records. Yield point and hardening exponent can be determined by fitting the Ramberg-Osgood equation, see Hill (1944) &lt;https://ntrs.nasa.gov/citations/19930081673&gt;. Test data can be evaluated in terms of engineering or true stress and strain, and synthetic test data can be created.">
 <meta property="og:description" content="Slope Determination by Analysis of Residuals (SDAR) for automated and objective linear fitting of mechanical test data as standardized in ASTM E3076, see ASTM International (2025) &lt;doi:10.1520/E3076-25&gt;, ASTM International (2018) &lt;doi:10.1520/E3076-18&gt;, and Lucon (2019) &lt;doi:10.6028/NIST.TN.2050&gt;. A deterministic subsampling modification of the SDAR algorithm is additionally implemented for large test records. Yield point and hardening exponent can be determined by fitting the Ramberg-Osgood equation, see Hill (1944) &lt;https://ntrs.nasa.gov/citations/19930081673&gt;. Test data can be evaluated in terms of engineering or true stress and strain, and synthetic test data can be created.">
+<meta property="og:image" content="https://soylentorange.github.io/sdarr/logo.png">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -63,11 +72,14 @@
   </div>
 </nav><div class="container template-home">
 <div class="row">
-  <main id="main" class="col-md-9">
-<!-- README.md is generated from README.Rmd. Please edit only README.Rmd -->
-<div class="section level1">
-<div class="page-header"><h1 id="sdarr">sdarr<a class="anchor" aria-label="anchor" href="#sdarr"></a>
-</h1></div>
+  <main id="main" class="col-md-9"><div class="section level1">
+<div class="page-header">
+<img src="logo.png" class="logo" alt=""><h1 id="sdarr-">sdarr 
+<a class="anchor" aria-label="anchor" href="#sdarr-"></a>
+</h1>
+</div>
+<!-- badges: start -->
+
 <p>The sdarr package provides an R implementation of the algorithm for Slope Determination by Analysis of Residuals (SDAR) as standardized in <a href="https://doi.org/10.1520/E3076-25" class="external-link">ASTM E3076-25</a>. The previous edition <a href="https://doi.org/10.1520/E3076-18" class="external-link">ASTM E3076-18</a> is available by setting <code>edition = "2018"</code>.<br>
 It allows for automated and objective linear fitting of mechanical test data. See a detailed description of the algorithm in the <a href="https://doi.org/10.6028/NIST.TN.2050" class="external-link">NIST Technical Note 2050 by E. Lucon</a> or in <a href="https://doi.org/10.1520/JTE103038" class="external-link">Graham &amp; Adler (2011)</a>.</p>
 <p>The standard algorithm is implemented in <code><a href="reference/sdar.html">sdar()</a></code>. For very large test records, <code><a href="reference/sdar_downsample.html">sdar_downsample()</a></code> accelerates finding the optimum region for the final linear regression by deterministic subsampling.</p>
@@ -289,7 +301,6 @@ It allows for automated and objective linear fitting of mechanical test data. Se
 <p>The sdarr package was created for the analysis of mechanical test data for the project LOBio, which is funded by the German Federal Ministry of Education and Research (BMBF) under grant number 13XP5174C.</p>
 </div>
 </div>
-
   </main><aside class="col-md-3"><div class="links">
 <h2 data-toc-skip>Links</h2>
 <ul class="list-unstyled">
