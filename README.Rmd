@@ -2,12 +2,6 @@
 output: github_document
 ---
 
-<!-- badges: start -->
-[![R-CMD-check](https://github.com/soylentOrange/sdarr/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/soylentOrange/sdarr/actions/workflows/R-CMD-check.yaml)
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25650815.svg)](https://doi.org/10.5281/zenodo.25650815)
-<!-- [![CRAN](https://www.r-pkg.org/badges/version/sdarr)](https://cran.r-project.org/package=sdarr) -->
-<!-- badges: end -->
-
 <!-- README.md is generated from README.Rmd. Please edit only README.Rmd -->
 
 ```{r, include = FALSE}
@@ -19,7 +13,13 @@ knitr::opts_chunk$set(
 )
 ```
 
-# sdarr
+# sdarr <a href="https://soylentorange.github.io/sdarr/"><img src="man/figures/logo.png" align="right" height="138" alt="sdarr website" /></a>
+
+<!-- badges: start -->
+[![R-CMD-check](https://github.com/soylentOrange/sdarr/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/soylentOrange/sdarr/actions/workflows/R-CMD-check.yaml)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25650815.svg)](https://doi.org/10.5281/zenodo.25650815)
+<!-- [![CRAN](https://www.r-pkg.org/badges/version/sdarr)](https://cran.r-project.org/package=sdarr) -->
+<!-- badges: end -->
 
 The sdarr package provides an R implementation of the algorithm for Slope Determination by Analysis of Residuals (SDAR) as standardized in [ASTM E3076-25](https://doi.org/10.1520/E3076-25). The previous edition [ASTM E3076-18](https://doi.org/10.1520/E3076-18) is available by setting `edition = "2018"`.  
 It allows for automated and objective linear fitting of mechanical test data. See a detailed description of the algorithm in the [NIST Technical Note 2050 by E. Lucon](https://doi.org/10.6028/NIST.TN.2050) or in [Graham & Adler (2011)](https://doi.org/10.1520/JTE103038).  
