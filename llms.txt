@@ -216,7 +216,7 @@ Al_6060_T66.result_true$sdar$finalSlope
 #> [1] "MPa"
 ```
 
-### Deterministic subsampling modification of the SDAR algorithm
+### Deterministic subsampling of fit ranges
 
 [`sdar_downsample()`](https://soylentorange.github.io/sdarr/reference/sdar_downsample.md)
 evaluates windows on an equidistant grid first and refines the best ones

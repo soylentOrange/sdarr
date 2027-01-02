@@ -90,7 +90,7 @@ also depends on the data, e.g. on noise. The time for all other steps of
 [`sdar()`](https://soylentorange.github.io/sdarr/reference/sdar.md) is
 not included here.
 
-## Subsampling Modification
+## Subsampling of Fit Ranges with sdar_downsample()
 
 For very large test records, the number of windows can be reduced:
 [`sdar_downsample()`](https://soylentorange.github.io/sdarr/reference/sdar_downsample.md)

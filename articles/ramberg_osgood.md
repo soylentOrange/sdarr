@@ -498,7 +498,7 @@ sdar_report(plate.result, specimen = "Plate 1", lab = "My Lab")
 #> Slope Determination in the Linear Region of a Test Record (ASTM E3076-25)
 #> 
 #> Lab:      My Lab
-#> Date:     2027-01-01
+#> Date:     2027-01-02
 #> Specimen: Plate 1
 #> 
 #> Digital Resolution

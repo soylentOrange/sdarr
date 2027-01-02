@@ -167,7 +167,7 @@ the relative y-noise is below 0.3 for the others. This gives 10 tensile
 tests within the agreed range (all but files 30 and 46). The slope
 deviates from this range by less than 0.15% in the other cases.
 
-## Subsampling
+## Subsampling of Fit Ranges with sdar_downsample()
 
 [`sdar_downsample()`](https://soylentorange.github.io/sdarr/reference/sdar_downsample.md)
 evaluates fit ranges with limits on a grid of 200 points and refines the

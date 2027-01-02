@@ -81,7 +81,7 @@ sdar_report(sdar_result, specimen = "File 01")
 #> Slope Determination in the Linear Region of a Test Record (ASTM E3076-18)
 #> 
 #> Lab:      
-#> Date:     2027-01-01
+#> Date:     2027-01-02
 #> Specimen: File 01
 #> 
 #> Digital Resolution
@@ -167,7 +167,7 @@ sdar_report(sdar_result.2025, specimen = "File 01")
 #> Slope Determination in the Linear Region of a Test Record (ASTM E3076-25)
 #> 
 #> Lab:      
-#> Date:     2027-01-01
+#> Date:     2027-01-02
 #> Specimen: File 01
 #> 
 #> Digital Resolution
@@ -305,13 +305,13 @@ records.
 | Resolution (multiple) | Function | Points in search range | Time (in s) | Slope (in kN/mm) | Max. deviation from sdar() (in %) | Identical to sdar() |
 |:--:|:---|:--:|:--:|:--:|:--:|:--:|
 | 2 | sdar | 443 | 0.015 | 331.41 | 0.000 | 10 of 10 |
-| 2 | sdar_downsample | 443 | 0.019 | 331.41 | 0.000 | 10 of 10 |
-| 5 | sdar | 1101 | 0.026 | 331.51 | 0.000 | 10 of 10 |
-| 5 | sdar_downsample | 1101 | 0.020 | 331.51 | 0.000 | 10 of 10 |
-| 10 | sdar | 2214 | 0.064 | 331.55 | 0.000 | 10 of 10 |
+| 2 | sdar_downsample | 443 | 0.018 | 331.41 | 0.000 | 10 of 10 |
+| 5 | sdar | 1101 | 0.025 | 331.51 | 0.000 | 10 of 10 |
+| 5 | sdar_downsample | 1101 | 0.019 | 331.51 | 0.000 | 10 of 10 |
+| 10 | sdar | 2214 | 0.066 | 331.55 | 0.000 | 10 of 10 |
 | 10 | sdar_downsample | 2214 | 0.023 | 331.55 | 0.000 | 10 of 10 |
-| 20 | sdar | 4372 | 0.189 | 331.62 | 0.000 | 10 of 10 |
-| 20 | sdar_downsample | 4372 | 0.029 | 331.62 | 0.000 | 10 of 10 |
+| 20 | sdar | 4372 | 0.204 | 331.62 | 0.000 | 10 of 10 |
+| 20 | sdar_downsample | 4372 | 0.025 | 331.62 | 0.000 | 10 of 10 |
 
 Table 3: Speed and accuracy for the upsampled Reference Data Set (mean
 of 10 realizations) {.table .table .table-striped
