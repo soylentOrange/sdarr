@@ -208,7 +208,7 @@ Al_6060_T66.result_true$sdar$finalSlope
 #> [1] "MPa"
 ```
 
-### Deterministic subsampling modification of the SDAR algorithm
+### Deterministic subsampling of fit ranges
 
 `sdar_downsample()` evaluates windows on an equidistant grid first and
 refines the best ones to single data points. Each of the linear
