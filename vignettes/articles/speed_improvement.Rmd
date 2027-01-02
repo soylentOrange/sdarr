@@ -139,7 +139,7 @@ single_loop |>
 
 The speed-up is highest for the largest number of points: the number of windows with an estimate close to the minimum increases with the number of points, and each of them has to be evaluated by eq. (2). For eq. (3) in Python, the speed-up increases steadily, while it hardly changes up to 3,200 points for `sdar()`. It also depends on the data, e.g. on noise. The time for all other steps of `sdar()` is not included here.
 
-# Subsampling Modification
+# Subsampling of Fit Ranges with sdar_downsample() {#subsampling-modification}
 
 For very large test records, the number of windows can be reduced: `sdar_downsample()` evaluates windows with limits on an equidistant grid only and refines the best of them to single data points. It is deterministic and uses all points for each of the regressions. The method of a constant number of increments by Kozar [[2](#references)] uses a grid as well, but without the refinement.
 
